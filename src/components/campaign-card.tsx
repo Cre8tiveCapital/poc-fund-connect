@@ -11,13 +11,13 @@ interface CampaignCardProps {
     goal_amount: number;
     amount_raised: number;
     category: string;
-    photo?: string;
+    photo?: string | null;
     donor_count: number;
     is_poc_verified: boolean;
     creator?: {
-      name: string;
+      name?: string | null;
       is_poc_verified?: boolean;
-    };
+    } | null;
   };
 }
 
