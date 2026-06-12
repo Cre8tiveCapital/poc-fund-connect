@@ -1,0 +1,185 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useAuth } from "@/hooks/use-auth";
+import { useMyCampaigns, useMyProfile } from "@/hooks/use-campaigns";
+import { useServerFn } from "@tanstack/react-start";
+import { updateProfile } from "@/lib/campaigns.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
+import { toast } from "sonner";
+import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign } from "lucide-react";
+
+export const Route = createFileRoute("/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard — RootFund" },
+      { name: "description", content: "Your RootFund creator dashboard." },
+    ],
+  }),
+  component: DashboardPage,
+});
+
+function DashboardPage() {
+  const { user } = useAuth();
+  const { data: profileData } = useMyProfile();
+  const { data: campaignsData, isLoading: campaignsLoading } = useMyCampaigns();
+  const updateProfileFn = useServerFn(updateProfile);
+
+  const profile = profileData?.profile;
+  const campaigns = campaignsData?.campaigns ?? [];
+
+  const [name, setName] = useState(profile?.name ?? "");
+  const [bio, setBio] = useState(profile?.bio ?? "");
+  const [saving, setSaving] = useState(false);
+
+  const totalRaised = campaigns.reduce((sum, c) => sum + Number(c.amount_raised), 0);
+  const totalDonors = campaigns.reduce((sum, c) => sum + (c.donor_count ?? 0), 0);
+
+  const handleSaveProfile = async () => {
+    setSaving(true);
+    try {
+      await updateProfileFn({ data: { name, bio } });
+      toast.success("Profile updated");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update profile");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-foreground">Sign in required</h1>
+          <Link to="/auth">
+            <Button className="mt-4">Sign In</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-8 flex items-center gap-3">
+          <LayoutDashboard className="h-6 w-6 text-primary" />
+          <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5 text-primary" />
+                <span className="text-sm text-muted-foreground">Total Raised</span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-foreground">${totalRaised.toLocaleString()}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                <span className="text-sm text-muted-foreground">Total Donors</span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-foreground">{totalDonors}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-primary" />
+                <span className="text-sm text-muted-foreground">Campaigns</span>
+              </div>
+              <p className="mt-2 text-2xl font-bold text-foreground">{campaigns.length}</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Tabs defaultValue="campaigns" className="mt-8">
+          <TabsList>
+            <TabsTrigger value="campaigns">My Campaigns</TabsTrigger>
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="campaigns" className="mt-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-foreground">Your Campaigns</h2>
+              <Link to="/create-campaign">
+                <Button size="sm" className="gap-1"><PlusCircle className="h-4 w-4" /> New</Button>
+              </Link>
+            </div>
+
+            {campaignsLoading ? (
+              <div className="mt-6 flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : campaigns.length === 0 ? (
+              <div className="mt-6 rounded-2xl border border-dashed py-16 text-center">
+                <p className="text-muted-foreground">You haven't created any campaigns yet.</p>
+                <Link to="/create-campaign">
+                  <Button className="mt-4 gap-1"><PlusCircle className="h-4 w-4" /> Create your first campaign</Button>
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-6 space-y-4">
+                {campaigns.map((campaign) => {
+                  const percent = Math.min(Math.round((Number(campaign.amount_raised) / Number(campaign.goal_amount)) * 100), 100);
+                  return (
+                    <Card key={campaign.id}>
+                      <CardContent className="p-5">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <h3 className="font-semibold text-card-foreground">{campaign.title}</h3>
+                            <p className="text-sm text-muted-foreground">{campaign.category}</p>
+                          </div>
+                          <Badge variant={campaign.status === "active" ? "default" : "secondary"}>{campaign.status}</Badge>
+                        </div>
+                        <div className="mt-4">
+                          <Progress value={percent} className="h-2" />
+                          <div className="mt-2 flex items-center justify-between text-sm">
+                            <span className="font-medium text-primary">${Number(campaign.amount_raised).toLocaleString()} raised</span>
+                            <span className="text-muted-foreground">{percent}% of ${Number(campaign.goal_amount).toLocaleString()}</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="profile" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Profile</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="profile-name">Display Name</Label>
+                  <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="profile-bio">Bio</Label>
+                  <Textarea id="profile-bio" value={bio} onChange={(e) => setBio(e.target.value)} rows={4} />
+                </div>
+                <Button onClick={handleSaveProfile} disabled={saving}>
+                  {saving ? "Saving..." : "Save Profile"}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

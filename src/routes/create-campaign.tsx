@@ -1,0 +1,165 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useAuth } from "@/hooks/use-auth";
+import { useServerFn } from "@tanstack/react-start";
+import { createCampaign } from "@/lib/campaigns.functions";
+import { useState } from "react";
+import { toast } from "sonner";
+import { ArrowLeft, Loader2, PlusCircle } from "lucide-react";
+
+export const Route = createFileRoute("/create-campaign")({
+  head: () => ({
+    meta: [
+      { title: "Create Campaign — RootFund" },
+      { name: "description", content: "Launch your fundraiser on RootFund." },
+    ],
+  }),
+  component: CreateCampaignPage,
+});
+
+const CATEGORIES = ["Business", "Community", "Creative", "Education", "Health", "Emergency"];
+
+function CreateCampaignPage() {
+  const { user } = useAuth();
+  const createCampaignFn = useServerFn(createCampaign);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [goalAmount, setGoalAmount] = useState("");
+  const [category, setCategory] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const result = await createCampaignFn({
+        data: {
+          title,
+          description,
+          goal_amount: Number(goalAmount),
+          category,
+          photo: photo || undefined,
+        },
+      });
+      toast.success("Campaign created successfully!");
+      setTitle("");
+      setDescription("");
+      setGoalAmount("");
+      setCategory("");
+      setPhoto("");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to create campaign");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-foreground">Sign in required</h1>
+          <p className="mt-2 text-muted-foreground">You need to sign in to create a campaign.</p>
+          <Link to="/auth">
+            <Button className="mt-4">Sign In</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-2xl">
+        <Link to="/browse" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Link>
+
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground">Start a Campaign</h1>
+          <p className="mt-2 text-muted-foreground">Tell your story and set your funding goal.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <Label htmlFor="title">Campaign Title</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., Help us open a community cafe"
+              maxLength={120}
+              required
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="category">Category</Label>
+            <Select value={category} onValueChange={setCategory} required>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((cat) => (
+                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Tell your community why this matters..."
+              rows={6}
+              required
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="goal">Funding Goal ($)</Label>
+            <Input
+              id="goal"
+              type="number"
+              min="100"
+              value={goalAmount}
+              onChange={(e) => setGoalAmount(e.target.value)}
+              placeholder="5000"
+              required
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="photo">Campaign Photo URL (optional)</Label>
+            <Input
+              id="photo"
+              type="url"
+              value={photo}
+              onChange={(e) => setPhoto(e.target.value)}
+              placeholder="https://example.com/photo.jpg"
+            />
+          </div>
+
+          <Button type="submit" className="w-full gap-2" disabled={loading}>
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
+            {loading ? "Creating..." : "Launch Campaign"}
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+}

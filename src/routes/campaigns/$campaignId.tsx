@@ -1,0 +1,145 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useCampaign } from "@/hooks/use-campaigns";
+import { DonationSection } from "@/components/donation-section";
+import { useServerFn } from "@tanstack/react-start";
+import { createDonation } from "@/lib/campaigns.functions";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, ArrowLeft, Verified } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/campaigns/$campaignId")({
+  head: ({ params }) => ({
+    meta: [
+      { title: "Campaign — RootFund" },
+      { name: "description", content: "Support this community fundraiser on RootFund." },
+      { property: "og:title", content: "Campaign — RootFund" },
+      { property: "og:description", content: "Support this community fundraiser." },
+    ],
+  }),
+  errorComponent: ({ error }) => (
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="text-center">
+        <h1 className="text-2xl font-bold text-foreground">Something went wrong</h1>
+        <p className="mt-2 text-muted-foreground">{error.message}</p>
+        <Link to="/browse" className="mt-4 inline-block text-primary hover:underline">Back to browse</Link>
+      </div>
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="text-center">
+        <h1 className="text-2xl font-bold text-foreground">Campaign not found</h1>
+        <p className="mt-2 text-muted-foreground">This campaign may have been removed or completed.</p>
+        <Link to="/browse" className="mt-4 inline-block text-primary hover:underline">Browse campaigns</Link>
+      </div>
+    </div>
+  ),
+  component: CampaignDetailPage,
+});
+
+function CampaignDetailPage() {
+  const { campaignId } = Route.useParams();
+  const { data, isLoading } = useCampaign(campaignId);
+  const donateFn = useServerFn(createDonation);
+  const queryClient = useQueryClient();
+
+  const handleDonate = async (donationData: {
+    amount: number;
+    donor_name: string;
+    donor_email: string;
+    message?: string;
+    is_anonymous: boolean;
+  }) => {
+    await donateFn({
+      data: {
+        campaign_id: campaignId,
+        ...donationData,
+      },
+    });
+    toast.success("Thank you for your donation!");
+    queryClient.invalidateQueries({ queryKey: ["campaign", campaignId] });
+    queryClient.invalidateQueries({ queryKey: ["campaigns"] });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const campaign = data?.campaign;
+  if (!campaign) {
+    throw notFound();
+  }
+
+  return (
+    <div className="min-h-screen px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <Link to="/browse" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back to browse
+        </Link>
+
+        <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+          <div>
+            {campaign.photo ? (
+              <img
+                src={campaign.photo}
+                alt={campaign.title}
+                className="aspect-video w-full rounded-2xl object-cover"
+              />
+            ) : (
+              <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-gradient-to-br from-warm-1 to-warm-2">
+                <span className="text-6xl font-bold text-muted-foreground/30">{campaign.title[0]}</span>
+              </div>
+            )}
+
+            <div className="mt-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+                  {campaign.category}
+                </span>
+                {campaign.is_poc_verified && (
+                  <span className="flex items-center gap-1 rounded-full bg-gold/10 px-3 py-1 text-xs font-medium text-gold">
+                    <Verified className="h-3 w-3" /> POC-Verified
+                  </span>
+                )}
+              </div>
+              <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">{campaign.title}</h1>
+              <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
+                {campaign.description}
+              </p>
+            </div>
+
+            {campaign.donations && campaign.donations.length > 0 && (
+              <div className="mt-10">
+                <h2 className="text-lg font-semibold text-foreground">Recent Donations</h2>
+                <div className="mt-4 space-y-3">
+                  {campaign.donations.slice(0, 10).map((donation: any) => (
+                    <div key={donation.id} className="flex items-center justify-between rounded-xl border bg-card p-3">
+                      <div>
+                        <p className="text-sm font-medium text-card-foreground">
+                          {donation.is_anonymous ? "Anonymous" : donation.donor_name}
+                        </p>
+                        {donation.message && (
+                          <p className="mt-0.5 text-xs text-muted-foreground">{donation.message}</p>
+                        )}
+                      </div>
+                      <span className="text-sm font-semibold text-primary">${Number(donation.amount).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <DonationSection campaign={campaign} onDonate={handleDonate} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
