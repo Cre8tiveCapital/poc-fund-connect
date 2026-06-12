@@ -1,0 +1,95 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { CampaignCard } from "@/components/campaign-card";
+import { useCampaigns } from "@/hooks/use-campaigns";
+import { Input } from "@/components/ui/input";
+import { Loader2, Search } from "lucide-react";
+import { useState, useMemo } from "react";
+
+export const Route = createFileRoute("/browse")({
+  head: () => ({
+    meta: [
+      { title: "Browse Campaigns — RootFund" },
+      { name: "description", content: "Browse and discover Black and POC-owned crowdfunding campaigns." },
+      { property: "og:title", content: "Browse Campaigns — RootFund" },
+      { property: "og:description", content: "Discover community fundraisers to support." },
+    ],
+  }),
+  component: BrowsePage,
+});
+
+const CATEGORIES = ["All", "Business", "Community", "Creative", "Education", "Health", "Emergency"];
+
+function BrowsePage() {
+  const { data, isLoading } = useCampaigns();
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All");
+
+  const campaigns = useMemo(() => {
+    let list = data?.campaigns ?? [];
+    if (search) {
+      const q = search.toLowerCase();
+      list = list.filter((c) =>
+        c.title.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q)
+      );
+    }
+    if (category !== "All") {
+      list = list.filter((c) => c.category.toLowerCase() === category.toLowerCase());
+    }
+    return list;
+  }, [data, search, category]);
+
+  return (
+    <div className="min-h-screen px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <h1 className="text-3xl font-bold text-foreground">Browse Campaigns</h1>
+        <p className="mt-2 text-muted-foreground">Find fundraisers to support across every category.</p>
+
+        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search campaigns..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setCategory(cat)}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                category === cat
+                  ? "bg-primary text-primary-foreground"
+                  : "border bg-background text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {isLoading ? (
+          <div className="mt-10 flex items-center justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : campaigns.length === 0 ? (
+          <div className="mt-10 rounded-2xl border border-dashed py-20 text-center">
+            <p className="text-muted-foreground">No campaigns match your search.</p>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {campaigns.map((campaign) => (
+              <CampaignCard key={campaign.id} campaign={campaign} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
