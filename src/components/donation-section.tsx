@@ -19,11 +19,11 @@ interface DonationSectionProps {
     donor_count: number;
     is_poc_verified: boolean;
     creator?: {
-      name: string;
-      avatar_url?: string;
-      bio?: string;
+      name?: string | null;
+      avatar_url?: string | null;
+      bio?: string | null;
       is_poc_verified?: boolean;
-    };
+    } | null;
   };
   onDonate: (data: { amount: number; donor_name: string; donor_email: string; message?: string; is_anonymous: boolean }) => Promise<void>;
 }
