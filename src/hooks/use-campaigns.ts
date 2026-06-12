@@ -1,0 +1,36 @@
+import { useQuery } from "@tanstack/react-query";
+import { getCampaigns, getCampaign, getMyCampaigns, getMyProfile } from "@/lib/campaigns.functions";
+import { useServerFn } from "@tanstack/react-start";
+
+export function useCampaigns() {
+  const fetchCampaigns = useServerFn(getCampaigns);
+  return useQuery({
+    queryKey: ["campaigns"],
+    queryFn: () => fetchCampaigns(),
+  });
+}
+
+export function useCampaign(id: string) {
+  const fetchCampaign = useServerFn(getCampaign);
+  return useQuery({
+    queryKey: ["campaign", id],
+    queryFn: () => fetchCampaign({ data: { id } }),
+    enabled: !!id,
+  });
+}
+
+export function useMyCampaigns() {
+  const fetchMyCampaigns = useServerFn(getMyCampaigns);
+  return useQuery({
+    queryKey: ["my-campaigns"],
+    queryFn: () => fetchMyCampaigns(),
+  });
+}
+
+export function useMyProfile() {
+  const fetchMyProfile = useServerFn(getMyProfile);
+  return useQuery({
+    queryKey: ["my-profile"],
+    queryFn: () => fetchMyProfile(),
+  });
+}
