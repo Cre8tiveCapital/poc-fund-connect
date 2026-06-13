@@ -1,0 +1,130 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+
+const checkoutInput = z.object({
+  campaign_id: z.string().uuid(),
+  amount: z.number().min(1).max(1000000),
+  tip_amount: z.number().min(0).max(1000000),
+  donor_name: z.string().min(1).max(100),
+  donor_email: z.string().email().max(255),
+  message: z.string().max(500).optional(),
+  is_anonymous: z.boolean().optional(),
+});
+
+export const createDonationCheckout = createServerFn({ method: "POST" })
+  .inputValidator((d: z.infer<typeof checkoutInput>) => checkoutInput.parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const Stripe = (await import("stripe")).default;
+
+    const secret = process.env.STRIPE_SECRET_KEY;
+    if (!secret) throw new Error("Stripe is not configured");
+    const stripe = new Stripe(secret);
+
+    // Look up campaign for title + validation
+    const { data: campaign, error: cErr } = await supabaseAdmin
+      .from("campaigns")
+      .select("id, title, status")
+      .eq("id", data.campaign_id)
+      .single();
+    if (cErr || !campaign) throw new Error("Campaign not found");
+    if (campaign.status !== "active") throw new Error("Campaign is not active");
+
+    // Pre-create a pending donation row (webhook flips it to 'paid')
+    const { data: pending, error: pErr } = await supabaseAdmin
+      .from("donations")
+      .insert({
+        campaign_id: data.campaign_id,
+        amount: data.amount,
+        tip_amount: data.tip_amount,
+        donor_name: data.donor_name,
+        donor_email: data.donor_email,
+        message: data.message,
+        is_anonymous: data.is_anonymous ?? false,
+        status: "pending",
+      })
+      .select("id")
+      .single();
+    if (pErr || !pending) throw new Error("Could not create donation");
+
+    const origin =
+      getRequestHeader("origin") ||
+      `https://${getRequestHeader("host") ?? "localhost"}`;
+
+    const line_items: Array<{
+      quantity: number;
+      price_data: {
+        currency: string;
+        unit_amount: number;
+        product_data: { name: string; description?: string };
+      };
+    }> = [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: Math.round(data.amount * 100),
+          product_data: {
+            name: `Donation: ${campaign.title}`,
+            description: "100% goes to the campaign creator",
+          },
+        },
+      },
+    ];
+
+    if (data.tip_amount > 0) {
+      line_items.push({
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: Math.round(data.tip_amount * 100),
+          product_data: {
+            name: "Platform tip (IGotU)",
+            description: "Supports the platform that makes this possible",
+          },
+        },
+      });
+    }
+
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card"],
+      line_items,
+      customer_email: data.donor_email,
+      success_url: `${origin}/donation-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/campaigns/${data.campaign_id}`,
+      metadata: {
+        donation_id: pending.id,
+        campaign_id: data.campaign_id,
+        donation_amount_cents: String(Math.round(data.amount * 100)),
+        tip_amount_cents: String(Math.round(data.tip_amount * 100)),
+      },
+    });
+
+    // Stash the session id on the pending donation
+    await supabaseAdmin
+      .from("donations")
+      .update({ stripe_session_id: session.id })
+      .eq("id", pending.id);
+
+    if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    return { url: session.url };
+  });
+
+export const getCheckoutResult = createServerFn({ method: "GET" })
+  .inputValidator((d: { session_id: string }) =>
+    z.object({ session_id: z.string().min(1) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: donation } = await supabaseAdmin
+      .from("donations")
+      .select(
+        "id, amount, tip_amount, donor_name, donor_email, is_anonymous, status, campaign:campaigns(id, title)",
+      )
+      .eq("stripe_session_id", data.session_id)
+      .maybeSingle();
+
+    return { donation };
+  });
