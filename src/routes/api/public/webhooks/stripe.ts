@@ -41,11 +41,14 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
           }
 
           // Pull email/name from Stripe if missing
-          const updates: Record<string, unknown> = { status: "paid" };
-          if (session.customer_details?.email) updates.donor_email = session.customer_details.email;
-          if (session.customer_details?.name) updates.donor_name = session.customer_details.name;
-
-          await supabaseAdmin.from("donations").update(updates).eq("id", donationId);
+          await supabaseAdmin
+            .from("donations")
+            .update({
+              status: "paid",
+              donor_email: session.customer_details?.email ?? undefined,
+              donor_name: session.customer_details?.name ?? undefined,
+            })
+            .eq("id", donationId);
 
           // Credit campaign with the DONATION amount only — tip goes to the platform.
           const { data: campaign } = await supabaseAdmin
