@@ -9,13 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as DonationSuccessRouteImport } from './routes/donation-success'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CreateCampaignRouteImport } from './routes/create-campaign'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
+import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
+const DonationSuccessRoute = DonationSuccessRouteImport.update({
+  id: '/donation-success',
+  path: '/donation-success',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -46,6 +53,11 @@ const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
   path: '/campaigns/$campaignId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
+  id: '/api/public/webhooks/stripe',
+  path: '/api/public/webhooks/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,7 +65,9 @@ export interface FileRoutesByFullPath {
   '/browse': typeof BrowseRoute
   '/create-campaign': typeof CreateCampaignRoute
   '/dashboard': typeof DashboardRoute
+  '/donation-success': typeof DonationSuccessRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,7 +75,9 @@ export interface FileRoutesByTo {
   '/browse': typeof BrowseRoute
   '/create-campaign': typeof CreateCampaignRoute
   '/dashboard': typeof DashboardRoute
+  '/donation-success': typeof DonationSuccessRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,7 +86,9 @@ export interface FileRoutesById {
   '/browse': typeof BrowseRoute
   '/create-campaign': typeof CreateCampaignRoute
   '/dashboard': typeof DashboardRoute
+  '/donation-success': typeof DonationSuccessRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -80,7 +98,9 @@ export interface FileRouteTypes {
     | '/browse'
     | '/create-campaign'
     | '/dashboard'
+    | '/donation-success'
     | '/campaigns/$campaignId'
+    | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -88,7 +108,9 @@ export interface FileRouteTypes {
     | '/browse'
     | '/create-campaign'
     | '/dashboard'
+    | '/donation-success'
     | '/campaigns/$campaignId'
+    | '/api/public/webhooks/stripe'
   id:
     | '__root__'
     | '/'
@@ -96,7 +118,9 @@ export interface FileRouteTypes {
     | '/browse'
     | '/create-campaign'
     | '/dashboard'
+    | '/donation-success'
     | '/campaigns/$campaignId'
+    | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -105,11 +129,20 @@ export interface RootRouteChildren {
   BrowseRoute: typeof BrowseRoute
   CreateCampaignRoute: typeof CreateCampaignRoute
   DashboardRoute: typeof DashboardRoute
+  DonationSuccessRoute: typeof DonationSuccessRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
+  ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/donation-success': {
+      id: '/donation-success'
+      path: '/donation-success'
+      fullPath: '/donation-success'
+      preLoaderRoute: typeof DonationSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -152,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampaignsCampaignIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/stripe': {
+      id: '/api/public/webhooks/stripe'
+      path: '/api/public/webhooks/stripe'
+      fullPath: '/api/public/webhooks/stripe'
+      preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -161,7 +201,9 @@ const rootRouteChildren: RootRouteChildren = {
   BrowseRoute: BrowseRoute,
   CreateCampaignRoute: CreateCampaignRoute,
   DashboardRoute: DashboardRoute,
+  DonationSuccessRoute: DonationSuccessRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
+  ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

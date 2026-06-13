@@ -5,10 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Verified, Heart, Users, Calendar, Target } from "lucide-react";
-import { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import { useAuthActions } from "@/hooks/use-auth-actions";
+import { Verified, Heart, Users, Calendar, Target, Pencil } from "lucide-react";
+import { useMemo, useState } from "react";
 
 interface DonationSectionProps {
   campaign: {
@@ -25,12 +23,19 @@ interface DonationSectionProps {
       is_poc_verified?: boolean;
     } | null;
   };
-  onDonate: (data: { amount: number; donor_name: string; donor_email: string; message?: string; is_anonymous: boolean }) => Promise<void>;
+  onCheckout: (data: {
+    amount: number;
+    tip_amount: number;
+    donor_name: string;
+    donor_email: string;
+    message?: string;
+    is_anonymous: boolean;
+  }) => Promise<void>;
 }
 
-export function DonationSection({ campaign, onDonate }: DonationSectionProps) {
-  const { user } = useAuth();
-  const { signOut } = useAuthActions();
+const DEFAULT_TIP_PERCENT = 5;
+
+export function DonationSection({ campaign, onCheckout }: DonationSectionProps) {
   const [amount, setAmount] = useState<string>("50");
   const [donorName, setDonorName] = useState("");
   const [donorEmail, setDonorEmail] = useState("");
@@ -38,27 +43,36 @@ export function DonationSection({ campaign, onDonate }: DonationSectionProps) {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Tip state
+  const [tipEnabled, setTipEnabled] = useState(true);
+  const [tipPercent, setTipPercent] = useState<number>(DEFAULT_TIP_PERCENT);
+  const [editingTip, setEditingTip] = useState(false);
+
+  const donationAmount = Math.max(0, Number(amount) || 0);
+  const tipAmount = useMemo(() => {
+    if (!tipEnabled) return 0;
+    return Math.round(donationAmount * (tipPercent / 100) * 100) / 100;
+  }, [tipEnabled, tipPercent, donationAmount]);
+  const total = donationAmount + tipAmount;
+
   const percent = Math.min(
     Math.round((Number(campaign.amount_raised) / Number(campaign.goal_amount)) * 100),
-    100
+    100,
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (donationAmount < 1) return;
     setLoading(true);
     try {
-      await onDonate({
-        amount: Number(amount),
+      await onCheckout({
+        amount: donationAmount,
+        tip_amount: tipAmount,
         donor_name: donorName,
         donor_email: donorEmail,
         message: message || undefined,
         is_anonymous: isAnonymous,
       });
-      setAmount("50");
-      setDonorName("");
-      setDonorEmail("");
-      setMessage("");
-      setIsAnonymous(false);
     } finally {
       setLoading(false);
     }
@@ -153,6 +167,63 @@ export function DonationSection({ campaign, onDonate }: DonationSectionProps) {
           </div>
         </div>
 
+        {/* Platform tip */}
+        <div className="mt-4 rounded-xl border border-dashed bg-secondary/40 p-4">
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="tip"
+              checked={tipEnabled}
+              onCheckedChange={(v) => setTipEnabled(v as boolean)}
+              className="mt-0.5"
+            />
+            <div className="flex-1">
+              <Label htmlFor="tip" className="text-sm font-medium">
+                Support the platform that makes this possible
+              </Label>
+              <p className="mt-1 text-xs text-muted-foreground">
+                IGotU doesn't take a cut of donations. Optional tips keep us running.
+              </p>
+
+              {tipEnabled && (
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm">
+                    {editingTip ? (
+                      <div className="relative">
+                        <Input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step="0.5"
+                          value={tipPercent}
+                          onChange={(e) => setTipPercent(Math.max(0, Number(e.target.value) || 0))}
+                          onBlur={() => setEditingTip(false)}
+                          autoFocus
+                          className="h-8 w-20 pr-6"
+                        />
+                        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                          %
+                        </span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setEditingTip(true)}
+                        className="inline-flex items-center gap-1 rounded-md bg-background px-2 py-1 text-sm font-semibold text-primary hover:bg-background/70"
+                      >
+                        {tipPercent}% <Pencil className="h-3 w-3 text-muted-foreground" />
+                      </button>
+                    )}
+                    <span className="text-muted-foreground">tip</span>
+                  </div>
+                  <span className="text-sm font-semibold text-foreground">
+                    ${tipAmount.toFixed(2)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
         <div className="mt-4 space-y-3">
           <div>
             <Label htmlFor="donor-name">Your name</Label>
@@ -172,10 +243,29 @@ export function DonationSection({ campaign, onDonate }: DonationSectionProps) {
           </div>
         </div>
 
-        <Button type="submit" className="mt-5 w-full gap-2" disabled={loading}>
+        {/* Breakdown */}
+        <div className="mt-5 space-y-1 rounded-lg bg-secondary/40 p-3 text-sm">
+          <div className="flex justify-between text-muted-foreground">
+            <span>Campaign donation</span>
+            <span>${donationAmount.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between text-muted-foreground">
+            <span>Platform tip</span>
+            <span>${tipAmount.toFixed(2)}</span>
+          </div>
+          <div className="mt-1 flex justify-between border-t border-border pt-2 font-semibold text-foreground">
+            <span>Total today</span>
+            <span>${total.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || donationAmount < 1}>
           <Heart className="h-4 w-4" />
-          {loading ? "Processing..." : `Donate $${amount}`}
+          {loading ? "Redirecting to Stripe..." : `Donate $${total.toFixed(2)}`}
         </Button>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Secure checkout via Stripe. You'll be redirected to complete payment.
+        </p>
       </form>
     </div>
   );

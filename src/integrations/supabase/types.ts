@@ -75,34 +75,43 @@ export type Database = {
           amount: number
           campaign_id: string
           created_at: string
-          donor_email: string
+          donor_email: string | null
           donor_id: string | null
-          donor_name: string
+          donor_name: string | null
           id: string
           is_anonymous: boolean
           message: string | null
+          status: string
+          stripe_session_id: string | null
+          tip_amount: number
         }
         Insert: {
           amount: number
           campaign_id: string
           created_at?: string
-          donor_email: string
+          donor_email?: string | null
           donor_id?: string | null
-          donor_name: string
+          donor_name?: string | null
           id?: string
           is_anonymous?: boolean
           message?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          tip_amount?: number
         }
         Update: {
           amount?: number
           campaign_id?: string
           created_at?: string
-          donor_email?: string
+          donor_email?: string | null
           donor_id?: string | null
-          donor_name?: string
+          donor_name?: string | null
           id?: string
           is_anonymous?: boolean
           message?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          tip_amount?: number
         }
         Relationships: [
           {
