@@ -2,8 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useCampaign } from "@/hooks/use-campaigns";
 import { DonationSection } from "@/components/donation-section";
 import { useServerFn } from "@tanstack/react-start";
-import { createDonation } from "@/lib/campaigns.functions";
-import { useQueryClient } from "@tanstack/react-query";
+import { createDonationCheckout } from "@/lib/checkout.functions";
 import { Loader2, ArrowLeft, Verified } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -41,26 +40,26 @@ export const Route = createFileRoute("/campaigns/$campaignId")({
 function CampaignDetailPage() {
   const { campaignId } = Route.useParams();
   const { data, isLoading } = useCampaign(campaignId);
-  const donateFn = useServerFn(createDonation);
-  const queryClient = useQueryClient();
+  const checkoutFn = useServerFn(createDonationCheckout);
 
-  const handleDonate = async (donationData: {
+  const handleCheckout = async (donationData: {
     amount: number;
+    tip_amount: number;
     donor_name: string;
     donor_email: string;
     message?: string;
     is_anonymous: boolean;
   }) => {
-    await donateFn({
-      data: {
-        campaign_id: campaignId,
-        ...donationData,
-      },
-    });
-    toast.success("Thank you for your donation!");
-    queryClient.invalidateQueries({ queryKey: ["campaign", campaignId] });
-    queryClient.invalidateQueries({ queryKey: ["campaigns"] });
+    try {
+      const { url } = await checkoutFn({
+        data: { campaign_id: campaignId, ...donationData },
+      });
+      window.location.href = url;
+    } catch (err) {
+      toast.error((err as Error).message || "Could not start checkout");
+    }
   };
+
 
   if (isLoading) {
     return (
