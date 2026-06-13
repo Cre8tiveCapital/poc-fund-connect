@@ -20,8 +20,8 @@ import { ArrowLeft, Loader2, PlusCircle } from "lucide-react";
 export const Route = createFileRoute("/create-campaign")({
   head: () => ({
     meta: [
-      { title: "Create Campaign — RootFund" },
-      { name: "description", content: "Launch your fundraiser on RootFund." },
+      { title: "Create Campaign — IGotU" },
+      { name: "description", content: "Launch your fundraiser on IGotU." },
     ],
   }),
   component: CreateCampaignPage,

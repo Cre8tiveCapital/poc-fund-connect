@@ -9,9 +9,9 @@ import { ArrowRight, Loader2 } from "lucide-react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "RootFund — Crowdfunding for Black & POC-Owned Campaigns" },
+      { title: "IGotU — Crowdfunding for Black & POC-Owned Campaigns" },
       { name: "description", content: "Support and launch fundraisers for Black and POC-owned personal, business, and community causes." },
-      { property: "og:title", content: "RootFund — Crowdfunding for Black & POC-Owned Campaigns" },
+      { property: "og:title", content: "IGotU — Crowdfunding for Black & POC-Owned Campaigns" },
       { property: "og:description", content: "Support and launch fundraisers for Black and POC-owned causes." },
     ],
   }),

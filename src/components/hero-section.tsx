@@ -16,7 +16,7 @@ export function HeroSection() {
           <span className="text-primary">Build community.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          RootFund is a crowdfunding platform built to amplify Black and POC voices. 
+          IGotU is a crowdfunding platform built to amplify Black and POC voices. 
           Start a fundraiser or support verified community campaigns.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

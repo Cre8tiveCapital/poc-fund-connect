@@ -13,8 +13,8 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign In — RootFund" },
-      { name: "description", content: "Sign in or create an account on RootFund." },
+      { title: "Sign In — IGotU" },
+      { name: "description", content: "Sign in or create an account on IGotU." },
     ],
   }),
   component: AuthPage,
@@ -33,7 +33,7 @@ function AuthPage() {
         <Card className="w-full max-w-sm">
           <CardHeader className="text-center">
             <CardTitle>You are signed in</CardTitle>
-            <CardDescription>Welcome back to RootFund.</CardDescription>
+            <CardDescription>Welcome back to IGotU.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <Link to="/browse">
@@ -92,7 +92,7 @@ function AuthPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <Heart className="h-6 w-6 fill-accent text-accent" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-foreground">Welcome to RootFund</h1>
+          <h1 className="mt-4 text-2xl font-bold text-foreground">Welcome to IGotU</h1>
           <p className="mt-1 text-sm text-muted-foreground">Sign in to support or launch campaigns.</p>
         </div>
 
