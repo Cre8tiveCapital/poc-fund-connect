@@ -135,7 +135,7 @@ function CampaignDetailPage() {
           </div>
 
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <DonationSection campaign={campaign} onDonate={handleDonate} />
+            <DonationSection campaign={campaign} onCheckout={handleCheckout} />
           </div>
         </div>
       </div>
