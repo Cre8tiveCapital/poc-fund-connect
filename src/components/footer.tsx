@@ -9,7 +9,7 @@ export function Footer() {
           <div>
             <Link to="/" className="flex items-center gap-2 text-lg font-bold">
               <Heart className="h-5 w-5 fill-accent text-accent" />
-              <span>RootFund</span>
+              <span>IGotU</span>
             </Link>
             <p className="mt-3 text-sm text-muted-foreground">
               Empowering Black and POC-owned campaigns. Crowdfunding built for the community.
@@ -40,7 +40,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-10 border-t pt-6 text-center text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} RootFund. Built for the community.
+          &copy; {new Date().getFullYear()} IGotU. Built for the community.
         </div>
       </div>
     </footer>

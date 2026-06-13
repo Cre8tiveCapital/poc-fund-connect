@@ -11,9 +11,9 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/campaigns/$campaignId")({
   head: ({ params }) => ({
     meta: [
-      { title: "Campaign — RootFund" },
-      { name: "description", content: "Support this community fundraiser on RootFund." },
-      { property: "og:title", content: "Campaign — RootFund" },
+      { title: "Campaign — IGotU" },
+      { name: "description", content: "Support this community fundraiser on IGotU." },
+      { property: "og:title", content: "Campaign — IGotU" },
       { property: "og:description", content: "Support this community fundraiser." },
     ],
   }),

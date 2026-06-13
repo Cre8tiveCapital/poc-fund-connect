@@ -80,14 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RootFund — Crowdfunding for Black & POC-Owned Campaigns" },
-      { name: "description", content: "Support and launch fundraisers for Black and POC-owned personal, business, and community causes on RootFund." },
-      { name: "author", content: "RootFund" },
-      { property: "og:title", content: "RootFund — Crowdfunding for Black & POC-Owned Campaigns" },
+      { title: "IGotU — Crowdfunding for Black & POC-Owned Campaigns" },
+      { name: "description", content: "Support and launch fundraisers for Black and POC-owned personal, business, and community causes on IGotU." },
+      { name: "author", content: "IGotU" },
+      { property: "og:title", content: "IGotU — Crowdfunding for Black & POC-Owned Campaigns" },
       { property: "og:description", content: "Support and launch fundraisers for Black and POC-owned causes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@RootFund" },
+      { name: "twitter:site", content: "@IGotU" },
     ],
     links: [
       {

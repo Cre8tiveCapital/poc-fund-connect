@@ -8,9 +8,9 @@ import { useState, useMemo } from "react";
 export const Route = createFileRoute("/browse")({
   head: () => ({
     meta: [
-      { title: "Browse Campaigns — RootFund" },
+      { title: "Browse Campaigns — IGotU" },
       { name: "description", content: "Browse and discover Black and POC-owned crowdfunding campaigns." },
-      { property: "og:title", content: "Browse Campaigns — RootFund" },
+      { property: "og:title", content: "Browse Campaigns — IGotU" },
       { property: "og:description", content: "Discover community fundraisers to support." },
     ],
   }),
