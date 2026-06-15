@@ -13,9 +13,10 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { createCampaign } from "@/lib/campaigns.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, PlusCircle } from "lucide-react";
+import { ArrowLeft, Loader2, PlusCircle, Upload } from "lucide-react";
 
 export const Route = createFileRoute("/create-campaign")({
   head: () => ({
@@ -38,6 +39,37 @@ function CreateCampaignPage() {
   const [category, setCategory] = useState("");
   const [photo, setPhoto] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!user) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5MB");
+      return;
+    }
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${user.id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("campaign-photos")
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (upErr) throw upErr;
+      const { data, error: signErr } = await supabase.storage
+        .from("campaign-photos")
+        .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+      if (signErr) throw signErr;
+      setPhoto(data.signedUrl);
+      toast.success("Photo uploaded");
+    } catch (err: any) {
+      toast.error(err.message || "Upload failed");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,8 +175,22 @@ function CreateCampaignPage() {
             />
           </div>
 
-          <div>
-            <Label htmlFor="photo">Campaign Photo URL (optional)</Label>
+          <div className="space-y-2">
+            <Label>Campaign Photo (optional)</Label>
+            <div className="flex items-center gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent">
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                {uploading ? "Uploading..." : "Upload image"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoUpload}
+                  disabled={uploading}
+                />
+              </label>
+              <span className="text-xs text-muted-foreground">or paste a URL below</span>
+            </div>
             <Input
               id="photo"
               type="url"
@@ -152,6 +198,9 @@ function CreateCampaignPage() {
               onChange={(e) => setPhoto(e.target.value)}
               placeholder="https://example.com/photo.jpg"
             />
+            {photo && (
+              <img src={photo} alt="Campaign preview" className="mt-2 h-32 w-full rounded-md object-cover" />
+            )}
           </div>
 
           <Button type="submit" className="w-full gap-2" disabled={loading}>
