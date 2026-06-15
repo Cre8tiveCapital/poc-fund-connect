@@ -54,9 +54,18 @@ function CampaignDetailPage() {
       const { url } = await checkoutFn({
         data: { campaign_id: campaignId, ...donationData },
       });
-      // Break out of the preview iframe — Stripe Checkout refuses to render in a frame.
-      if (window.top && window.top !== window.self) {
-        window.top.location.href = url;
+      // Stripe Checkout refuses to render in an iframe. Try to break out of the
+      // preview frame; if cross-origin policy blocks that, open in a new tab.
+      const inIframe = window.top && window.top !== window.self;
+      if (inIframe) {
+        try {
+          window.top!.location.href = url;
+        } catch {
+          const win = window.open(url, "_blank", "noopener,noreferrer");
+          if (!win) {
+            toast.error("Please allow popups to complete checkout, or open this page in a new tab.");
+          }
+        }
       } else {
         window.location.href = url;
       }
