@@ -54,7 +54,12 @@ function CampaignDetailPage() {
       const { url } = await checkoutFn({
         data: { campaign_id: campaignId, ...donationData },
       });
-      window.location.href = url;
+      // Break out of the preview iframe — Stripe Checkout refuses to render in a frame.
+      if (window.top && window.top !== window.self) {
+        window.top.location.href = url;
+      } else {
+        window.location.href = url;
+      }
     } catch (err) {
       toast.error((err as Error).message || "Could not start checkout");
     }
