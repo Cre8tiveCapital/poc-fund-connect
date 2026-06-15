@@ -175,8 +175,22 @@ function CreateCampaignPage() {
             />
           </div>
 
-          <div>
-            <Label htmlFor="photo">Campaign Photo URL (optional)</Label>
+          <div className="space-y-2">
+            <Label>Campaign Photo (optional)</Label>
+            <div className="flex items-center gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent">
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                {uploading ? "Uploading..." : "Upload image"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoUpload}
+                  disabled={uploading}
+                />
+              </label>
+              <span className="text-xs text-muted-foreground">or paste a URL below</span>
+            </div>
             <Input
               id="photo"
               type="url"
@@ -184,6 +198,9 @@ function CreateCampaignPage() {
               onChange={(e) => setPhoto(e.target.value)}
               placeholder="https://example.com/photo.jpg"
             />
+            {photo && (
+              <img src={photo} alt="Campaign preview" className="mt-2 h-32 w-full rounded-md object-cover" />
+            )}
           </div>
 
           <Button type="submit" className="w-full gap-2" disabled={loading}>
