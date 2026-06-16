@@ -26,10 +26,16 @@ export function useAuthActions() {
     });
   };
 
+  const signInWithApple = async () => {
+    await lovable.auth.signInWithOAuth("apple", {
+      redirect_uri: typeof window !== "undefined" ? window.location.origin : "",
+    });
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     navigate({ to: "/" });
   };
 
-  return { signInWithEmail, signUpWithEmail, signInWithGoogle, signOut };
+  return { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut };
 }
