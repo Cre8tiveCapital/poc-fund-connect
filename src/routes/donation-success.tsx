@@ -11,7 +11,7 @@ export const Route = createFileRoute("/donation-success")({
   validateSearch: (s) => search.parse(s),
   head: () => ({
     meta: [
-      { title: "Thank you — IGotU" },
+      { title: "Thank you — Cosign" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -64,7 +64,7 @@ function SuccessPage() {
           )}
         </div>
         <h1 className="mt-4 text-2xl font-bold text-foreground">
-          {pending ? "Finalizing your donation…" : "Thank you for your donation!"}
+          {pending ? "Finalizing your cosign…" : "Thank you for your cosign!"}
         </h1>
         {d.campaign && (
           <p className="mt-1 text-muted-foreground">
@@ -92,7 +92,7 @@ function SuccessPage() {
             <div className="flex justify-between">
               <dt className="text-foreground">
                 Platform tip{" "}
-                <span className="text-xs text-muted-foreground">(IGotU)</span>
+                <span className="text-xs text-muted-foreground">(Cosign)</span>
               </dt>
               <dd className="font-semibold text-foreground">
                 ${Number(d.tip_amount).toFixed(2)}
@@ -105,7 +105,7 @@ function SuccessPage() {
           </dl>
           <p className="mt-3 text-xs text-muted-foreground">
             100% of the campaign donation goes to the campaign creator. The platform tip
-            supports IGotU and is collected as a separate line item.
+            supports Cosign and is collected as a separate line item.
           </p>
         </div>
 

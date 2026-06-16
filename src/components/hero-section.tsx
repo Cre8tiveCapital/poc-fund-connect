@@ -16,8 +16,9 @@ export function HeroSection() {
           <span className="text-primary">Build community.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          IGotU is a crowdfunding platform built to amplify Black and POC voices. 
-          Start a fundraiser or support verified community campaigns.
+          Every campaign here has someone in their corner. Browse verified Black
+          and POC-owned fundraisers and back the ones that move you. Start a
+          fundraiser or cosign verified community campaigns.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link to="/browse">

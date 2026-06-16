@@ -132,8 +132,8 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
       </div>
 
       <form onSubmit={handleSubmit} className="rounded-2xl border bg-card p-6">
-        <h3 className="text-lg font-semibold text-card-foreground">Make a Donation</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Support this campaign directly.</p>
+        <h3 className="text-lg font-semibold text-card-foreground">Cosign This Campaign</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Every donation is a public endorsement.</p>
 
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
           {presetAmounts.map((preset) => (
@@ -181,7 +181,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
                 Support the platform that makes this possible
               </Label>
               <p className="mt-1 text-xs text-muted-foreground">
-                IGotU doesn't take a cut of donations. Optional tips keep us running.
+                Cosign doesn't take a cut of donations. Optional tips keep us running.
               </p>
 
               {tipEnabled && (
@@ -261,10 +261,10 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
 
         <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || donationAmount < 1}>
           <Heart className="h-4 w-4" />
-          {loading ? "Redirecting to Stripe..." : `Donate $${total.toFixed(2)}`}
+          {loading ? "Redirecting to checkout..." : `Cosign This — $${total.toFixed(2)}`}
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Secure checkout via Stripe. You'll be redirected to complete payment.
+          Secure checkout. You'll be redirected to complete payment.
         </p>
       </form>
     </div>
