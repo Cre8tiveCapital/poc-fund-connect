@@ -80,14 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IGotU — Crowdfunding for Black & POC-Owned Campaigns" },
-      { name: "description", content: "Support and launch fundraisers for Black and POC-owned personal, business, and community causes on IGotU." },
-      { name: "author", content: "IGotU" },
-      { property: "og:title", content: "IGotU — Crowdfunding for Black & POC-Owned Campaigns" },
-      { property: "og:description", content: "Support and launch fundraisers for Black and POC-owned causes." },
+      { title: "Cosign — Back Black & POC-Owned Campaigns" },
+      { name: "description", content: "Cosign is crowdfunding where every donation is a public endorsement of Black and POC-owned campaigns. cosign.me" },
+      { name: "author", content: "Cosign" },
+      { property: "og:title", content: "Cosign — Back Black & POC-Owned Campaigns" },
+      { property: "og:description", content: "Every donation is a public cosign of verified Black and POC-owned fundraisers." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@IGotU" },
     ],
     links: [
       {

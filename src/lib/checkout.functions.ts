@@ -80,7 +80,7 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
           currency: "usd",
           unit_amount: Math.round(data.tip_amount * 100),
           product_data: {
-            name: "Platform tip (IGotU)",
+            name: "Platform tip (Cosign)",
             description: "Supports the platform that makes this possible",
           },
         },
@@ -89,7 +89,10 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      payment_method_types: ["card"],
+      // Card unlocks Apple Pay / Google Pay wallets automatically.
+      // PayPal is added explicitly. Stripe Link is intentionally omitted
+      // so saved bank accounts from other sites don't appear.
+      payment_method_types: ["card", "paypal"],
       line_items,
       customer_email: data.donor_email,
       success_url: `${origin}/donation-success?session_id={CHECKOUT_SESSION_ID}`,

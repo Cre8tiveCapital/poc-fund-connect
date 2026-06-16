@@ -29,7 +29,7 @@ export const getCampaign = createServerFn({ method: "GET" })
       .select(`
         *,
         creator:profiles!creator_id(id, name, avatar_url, bio, is_poc_verified),
-        donations(id, amount, donor_name, message, created_at)
+        donations(id, amount, donor_name, message, is_anonymous, created_at, status)
       `)
       .eq("id", data.id)
       .eq("status", "active")
