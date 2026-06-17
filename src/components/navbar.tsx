@@ -9,8 +9,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, X, Heart, PlusCircle, LayoutDashboard, LogOut, User } from "lucide-react";
+import { Menu, X, PlusCircle, LayoutDashboard, LogOut, User } from "lucide-react";
 import { useState } from "react";
+import { CrownLogo } from "@/components/crown-logo";
 
 export function Navbar() {
   const { user } = useAuth();
@@ -18,10 +19,10 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
+    <nav className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground">
-          <Heart className="h-6 w-6 fill-accent text-accent" />
+        <Link to="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground">
+          <span className="text-primary"><CrownLogo className="h-7 w-7" /></span>
           <span>Cosign</span>
         </Link>
 

@@ -90,9 +90,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary" },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
       {
-        rel: "stylesheet",
-        href: appCss,
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'><g fill='none' stroke='%2314b8a6' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'><path d='M6 12 L18 32 L26 10 L32 28 L38 10 L46 32 L58 12 L52 42 L12 42 Z'/><path d='M8 50 L56 50' stroke-width='8'/></g></svg>",
       },
     ],
   }),
