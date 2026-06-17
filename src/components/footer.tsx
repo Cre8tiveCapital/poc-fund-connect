@@ -1,18 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
+import { CrownLogo } from "@/components/crown-logo";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t bg-background">
+    <footer className="mt-auto border-t border-border/60 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Link to="/" className="flex items-center gap-2 text-lg font-bold">
-              <Heart className="h-5 w-5 fill-accent text-accent" />
+            <Link to="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+              <span className="text-primary"><CrownLogo className="h-6 w-6" /></span>
               <span>Cosign</span>
             </Link>
             <p className="mt-3 text-sm text-muted-foreground">
-              Cosign — back Black and POC-owned campaigns. Every donation is a public endorsement. cosign.me
+              Built for the community. Every donation is a public cosign of Black and POC-owned campaigns. cosign.me
             </p>
           </div>
           <div>
