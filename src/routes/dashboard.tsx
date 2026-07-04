@@ -166,6 +166,24 @@ function DashboardPage() {
                             <span className="text-muted-foreground">{percent}% of ${Number(campaign.goal_amount).toLocaleString()}</span>
                           </div>
                         </div>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <Link to="/campaigns/$campaignId" params={{ campaignId: campaign.id }}>
+                            <Button variant="outline" size="sm">View</Button>
+                          </Link>
+                          <Link to="/edit-campaign/$campaignId" params={{ campaignId: campaign.id }}>
+                            <Button variant="outline" size="sm" className="gap-1">
+                              <Pencil className="h-3 w-3" /> Edit
+                            </Button>
+                          </Link>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1 text-destructive hover:text-destructive"
+                            onClick={() => handleDelete(campaign.id, campaign.title)}
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </Button>
+                        </div>
                       </CardContent>
                     </Card>
                   );
