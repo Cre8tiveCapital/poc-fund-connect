@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useMyCampaigns, useMyProfile } from "@/hooks/use-campaigns";
 import { useServerFn } from "@tanstack/react-start";
-import { updateProfile } from "@/lib/campaigns.functions";
+import { updateProfile, deleteCampaign } from "@/lib/campaigns.functions";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign } from "lucide-react";
+import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2 } from "lucide-react";
+
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
