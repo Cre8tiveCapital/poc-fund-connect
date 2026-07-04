@@ -109,6 +109,40 @@ function CampaignDetailPage() {
               </div>
             )}
 
+            {campaign.video_url && (() => {
+              const url: string = campaign.video_url;
+              let embed: string | null = null;
+              const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([\w-]{11})/);
+              const vim = url.match(/vimeo\.com\/(\d+)/);
+              if (yt) embed = `https://www.youtube.com/embed/${yt[1]}`;
+              else if (vim) embed = `https://player.vimeo.com/video/${vim[1]}`;
+              return embed ? (
+                <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl">
+                  <iframe
+                    src={embed}
+                    title="Campaign video"
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <a href={url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm text-primary underline">
+                  Watch campaign video
+                </a>
+              );
+            })()}
+
+            {Array.isArray(campaign.gallery) && campaign.gallery.length > 0 && (
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {(campaign.gallery as string[]).map((url, idx) => (
+                  <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="block aspect-square overflow-hidden rounded-lg border">
+                    <img src={url} alt={`${campaign.title} photo ${idx + 1}`} className="h-full w-full object-cover transition hover:scale-105" />
+                  </a>
+                ))}
+              </div>
+            )}
+
             <div className="mt-6">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
@@ -125,6 +159,7 @@ function CampaignDetailPage() {
                 {campaign.description}
               </p>
             </div>
+
 
             {(() => {
               const paid = (campaign.donations ?? []).filter(
