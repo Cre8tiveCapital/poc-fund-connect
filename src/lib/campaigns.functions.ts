@@ -160,6 +160,21 @@ export const getMyCampaigns = createServerFn({ method: "GET" })
     return { campaigns: data ?? [] };
   });
 
+export const getMyCampaign = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { id: string }) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: campaign, error } = await supabase
+      .from("campaigns")
+      .select("*")
+      .eq("id", data.id)
+      .single();
+    if (error) throw error;
+    return { campaign };
+  });
+
+
 export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
