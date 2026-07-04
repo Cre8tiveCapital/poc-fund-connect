@@ -32,9 +32,23 @@ function DashboardPage() {
   const { data: profileData } = useMyProfile();
   const { data: campaignsData, isLoading: campaignsLoading } = useMyCampaigns();
   const updateProfileFn = useServerFn(updateProfile);
+  const deleteCampaignFn = useServerFn(deleteCampaign);
+  const queryClient = useQueryClient();
 
   const profile = profileData?.profile;
   const campaigns = campaignsData?.campaigns ?? [];
+
+  const handleDelete = async (id: string, title: string) => {
+    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    try {
+      await deleteCampaignFn({ data: { id } });
+      toast.success("Campaign deleted");
+      queryClient.invalidateQueries({ queryKey: ["my-campaigns"] });
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete campaign");
+    }
+  };
+
 
   const [name, setName] = useState(profile?.name ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
