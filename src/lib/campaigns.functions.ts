@@ -48,6 +48,8 @@ export const createCampaign = createServerFn({ method: "POST" })
     goal_amount: number;
     category: string;
     photo?: string;
+    gallery?: string[];
+    video_url?: string;
   }) => {
     return z.object({
       title: z.string().min(1).max(120),
@@ -55,6 +57,8 @@ export const createCampaign = createServerFn({ method: "POST" })
       goal_amount: z.number().min(100).max(10000000),
       category: z.string().min(1),
       photo: z.string().optional(),
+      gallery: z.array(z.string().url()).max(10).optional(),
+      video_url: z.string().url().optional(),
     }).parse(data);
   })
   .handler(async ({ data, context }) => {
@@ -76,6 +80,8 @@ export const createCampaign = createServerFn({ method: "POST" })
         goal_amount: data.goal_amount,
         category: data.category,
         photo: data.photo,
+        gallery: data.gallery ?? [],
+        video_url: data.video_url,
         creator_id: profile.id,
       })
       .select()
@@ -84,6 +90,53 @@ export const createCampaign = createServerFn({ method: "POST" })
     if (error) throw error;
     return { campaign };
   });
+
+export const updateCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: {
+    id: string;
+    title?: string;
+    description?: string;
+    goal_amount?: number;
+    category?: string;
+    photo?: string | null;
+    gallery?: string[];
+    video_url?: string | null;
+  }) => {
+    return z.object({
+      id: z.string().uuid(),
+      title: z.string().min(1).max(120).optional(),
+      description: z.string().min(10).max(5000).optional(),
+      goal_amount: z.number().min(100).max(10000000).optional(),
+      category: z.string().min(1).optional(),
+      photo: z.string().nullable().optional(),
+      gallery: z.array(z.string().url()).max(10).optional(),
+      video_url: z.string().url().nullable().optional(),
+    }).parse(data);
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { id, ...updates } = data;
+    const { data: campaign, error } = await supabase
+      .from("campaigns")
+      .update(updates)
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw error;
+    return { campaign };
+  });
+
+export const deleteCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { id: string }) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { error } = await supabase.from("campaigns").delete().eq("id", data.id);
+    if (error) throw error;
+    return { success: true };
+  });
+
 
 export const getMyCampaigns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -106,6 +159,21 @@ export const getMyCampaigns = createServerFn({ method: "GET" })
     if (error) throw error;
     return { campaigns: data ?? [] };
   });
+
+export const getMyCampaign = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { id: string }) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: campaign, error } = await supabase
+      .from("campaigns")
+      .select("*")
+      .eq("id", data.id)
+      .single();
+    if (error) throw error;
+    return { campaign };
+  });
+
 
 export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

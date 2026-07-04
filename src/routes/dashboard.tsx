@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useMyCampaigns, useMyProfile } from "@/hooks/use-campaigns";
 import { useServerFn } from "@tanstack/react-start";
-import { updateProfile } from "@/lib/campaigns.functions";
+import { updateProfile, deleteCampaign } from "@/lib/campaigns.functions";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign } from "lucide-react";
+import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2 } from "lucide-react";
+
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -30,9 +32,23 @@ function DashboardPage() {
   const { data: profileData } = useMyProfile();
   const { data: campaignsData, isLoading: campaignsLoading } = useMyCampaigns();
   const updateProfileFn = useServerFn(updateProfile);
+  const deleteCampaignFn = useServerFn(deleteCampaign);
+  const queryClient = useQueryClient();
 
   const profile = profileData?.profile;
   const campaigns = campaignsData?.campaigns ?? [];
+
+  const handleDelete = async (id: string, title: string) => {
+    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    try {
+      await deleteCampaignFn({ data: { id } });
+      toast.success("Campaign deleted");
+      queryClient.invalidateQueries({ queryKey: ["my-campaigns"] });
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete campaign");
+    }
+  };
+
 
   const [name, setName] = useState(profile?.name ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
@@ -149,6 +165,24 @@ function DashboardPage() {
                             <span className="font-medium text-primary">${Number(campaign.amount_raised).toLocaleString()} raised</span>
                             <span className="text-muted-foreground">{percent}% of ${Number(campaign.goal_amount).toLocaleString()}</span>
                           </div>
+                        </div>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <Link to="/campaigns/$campaignId" params={{ campaignId: campaign.id }}>
+                            <Button variant="outline" size="sm">View</Button>
+                          </Link>
+                          <Link to="/edit-campaign/$campaignId" params={{ campaignId: campaign.id }}>
+                            <Button variant="outline" size="sm" className="gap-1">
+                              <Pencil className="h-3 w-3" /> Edit
+                            </Button>
+                          </Link>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1 text-destructive hover:text-destructive"
+                            onClick={() => handleDelete(campaign.id, campaign.title)}
+                          >
+                            <Trash2 className="h-3 w-3" /> Delete
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>

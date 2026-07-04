@@ -22,6 +22,7 @@ export type Database = {
           creator_id: string
           description: string
           donor_count: number
+          gallery: Json
           goal_amount: number
           id: string
           is_poc_verified: boolean
@@ -29,6 +30,7 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+          video_url: string | null
         }
         Insert: {
           amount_raised?: number
@@ -37,6 +39,7 @@ export type Database = {
           creator_id: string
           description: string
           donor_count?: number
+          gallery?: Json
           goal_amount: number
           id?: string
           is_poc_verified?: boolean
@@ -44,6 +47,7 @@ export type Database = {
           status?: string
           title: string
           updated_at?: string
+          video_url?: string | null
         }
         Update: {
           amount_raised?: number
@@ -52,6 +56,7 @@ export type Database = {
           creator_id?: string
           description?: string
           donor_count?: number
+          gallery?: Json
           goal_amount?: number
           id?: string
           is_poc_verified?: boolean
@@ -59,6 +64,7 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+          video_url?: string | null
         }
         Relationships: [
           {

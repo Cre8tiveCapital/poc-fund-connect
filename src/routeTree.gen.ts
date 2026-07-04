@@ -15,6 +15,7 @@ import { Route as CreateCampaignRouteImport } from './routes/create-campaign'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
@@ -48,6 +49,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditCampaignCampaignIdRoute = EditCampaignCampaignIdRouteImport.update({
+  id: '/edit-campaign/$campaignId',
+  path: '/edit-campaign/$campaignId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
   id: '/campaigns/$campaignId',
   path: '/campaigns/$campaignId',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/donation-success': typeof DonationSuccessRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/donation-success': typeof DonationSuccessRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/donation-success': typeof DonationSuccessRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
+  '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/donation-success'
     | '/campaigns/$campaignId'
+    | '/edit-campaign/$campaignId'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/donation-success'
     | '/campaigns/$campaignId'
+    | '/edit-campaign/$campaignId'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/donation-success'
     | '/campaigns/$campaignId'
+    | '/edit-campaign/$campaignId'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DonationSuccessRoute: typeof DonationSuccessRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
+  EditCampaignCampaignIdRoute: typeof EditCampaignCampaignIdRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/edit-campaign/$campaignId': {
+      id: '/edit-campaign/$campaignId'
+      path: '/edit-campaign/$campaignId'
+      fullPath: '/edit-campaign/$campaignId'
+      preLoaderRoute: typeof EditCampaignCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/campaigns/$campaignId': {
       id: '/campaigns/$campaignId'
       path: '/campaigns/$campaignId'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DonationSuccessRoute: DonationSuccessRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
+  EditCampaignCampaignIdRoute: EditCampaignCampaignIdRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
