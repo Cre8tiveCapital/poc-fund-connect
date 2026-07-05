@@ -25,17 +25,17 @@ export function Footer() {
           <div>
             <h4 className="font-semibold">Community</h4>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li>About Us</li>
-              <li>POC Verification</li>
-              <li>Trust & Safety</li>
+              <li><Link to="/about" className="hover:text-foreground">About Us</Link></li>
+              <li><Link to="/poc-verification" className="hover:text-foreground">POC Verification</Link></li>
+              <li><Link to="/trust-and-safety" className="hover:text-foreground">Trust & Safety</Link></li>
             </ul>
           </div>
           <div>
             <h4 className="font-semibold">Support</h4>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li>Help Center</li>
-              <li>Contact</li>
-              <li>Terms of Service</li>
+              <li><Link to="/help" className="hover:text-foreground">Help Center</Link></li>
+              <li><Link to="/contact" className="hover:text-foreground">Contact</Link></li>
+              <li><Link to="/terms" className="hover:text-foreground">Terms of Service</Link></li>
             </ul>
           </div>
         </div>
