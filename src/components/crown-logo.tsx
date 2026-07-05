@@ -1,4 +1,4 @@
-import brandAsset from "@/assets/cosign-brand.png.asset.json";
+import brandAsset from "@/assets/cosign-crown.png.asset.json";
 
 interface CrownLogoProps {
   className?: string;
