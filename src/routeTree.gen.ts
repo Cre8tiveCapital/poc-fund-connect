@@ -9,16 +9,42 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TrustAndSafetyRouteImport } from './routes/trust-and-safety'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as PocVerificationRouteImport } from './routes/poc-verification'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as DonationSuccessRouteImport } from './routes/donation-success'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CreateCampaignRouteImport } from './routes/create-campaign'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
+const TrustAndSafetyRoute = TrustAndSafetyRouteImport.update({
+  id: '/trust-and-safety',
+  path: '/trust-and-safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PocVerificationRoute = PocVerificationRouteImport.update({
+  id: '/poc-verification',
+  path: '/poc-verification',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DonationSuccessRoute = DonationSuccessRouteImport.update({
   id: '/donation-success',
   path: '/donation-success',
@@ -34,6 +60,11 @@ const CreateCampaignRoute = CreateCampaignRouteImport.update({
   path: '/create-campaign',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrowseRoute = BrowseRouteImport.update({
   id: '/browse',
   path: '/browse',
@@ -42,6 +73,11 @@ const BrowseRoute = BrowseRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -67,22 +103,34 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
+  '/contact': typeof ContactRoute
   '/create-campaign': typeof CreateCampaignRoute
   '/dashboard': typeof DashboardRoute
   '/donation-success': typeof DonationSuccessRoute
+  '/help': typeof HelpRoute
+  '/poc-verification': typeof PocVerificationRoute
+  '/terms': typeof TermsRoute
+  '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
+  '/contact': typeof ContactRoute
   '/create-campaign': typeof CreateCampaignRoute
   '/dashboard': typeof DashboardRoute
   '/donation-success': typeof DonationSuccessRoute
+  '/help': typeof HelpRoute
+  '/poc-verification': typeof PocVerificationRoute
+  '/terms': typeof TermsRoute
+  '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -90,11 +138,17 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
+  '/contact': typeof ContactRoute
   '/create-campaign': typeof CreateCampaignRoute
   '/dashboard': typeof DashboardRoute
   '/donation-success': typeof DonationSuccessRoute
+  '/help': typeof HelpRoute
+  '/poc-verification': typeof PocVerificationRoute
+  '/terms': typeof TermsRoute
+  '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -103,33 +157,51 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/auth'
     | '/browse'
+    | '/contact'
     | '/create-campaign'
     | '/dashboard'
     | '/donation-success'
+    | '/help'
+    | '/poc-verification'
+    | '/terms'
+    | '/trust-and-safety'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/auth'
     | '/browse'
+    | '/contact'
     | '/create-campaign'
     | '/dashboard'
     | '/donation-success'
+    | '/help'
+    | '/poc-verification'
+    | '/terms'
+    | '/trust-and-safety'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/auth'
     | '/browse'
+    | '/contact'
     | '/create-campaign'
     | '/dashboard'
     | '/donation-success'
+    | '/help'
+    | '/poc-verification'
+    | '/terms'
+    | '/trust-and-safety'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
     | '/api/public/webhooks/stripe'
@@ -137,11 +209,17 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   BrowseRoute: typeof BrowseRoute
+  ContactRoute: typeof ContactRoute
   CreateCampaignRoute: typeof CreateCampaignRoute
   DashboardRoute: typeof DashboardRoute
   DonationSuccessRoute: typeof DonationSuccessRoute
+  HelpRoute: typeof HelpRoute
+  PocVerificationRoute: typeof PocVerificationRoute
+  TermsRoute: typeof TermsRoute
+  TrustAndSafetyRoute: typeof TrustAndSafetyRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   EditCampaignCampaignIdRoute: typeof EditCampaignCampaignIdRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
@@ -149,6 +227,34 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/trust-and-safety': {
+      id: '/trust-and-safety'
+      path: '/trust-and-safety'
+      fullPath: '/trust-and-safety'
+      preLoaderRoute: typeof TrustAndSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/poc-verification': {
+      id: '/poc-verification'
+      path: '/poc-verification'
+      fullPath: '/poc-verification'
+      preLoaderRoute: typeof PocVerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/donation-success': {
       id: '/donation-success'
       path: '/donation-success'
@@ -170,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreateCampaignRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/browse': {
       id: '/browse'
       path: '/browse'
@@ -182,6 +295,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -217,11 +337,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   BrowseRoute: BrowseRoute,
+  ContactRoute: ContactRoute,
   CreateCampaignRoute: CreateCampaignRoute,
   DashboardRoute: DashboardRoute,
   DonationSuccessRoute: DonationSuccessRoute,
+  HelpRoute: HelpRoute,
+  PocVerificationRoute: PocVerificationRoute,
+  TermsRoute: TermsRoute,
+  TrustAndSafetyRoute: TrustAndSafetyRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   EditCampaignCampaignIdRoute: EditCampaignCampaignIdRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
