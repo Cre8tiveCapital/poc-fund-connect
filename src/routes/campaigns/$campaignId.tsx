@@ -189,8 +189,17 @@ function CampaignDetailPage() {
             })()}
           </div>
 
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          <div className="lg:sticky lg:top-24 lg:self-start space-y-4">
             <DonationSection campaign={campaign} onCheckout={handleCheckout} />
+            <div className="rounded-2xl border border-dashed bg-card p-5">
+              <p className="text-sm font-semibold text-foreground">Love what Cosign is doing?</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                We don't take a cut of donations. A small tip keeps the platform free.
+              </p>
+              <Link to="/support-cosign" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
+                Support Cosign →
+              </Link>
+            </div>
           </div>
         </div>
       </div>
