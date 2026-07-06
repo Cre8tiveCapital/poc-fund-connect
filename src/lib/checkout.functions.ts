@@ -115,6 +115,53 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
     return { url: session.url };
   });
 
+const platformInput = z.object({
+  amount: z.number().min(1).max(1000000),
+  donor_name: z.string().min(1).max(100),
+  donor_email: z.string().email().max(255),
+});
+
+export const createPlatformCheckout = createServerFn({ method: "POST" })
+  .inputValidator((d: z.infer<typeof platformInput>) => platformInput.parse(d))
+  .handler(async ({ data }) => {
+    const Stripe = (await import("stripe")).default;
+    const secret = process.env.STRIPE_SECRET_KEY;
+    if (!secret) throw new Error("Stripe is not configured");
+    const stripe = new Stripe(secret);
+
+    const origin =
+      getRequestHeader("origin") ||
+      `https://${getRequestHeader("host") ?? "localhost"}`;
+
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card", "paypal"],
+      customer_email: data.donor_email,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: "usd",
+            unit_amount: Math.round(data.amount * 100),
+            product_data: {
+              name: "Support Cosign",
+              description: "Keeps the platform free for creators and donors.",
+            },
+          },
+        },
+      ],
+      success_url: `${origin}/support-cosign?thanks=1`,
+      cancel_url: `${origin}/support-cosign`,
+      metadata: {
+        platform_support: "true",
+        donor_name: data.donor_name,
+      },
+    });
+
+    if (!session.url) throw new Error("Stripe did not return a checkout URL");
+    return { url: session.url };
+  });
+
 export const getCheckoutResult = createServerFn({ method: "GET" })
   .inputValidator((d: { session_id: string }) =>
     z.object({ session_id: z.string().min(1) }).parse(d),
