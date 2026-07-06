@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrustAndSafetyRouteImport } from './routes/trust-and-safety'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SupportCosignRouteImport } from './routes/support-cosign'
 import { Route as PocVerificationRouteImport } from './routes/poc-verification'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as DonationSuccessRouteImport } from './routes/donation-success'
@@ -33,6 +34,11 @@ const TrustAndSafetyRoute = TrustAndSafetyRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportCosignRoute = SupportCosignRouteImport.update({
+  id: '/support-cosign',
+  path: '/support-cosign',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PocVerificationRoute = PocVerificationRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/donation-success': typeof DonationSuccessRoute
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
+  '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/donation-success': typeof DonationSuccessRoute
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
+  '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/donation-success': typeof DonationSuccessRoute
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
+  '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/donation-success'
     | '/help'
     | '/poc-verification'
+    | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
     | '/campaigns/$campaignId'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/donation-success'
     | '/help'
     | '/poc-verification'
+    | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
     | '/campaigns/$campaignId'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/donation-success'
     | '/help'
     | '/poc-verification'
+    | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
     | '/campaigns/$campaignId'
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   DonationSuccessRoute: typeof DonationSuccessRoute
   HelpRoute: typeof HelpRoute
   PocVerificationRoute: typeof PocVerificationRoute
+  SupportCosignRoute: typeof SupportCosignRoute
   TermsRoute: typeof TermsRoute
   TrustAndSafetyRoute: typeof TrustAndSafetyRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
@@ -239,6 +252,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support-cosign': {
+      id: '/support-cosign'
+      path: '/support-cosign'
+      fullPath: '/support-cosign'
+      preLoaderRoute: typeof SupportCosignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/poc-verification': {
@@ -346,6 +366,7 @@ const rootRouteChildren: RootRouteChildren = {
   DonationSuccessRoute: DonationSuccessRoute,
   HelpRoute: HelpRoute,
   PocVerificationRoute: PocVerificationRoute,
+  SupportCosignRoute: SupportCosignRoute,
   TermsRoute: TermsRoute,
   TrustAndSafetyRoute: TrustAndSafetyRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,

@@ -22,7 +22,7 @@ export function Navbar() {
     <nav className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground">
-          <span className="text-primary"><CrownLogo className="h-7 w-7" /></span>
+          <span className="text-primary"><CrownLogo className="h-10 w-10" /></span>
           <span>Cosign</span>
         </Link>
 
