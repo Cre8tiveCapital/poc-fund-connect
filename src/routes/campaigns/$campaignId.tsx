@@ -212,3 +212,10 @@ function CampaignDetailPage() {
     </div>
   );
 }
+
+function ThreadContainer({ campaignId, creatorProfileId }: { campaignId: string; creatorProfileId: string }) {
+  const { isAuthenticated } = useAuth();
+  const { data: profileData } = useMyProfile();
+  const isCreator = isAuthenticated && profileData?.profile?.id === creatorProfileId;
+  return <CommunityThread campaignId={campaignId} isCreator={!!isCreator} />;
+}
