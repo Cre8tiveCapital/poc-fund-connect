@@ -187,8 +187,9 @@ function CampaignDetailPage() {
                         <span className="text-sm font-semibold text-primary">${Number(donation.amount).toLocaleString()}</span>
                       </div>
                     ))}
-                  </div>
-                </div>
+            <ThreadContainer campaignId={campaign.id} creatorProfileId={campaign.creator_id} />
+          </div>
+
               );
             })()}
           </div>
