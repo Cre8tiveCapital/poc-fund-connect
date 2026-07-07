@@ -156,6 +156,7 @@ function CampaignDetailPage() {
                     <Verified className="h-3 w-3" /> POC-Verified
                   </span>
                 )}
+                {campaign.is_poc_verified && <ReportBadgeButton campaignId={campaign.id} />}
               </div>
               <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">{campaign.title}</h1>
               <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
