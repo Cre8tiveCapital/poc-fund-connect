@@ -187,11 +187,12 @@ function CampaignDetailPage() {
                         <span className="text-sm font-semibold text-primary">${Number(donation.amount).toLocaleString()}</span>
                       </div>
                     ))}
-            <ThreadContainer campaignId={campaign.id} creatorProfileId={campaign.creator_id} />
-          </div>
-
+                  </div>
+                </div>
               );
             })()}
+
+            <ThreadContainer campaignId={campaign.id} creatorProfileId={campaign.creator_id} />
           </div>
 
           <div className="lg:sticky lg:top-24 lg:self-start space-y-4">
