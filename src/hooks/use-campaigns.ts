@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getCampaigns, getCampaign, getMyCampaigns, getMyProfile } from "@/lib/campaigns.functions";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth } from "@/hooks/use-auth";
 
 export function useCampaigns() {
   const fetchCampaigns = useServerFn(getCampaigns);
