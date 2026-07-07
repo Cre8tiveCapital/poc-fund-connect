@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
 
           const { data: donation } = await supabaseAdmin
             .from("donations")
-            .select("id, campaign_id, amount, status")
+            .select("id, campaign_id, amount, status, message, is_anonymous, donor_name")
             .eq("id", donationId)
             .single();
 
@@ -40,15 +40,28 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
             return new Response("ok");
           }
 
+          const resolvedName = session.customer_details?.name ?? donation.donor_name;
+
           // Pull email/name from Stripe if missing
           await supabaseAdmin
             .from("donations")
             .update({
               status: "paid",
               donor_email: session.customer_details?.email ?? undefined,
-              donor_name: session.customer_details?.name ?? undefined,
+              donor_name: resolvedName ?? undefined,
             })
             .eq("id", donationId);
+
+          // Auto-post a "cosigned" thread entry
+          if (donation.message && donation.message.trim().length > 0) {
+            await supabaseAdmin.from("campaign_comments").insert({
+              campaign_id: donation.campaign_id,
+              author_name: donation.is_anonymous ? "Anonymous" : (resolvedName ?? "Supporter"),
+              body: donation.message.trim(),
+              kind: "donor_message",
+              donation_id: donation.id,
+            });
+          }
 
           // Credit campaign with the DONATION amount only — tip goes to the platform.
           const { data: campaign } = await supabaseAdmin

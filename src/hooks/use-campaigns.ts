@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getCampaigns, getCampaign, getMyCampaigns, getMyProfile } from "@/lib/campaigns.functions";
 import { useServerFn } from "@tanstack/react-start";
+import { useAuth } from "@/hooks/use-auth";
 
 export function useCampaigns() {
   const fetchCampaigns = useServerFn(getCampaigns);
@@ -28,9 +29,11 @@ export function useMyCampaigns() {
 }
 
 export function useMyProfile() {
+  const { isAuthenticated } = useAuth();
   const fetchMyProfile = useServerFn(getMyProfile);
   return useQuery({
     queryKey: ["my-profile"],
     queryFn: () => fetchMyProfile(),
+    enabled: isAuthenticated,
   });
 }

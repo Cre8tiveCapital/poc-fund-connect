@@ -1,11 +1,14 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useCampaign } from "@/hooks/use-campaigns";
+import { useCampaign, useMyProfile } from "@/hooks/use-campaigns";
 import { DonationSection } from "@/components/donation-section";
+import { CommunityThread } from "@/components/community-thread";
+import { ReportBadgeButton } from "@/components/report-badge-button";
 import { useServerFn } from "@tanstack/react-start";
 import { createDonationCheckout } from "@/lib/checkout.functions";
 import { Loader2, ArrowLeft, Verified } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/campaigns/$campaignId")({
   head: ({ params }) => ({
@@ -153,6 +156,7 @@ function CampaignDetailPage() {
                     <Verified className="h-3 w-3" /> POC-Verified
                   </span>
                 )}
+                {campaign.is_poc_verified && <ReportBadgeButton campaignId={campaign.id} />}
               </div>
               <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">{campaign.title}</h1>
               <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
@@ -187,6 +191,8 @@ function CampaignDetailPage() {
                 </div>
               );
             })()}
+
+            <ThreadContainer campaignId={campaign.id} creatorProfileId={campaign.creator_id} />
           </div>
 
           <div className="lg:sticky lg:top-24 lg:self-start space-y-4">
@@ -205,4 +211,11 @@ function CampaignDetailPage() {
       </div>
     </div>
   );
+}
+
+function ThreadContainer({ campaignId, creatorProfileId }: { campaignId: string; creatorProfileId: string }) {
+  const { isAuthenticated } = useAuth();
+  const { data: profileData } = useMyProfile();
+  const isCreator = isAuthenticated && profileData?.profile?.id === creatorProfileId;
+  return <CommunityThread campaignId={campaignId} isCreator={!!isCreator} />;
 }
