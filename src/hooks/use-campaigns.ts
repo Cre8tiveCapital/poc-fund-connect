@@ -29,9 +29,11 @@ export function useMyCampaigns() {
 }
 
 export function useMyProfile() {
+  const { isAuthenticated } = useAuth();
   const fetchMyProfile = useServerFn(getMyProfile);
   return useQuery({
     queryKey: ["my-profile"],
     queryFn: () => fetchMyProfile(),
+    enabled: isAuthenticated,
   });
 }
