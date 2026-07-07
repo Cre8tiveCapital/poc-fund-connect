@@ -1,11 +1,14 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useCampaign } from "@/hooks/use-campaigns";
+import { useCampaign, useMyProfile } from "@/hooks/use-campaigns";
 import { DonationSection } from "@/components/donation-section";
+import { CommunityThread } from "@/components/community-thread";
+import { ReportBadgeButton } from "@/components/report-badge-button";
 import { useServerFn } from "@tanstack/react-start";
 import { createDonationCheckout } from "@/lib/checkout.functions";
 import { Loader2, ArrowLeft, Verified } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/campaigns/$campaignId")({
   head: ({ params }) => ({
