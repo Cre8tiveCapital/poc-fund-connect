@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RippleDashboard } from "@/components/ripple-dashboard";
 import { useState } from "react";
 import { toast } from "sonner";
 import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2 } from "lucide-react";
@@ -123,8 +124,13 @@ function DashboardPage() {
         <Tabs defaultValue="campaigns" className="mt-8">
           <TabsList>
             <TabsTrigger value="campaigns">My Campaigns</TabsTrigger>
+            <TabsTrigger value="ripple">Ripple Earnings</TabsTrigger>
             <TabsTrigger value="profile">Profile</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="ripple" className="mt-6">
+            <RippleDashboard />
+          </TabsContent>
 
           <TabsContent value="campaigns" className="mt-6">
             <div className="flex items-center justify-between">
