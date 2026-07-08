@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
 
           const { data: donation } = await supabaseAdmin
             .from("donations")
-            .select("id, campaign_id, amount, status, message, is_anonymous, donor_name")
+            .select("id, campaign_id, amount, status, message, is_anonymous, donor_name, donor_email")
             .eq("id", donationId)
             .single();
 
