@@ -127,6 +127,10 @@ function EditCampaignPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!category) {
+      toast.error("Please select a category");
+      return;
+    }
     setSaving(true);
     try {
       await updateCampaignFn({
