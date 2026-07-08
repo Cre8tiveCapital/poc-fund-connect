@@ -127,6 +127,10 @@ function EditCampaignPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!category) {
+      toast.error("Please select a category");
+      return;
+    }
     setSaving(true);
     try {
       await updateCampaignFn({
@@ -198,7 +202,10 @@ function EditCampaignPage() {
             <Select value={category} onValueChange={setCategory} required>
               <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
               <SelectContent>
-                {CATEGORIES.map((cat) => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                {(CATEGORIES.includes(category) || !category
+                  ? CATEGORIES
+                  : [category, ...CATEGORIES]
+                ).map((cat) => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -207,6 +214,7 @@ function EditCampaignPage() {
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={6} required />
           </div>
+
 
           <div>
             <Label htmlFor="goal">Funding Goal ($)</Label>
