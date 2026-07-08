@@ -1,60 +1,57 @@
-## Execution order (one continuous session once brand image + Resend decision are in)
 
-### Phase 1 — Schema (one migration)
-- `campaigns`: add `poc_verified` (bool), `community_campaign` (bool), `badge_report_count` (int), `video_url`, `gallery` (jsonb array of urls), `external_links` (jsonb array of `{label,url}`)
-- New tables: `campaign_comments`, `campaign_updates`, `comment_reports`, `badge_reports`, `platform_donations`, `audit_log`, `contact_messages`
-- All with RLS + GRANTs. `has_role` already exists; add `admin` policies where needed.
-- Backfill: existing `is_poc_verified` → `poc_verified`.
+This is a large multi-system build. I'll ship it end-to-end in one pass, but a few pieces need explicit scope decisions before I start so I don't spend hours on the wrong thing. Please confirm or override the defaults below and I'll build straight through.
 
-### Phase 2 — Brand (Section D)
-- Update `src/styles.css` tokens to match the uploaded reference (palette, type).
-- Replace crown logo SVG + favicon to match reference.
-- Sweep navbar/footer/buttons/badges/progress bars.
-- POC-Owned = gold; Community Campaign = green — kept distinct.
+## What I will build (no confirmation needed)
 
-### Phase 3 — Campaign media + editing (Section A)
-- Create-campaign form: multi-photo upload to `campaign-photos` bucket, video URL, external links repeater.
-- Campaign detail page: gallery carousel, embedded YouTube/Vimeo player, external links list under description.
-- Dashboard: Edit button → `/dashboard/campaigns/$id/edit` reusing the create form.
+### Section A — Ripple referrals
+- Migration: `referral_codes`, `referrals`, `referral_earnings` tables with RLS + grants. Auto-generate a code for every existing + new profile via trigger on `profiles` insert.
+- Route `/ref/$code` sets a `cosign_ref` cookie (30 days) and redirects to `/`.
+- Attribution on donation: Stripe webhook reads the cookie (passed through checkout metadata), resolves tier 1 (direct referrer of the donor) and tier 2 (referrer of that referrer), writes `referral_earnings` using the referrer's `founding_cosigner_rate` for tier 1 and half of it for tier 2.
+- Dashboard: new "Ripple Earnings" card — link + copy + Web Share API button, lifetime earnings, direct referral count, volume driven, recent events, animated progress bar toward next $10 payout threshold.
+- Payout settings form (PayPal email OR Stripe payout email) stored on `profiles`.
 
-### Phase 4 — POC verification (Section F)
-- Create form: two mutually exclusive radios (POC-owned / Community Campaign / neither).
-- Browse filter queries `poc_verified = true` live.
-- Badge on card + detail page (gold vs green).
-- Report Badge button + modal (reason dropdown + note) → `badge_reports`.
-- DB trigger: when count ≥ 3, insert into `audit_log` and (if Resend linked) email safety@cosign.me.
+### Section B — Founding Cosigner
+- Add `founding_cosigner boolean` and `founding_cosigner_rate numeric(4,3) default 0.10` to `profiles`.
+- Gold star badge component; render on public profile + campaign cards/detail. Tooltip copy exactly as specified.
+- Admin toggle + slot counter (X / 100) in admin panel.
 
-### Phase 5 — Donations & tips (Section C)
-- Donation form: tip presets $2.50/$5/$10 + custom, labeled "Support Cosign".
-- "Love what Cosign is doing?" panel on campaign page → standalone Stripe session (no campaign, tip-only line item).
-- New route `/support-cosign` with standalone donation form → same flow, tracked in `platform_donations`.
+### Section C — Put It On Me
+- Migration: add `fund_balance`, `fund_total_contributed`, `fund_total_granted`, `nominations_enabled`, `put_it_on_me_page_enabled` to a new `platform_settings` singleton table; add `is_nominator boolean` to `profiles`; new `nominations` and `grants` tables.
+- Stripe webhook credits 10% of platform tip to `fund_balance` and increments cumulative contributed.
+- Nominator form (visible only when `is_nominator` + `nominations_enabled`), admin review + approve UI, grant approval decrements balance, records grant, posts a `creator_update` in the campaign thread attributed "Cosign Grant — Put It On Me".
+- `/put-it-on-me` route — returns 404 unless `put_it_on_me_page_enabled` OR the viewer is admin.
 
-### Phase 6 — Community thread (Section E)
-- Thread section on campaign page (chronological, read-only for logged-out).
-- Donor message at checkout → auto-post after webhook flips donation to paid, as "X cosigned this".
-- Logged-in non-donor "leave a message of support" form.
-- Creator "Post update" from dashboard → shows as "Update from [Creator]" in distinct style.
-- Report button on every item → `comment_reports`; hidden when reported until reviewed.
-- Email batching: server fn triggered by insert, debounced with a scheduled cron route `/api/public/cron/thread-notifications` (or Postgres cron) that flushes pending notifications every 15 min. Requires Resend.
+### Section D — Share on campaign pages
+- New `ShareCampaign` block under the community thread: campaign URL with `?ref=<code>` appended when signed in; copy / X / Facebook buttons; signup CTA for logged-out visitors.
 
-### Phase 7 — Content pages (Section G)
-- Six routes: `/about`, `/poc-verification`, `/trust-and-safety`, `/help`, `/contact`, `/terms`.
-- Each with route-specific `head()` metadata.
-- Footer regrouped into Community / Support.
-- Contact form → `contact_messages` table + Resend email to hello@cosign.me.
+### Section E — Admin referral analytics
+- New admin section: totals paid vs pending, top 10 by earnings, top 10 by volume, active code count, Tier 1/2 events per month (recharts bar), fund summary + grant history.
 
-### Phase 8 — Security hardening (Section B, honest scope)
-- **Ship real:** HSTS + CSP + X-Content-Type-Options + Referrer-Policy headers via `src/server.ts`. Zod validation everywhere (already partial). Honeypot fields on signup/login/donate/contact forms. RLS audit sweep across all tables. `audit_log` table + writes on admin actions / campaign edits / badge grant / badge remove. Email verification gate: block `createCampaign` server fn when `auth.user.email_confirmed_at` is null.
-- **Cannot ship as described (call out honestly):**
-  - **IP rate limiting**: Cloudflare Workers has no shared memory. Real rate limiting needs Durable Objects or an external store (Upstash). I'll add a lightweight in-request throttle + document the limitation, and recommend enabling Cloudflare's WAF rate-limiting rules at the edge (one-click in the Lovable hosting layer if/when exposed).
-  - **CSRF**: TanStack server fns are same-origin POST + bearer-token; classic CSRF token isn't the right model. I'll enforce `Origin`/`Referer` checks in a middleware instead and document it.
-  - **Behavioral bot detection**: honeypot + timing heuristic only. Anything real (Turnstile/hCaptcha) needs a provider key — I'll wire Cloudflare Turnstile if you want, one connector.
-  - **"No sensitive data in DB"**: already true — only Stripe session IDs and emails are stored. I'll confirm and document.
+## Scope decisions I need from you (defaults in **bold**)
 
-## What I need from you before starting
+1. **Payouts to referrers and grant payments to creators** both require external transfer infrastructure. My default is to ship **record-keeping + admin "mark as paid" buttons + Resend emails**, and stub the actual PayPal/Stripe Connect transfer with a TODO. Fully automating PayPal Payouts + Stripe Connect Express onboarding for creators is easily another full build of this size on its own. Say "automate payouts" if you want me to attempt Stripe Connect Express onboarding for creators + Stripe Payouts for referrers in this same pass (PayPal Payouts API would need a separate PayPal connector you don't have yet — I'd skip PayPal either way).
 
-1. **Re-upload the brand reference image** (Section D can't proceed without it).
-2. **Resend**: link the connector now, or skip email features (contact form, thread batching, badge-report alerts) for a later pass?
-3. **Cloudflare Turnstile** for bot protection: yes/no? (If no, honeypot + timing only.)
+2. **Monthly payout cron**: default is a `/api/public/cron/process-referral-payouts` route wired via `pg_cron` on the 1st of each month, which flips `paid_out=true` and sends the Resend summary email but does not move money (see #1).
 
-Reply with the image + those two answers and I'll run Phases 1–8 in one go.
+3. **Resend**: I don't see a Resend connection in this project. Default is to **write the email helper against `process.env.RESEND_API_KEY` and no-op with a warning if the secret is missing**, then prompt you at the end to add it. Say "set up Resend now" if you want me to request the secret up front.
+
+4. **Referral cookie on the Stripe checkout path**: donations currently go through `createCheckoutSession` → Stripe → webhook. I'll read the `cosign_ref` cookie in the server function that creates the session and pass it as `metadata.referral_code` so the webhook can attribute reliably. Confirm that's fine (it is the only clean way — cookies aren't available in the webhook itself).
+
+5. **"Users table"**: the app has no `users` table — auth users live in `auth.users` and app data in `public.profiles`. I'll put all new columns (`referral_code` shortcut, `founding_cosigner`, `founding_cosigner_rate`, `is_nominator`, `payout_email`, `payout_method`) on `profiles`. Confirm.
+
+## Order of operations
+
+```text
+1. Migration 1: profiles columns + referral tables + platform_settings + nominations/grants + triggers
+2. Migration 2: backfill referral_codes for existing profiles, seed platform_settings row
+3. Server fns: referrals, payouts, nominations, grants, platform-settings, admin-analytics
+4. Stripe webhook: extend to write referral_earnings + credit fund_balance
+5. UI: /ref/$code, dashboard Ripple + Payout Settings, Founding badge,
+      ShareCampaign block, /put-it-on-me, admin panels (founding toggle,
+      nominations queue, grants, analytics)
+6. Cron route + email helpers
+```
+
+## Reply with
+
+Either **"go with defaults"** or list overrides (e.g. "automate payouts, set up Resend now"). I'll build straight through after that with no further pauses.
