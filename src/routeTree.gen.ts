@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrustAndSafetyRouteImport } from './routes/trust-and-safety'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SupportCosignRouteImport } from './routes/support-cosign'
+import { Route as PutItOnMeRouteImport } from './routes/put-it-on-me'
 import { Route as PocVerificationRouteImport } from './routes/poc-verification'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as DonationSuccessRouteImport } from './routes/donation-success'
@@ -20,11 +21,14 @@ import { Route as CreateCampaignRouteImport } from './routes/create-campaign'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RefCodeRouteImport } from './routes/ref.$code'
 import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
+import { Route as ApiPublicCronProcessPayoutsRouteImport } from './routes/api/public/cron/process-payouts'
 
 const TrustAndSafetyRoute = TrustAndSafetyRouteImport.update({
   id: '/trust-and-safety',
@@ -39,6 +43,11 @@ const TermsRoute = TermsRouteImport.update({
 const SupportCosignRoute = SupportCosignRouteImport.update({
   id: '/support-cosign',
   path: '/support-cosign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PutItOnMeRoute = PutItOnMeRouteImport.update({
+  id: '/put-it-on-me',
+  path: '/put-it-on-me',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PocVerificationRoute = PocVerificationRouteImport.update({
@@ -81,6 +90,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -89,6 +103,11 @@ const AboutRoute = AboutRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefCodeRoute = RefCodeRouteImport.update({
+  id: '/ref/$code',
+  path: '/ref/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditCampaignCampaignIdRoute = EditCampaignCampaignIdRouteImport.update({
@@ -106,10 +125,17 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronProcessPayoutsRoute =
+  ApiPublicCronProcessPayoutsRouteImport.update({
+    id: '/api/public/cron/process-payouts',
+    path: '/api/public/cron/process-payouts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
@@ -118,16 +144,20 @@ export interface FileRoutesByFullPath {
   '/donation-success': typeof DonationSuccessRoute
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
+  '/put-it-on-me': typeof PutItOnMeRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/ref/$code': typeof RefCodeRoute
+  '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
@@ -136,17 +166,21 @@ export interface FileRoutesByTo {
   '/donation-success': typeof DonationSuccessRoute
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
+  '/put-it-on-me': typeof PutItOnMeRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/ref/$code': typeof RefCodeRoute
+  '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
@@ -155,11 +189,14 @@ export interface FileRoutesById {
   '/donation-success': typeof DonationSuccessRoute
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
+  '/put-it-on-me': typeof PutItOnMeRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/ref/$code': typeof RefCodeRoute
+  '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -167,6 +204,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/admin'
     | '/auth'
     | '/browse'
     | '/contact'
@@ -175,16 +213,20 @@ export interface FileRouteTypes {
     | '/donation-success'
     | '/help'
     | '/poc-verification'
+    | '/put-it-on-me'
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/ref/$code'
+    | '/api/public/cron/process-payouts'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/admin'
     | '/auth'
     | '/browse'
     | '/contact'
@@ -193,16 +235,20 @@ export interface FileRouteTypes {
     | '/donation-success'
     | '/help'
     | '/poc-verification'
+    | '/put-it-on-me'
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/ref/$code'
+    | '/api/public/cron/process-payouts'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/auth'
     | '/browse'
     | '/contact'
@@ -211,17 +257,21 @@ export interface FileRouteTypes {
     | '/donation-success'
     | '/help'
     | '/poc-verification'
+    | '/put-it-on-me'
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/ref/$code'
+    | '/api/public/cron/process-payouts'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   BrowseRoute: typeof BrowseRoute
   ContactRoute: typeof ContactRoute
@@ -230,11 +280,14 @@ export interface RootRouteChildren {
   DonationSuccessRoute: typeof DonationSuccessRoute
   HelpRoute: typeof HelpRoute
   PocVerificationRoute: typeof PocVerificationRoute
+  PutItOnMeRoute: typeof PutItOnMeRoute
   SupportCosignRoute: typeof SupportCosignRoute
   TermsRoute: typeof TermsRoute
   TrustAndSafetyRoute: typeof TrustAndSafetyRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   EditCampaignCampaignIdRoute: typeof EditCampaignCampaignIdRoute
+  RefCodeRoute: typeof RefCodeRoute
+  ApiPublicCronProcessPayoutsRoute: typeof ApiPublicCronProcessPayoutsRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -259,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/support-cosign'
       fullPath: '/support-cosign'
       preLoaderRoute: typeof SupportCosignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/put-it-on-me': {
+      id: '/put-it-on-me'
+      path: '/put-it-on-me'
+      fullPath: '/put-it-on-me'
+      preLoaderRoute: typeof PutItOnMeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/poc-verification': {
@@ -317,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -329,6 +396,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ref/$code': {
+      id: '/ref/$code'
+      path: '/ref/$code'
+      fullPath: '/ref/$code'
+      preLoaderRoute: typeof RefCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/edit-campaign/$campaignId': {
@@ -352,12 +426,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/process-payouts': {
+      id: '/api/public/cron/process-payouts'
+      path: '/api/public/cron/process-payouts'
+      fullPath: '/api/public/cron/process-payouts'
+      preLoaderRoute: typeof ApiPublicCronProcessPayoutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   BrowseRoute: BrowseRoute,
   ContactRoute: ContactRoute,
@@ -366,11 +448,14 @@ const rootRouteChildren: RootRouteChildren = {
   DonationSuccessRoute: DonationSuccessRoute,
   HelpRoute: HelpRoute,
   PocVerificationRoute: PocVerificationRoute,
+  PutItOnMeRoute: PutItOnMeRoute,
   SupportCosignRoute: SupportCosignRoute,
   TermsRoute: TermsRoute,
   TrustAndSafetyRoute: TrustAndSafetyRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   EditCampaignCampaignIdRoute: EditCampaignCampaignIdRoute,
+  RefCodeRoute: RefCodeRoute,
+  ApiPublicCronProcessPayoutsRoute: ApiPublicCronProcessPayoutsRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport

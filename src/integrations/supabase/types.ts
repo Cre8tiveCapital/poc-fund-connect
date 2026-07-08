@@ -327,14 +327,136 @@ export type Database = {
           },
         ]
       }
+      grants: {
+        Row: {
+          amount: number
+          approved_at: string
+          campaign_id: string
+          id: string
+          nomination_id: string | null
+          nominator_user_id: string | null
+          paid_out: boolean
+          statement: string | null
+        }
+        Insert: {
+          amount: number
+          approved_at?: string
+          campaign_id: string
+          id?: string
+          nomination_id?: string | null
+          nominator_user_id?: string | null
+          paid_out?: boolean
+          statement?: string | null
+        }
+        Update: {
+          amount?: number
+          approved_at?: string
+          campaign_id?: string
+          id?: string
+          nomination_id?: string | null
+          nominator_user_id?: string | null
+          paid_out?: boolean
+          statement?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grants_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grants_nomination_id_fkey"
+            columns: ["nomination_id"]
+            isOneToOne: false
+            referencedRelation: "nominations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nominations: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          id: string
+          nominator_user_id: string
+          reviewed_at: string | null
+          statement: string
+          status: string
+        }
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          id?: string
+          nominator_user_id: string
+          reviewed_at?: string | null
+          statement: string
+          status?: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          nominator_user_id?: string
+          reviewed_at?: string | null
+          statement?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nominations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_settings: {
+        Row: {
+          fund_balance: number
+          fund_total_contributed: number
+          fund_total_granted: number
+          id: number
+          nominations_enabled: boolean
+          put_it_on_me_page_enabled: boolean
+          updated_at: string
+        }
+        Insert: {
+          fund_balance?: number
+          fund_total_contributed?: number
+          fund_total_granted?: number
+          id?: number
+          nominations_enabled?: boolean
+          put_it_on_me_page_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          fund_balance?: number
+          fund_total_contributed?: number
+          fund_total_granted?: number
+          id?: number
+          nominations_enabled?: boolean
+          put_it_on_me_page_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           bio: string | null
           created_at: string
+          founding_cosigner: boolean
+          founding_cosigner_rate: number
           id: string
+          is_nominator: boolean
           is_poc_verified: boolean
           name: string | null
+          payout_email: string | null
+          payout_method: string | null
+          referral_code: string | null
           role: string
           updated_at: string
           user_id: string
@@ -343,9 +465,15 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          founding_cosigner?: boolean
+          founding_cosigner_rate?: number
           id?: string
+          is_nominator?: boolean
           is_poc_verified?: boolean
           name?: string | null
+          payout_email?: string | null
+          payout_method?: string | null
+          referral_code?: string | null
           role?: string
           updated_at?: string
           user_id: string
@@ -354,12 +482,116 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          founding_cosigner?: boolean
+          founding_cosigner_rate?: number
           id?: string
+          is_nominator?: boolean
           is_poc_verified?: boolean
           name?: string | null
+          payout_email?: string | null
+          payout_method?: string | null
+          referral_code?: string | null
           role?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referral_earnings: {
+        Row: {
+          created_at: string
+          donation_amount: number
+          donation_id: string | null
+          earning_amount: number
+          earning_percentage: number
+          id: string
+          paid_out: boolean
+          payout_date: string | null
+          referrer_user_id: string
+          tier: number
+          tip_amount: number
+        }
+        Insert: {
+          created_at?: string
+          donation_amount?: number
+          donation_id?: string | null
+          earning_amount: number
+          earning_percentage: number
+          id?: string
+          paid_out?: boolean
+          payout_date?: string | null
+          referrer_user_id: string
+          tier: number
+          tip_amount?: number
+        }
+        Update: {
+          created_at?: string
+          donation_amount?: number
+          donation_id?: string | null
+          earning_amount?: number
+          earning_percentage?: number
+          id?: string
+          paid_out?: boolean
+          payout_date?: string | null
+          referrer_user_id?: string
+          tier?: number
+          tip_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_earnings_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          referral_code: string
+          referred_user_id: string
+          referrer_user_id: string
+          tier: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          referral_code: string
+          referred_user_id: string
+          referrer_user_id: string
+          tier?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          referral_code?: string
+          referred_user_id?: string
+          referrer_user_id?: string
+          tier?: number
         }
         Relationships: []
       }
@@ -386,6 +618,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_referral_code: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

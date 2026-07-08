@@ -3,6 +3,7 @@ import { useCampaign, useMyProfile } from "@/hooks/use-campaigns";
 import { DonationSection } from "@/components/donation-section";
 import { CommunityThread } from "@/components/community-thread";
 import { ReportBadgeButton } from "@/components/report-badge-button";
+import { ShareCampaign } from "@/components/share-campaign";
 import { useServerFn } from "@tanstack/react-start";
 import { createDonationCheckout } from "@/lib/checkout.functions";
 import { Loader2, ArrowLeft, Verified } from "lucide-react";
@@ -193,6 +194,7 @@ function CampaignDetailPage() {
             })()}
 
             <ThreadContainer campaignId={campaign.id} creatorProfileId={campaign.creator_id} />
+            <ShareCampaign campaignId={campaign.id} campaignTitle={campaign.title} />
           </div>
 
           <div className="lg:sticky lg:top-24 lg:self-start space-y-4">

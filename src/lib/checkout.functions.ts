@@ -102,6 +102,11 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
         campaign_id: data.campaign_id,
         donation_amount_cents: String(Math.round(data.amount * 100)),
         tip_amount_cents: String(Math.round(data.tip_amount * 100)),
+        referral_code: (() => {
+          const cookie = getRequestHeader("cookie") ?? "";
+          const m = cookie.match(/(?:^|;\s*)cosign_ref=([a-z0-9]+)/i);
+          return m ? m[1].slice(0, 32) : "";
+        })(),
       },
     });
 
