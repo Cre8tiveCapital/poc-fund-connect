@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Allow: /browse
+Allow: /about
+Allow: /help
+Allow: /contact
+Allow: /terms
+Allow: /poc-verification
+Allow: /trust-and-safety
+Allow: /campaigns/
+
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /admin/
+Disallow: /ref/
+Disallow: /donation-success
+Disallow: /put-it-on-me
+
+Sitemap: https://cosign.me/sitemap.xml
