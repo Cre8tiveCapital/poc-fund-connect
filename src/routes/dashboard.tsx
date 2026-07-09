@@ -35,7 +35,19 @@ function DashboardPage() {
   const { data: campaignsData, isLoading: campaignsLoading } = useMyCampaigns();
   const updateProfileFn = useServerFn(updateProfile);
   const deleteCampaignFn = useServerFn(deleteCampaign);
+  const confirmStripeFn = useServerFn(confirmStripeOnboardingComplete);
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("stripe") === "return") {
+      confirmStripeFn()
+        .then((r) => { if (r.emailed) toast.success("Stripe connected — you're set up for payouts"); })
+        .catch(() => { /* silent */ });
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [confirmStripeFn]);
 
   const profile = profileData?.profile;
   const campaigns = campaignsData?.campaigns ?? [];
