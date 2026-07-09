@@ -327,6 +327,38 @@ export type Database = {
           },
         ]
       }
+      fund_contributions: {
+        Row: {
+          contribution_amount: number
+          created_at: string
+          donation_id: string | null
+          id: string
+          tip_amount: number
+        }
+        Insert: {
+          contribution_amount: number
+          created_at?: string
+          donation_id?: string | null
+          id?: string
+          tip_amount: number
+        }
+        Update: {
+          contribution_amount?: number
+          created_at?: string
+          donation_id?: string | null
+          id?: string
+          tip_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fund_contributions_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       grants: {
         Row: {
           amount: number
@@ -337,6 +369,7 @@ export type Database = {
           nominator_user_id: string | null
           paid_out: boolean
           statement: string | null
+          stripe_transfer_id: string | null
         }
         Insert: {
           amount: number
@@ -347,6 +380,7 @@ export type Database = {
           nominator_user_id?: string | null
           paid_out?: boolean
           statement?: string | null
+          stripe_transfer_id?: string | null
         }
         Update: {
           amount?: number
@@ -357,6 +391,7 @@ export type Database = {
           nominator_user_id?: string | null
           paid_out?: boolean
           statement?: string | null
+          stripe_transfer_id?: string | null
         }
         Relationships: [
           {
@@ -413,6 +448,39 @@ export type Database = {
           },
         ]
       }
+      payout_errors: {
+        Row: {
+          amount: number
+          context: Json
+          created_at: string
+          error_message: string
+          id: string
+          kind: string
+          resolved: boolean
+          user_id: string | null
+        }
+        Insert: {
+          amount: number
+          context?: Json
+          created_at?: string
+          error_message: string
+          id?: string
+          kind: string
+          resolved?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          context?: Json
+          created_at?: string
+          error_message?: string
+          id?: string
+          kind?: string
+          resolved?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       platform_settings: {
         Row: {
           fund_balance: number
@@ -458,6 +526,7 @@ export type Database = {
           payout_method: string | null
           referral_code: string | null
           role: string
+          stripe_account_id: string | null
           updated_at: string
           user_id: string
         }
@@ -475,6 +544,7 @@ export type Database = {
           payout_method?: string | null
           referral_code?: string | null
           role?: string
+          stripe_account_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -492,6 +562,7 @@ export type Database = {
           payout_method?: string | null
           referral_code?: string | null
           role?: string
+          stripe_account_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -529,6 +600,7 @@ export type Database = {
           paid_out: boolean
           payout_date: string | null
           referrer_user_id: string
+          stripe_transfer_id: string | null
           tier: number
           tip_amount: number
         }
@@ -542,6 +614,7 @@ export type Database = {
           paid_out?: boolean
           payout_date?: string | null
           referrer_user_id: string
+          stripe_transfer_id?: string | null
           tier: number
           tip_amount?: number
         }
@@ -555,6 +628,7 @@ export type Database = {
           paid_out?: boolean
           payout_date?: string | null
           referrer_user_id?: string
+          stripe_transfer_id?: string | null
           tier?: number
           tip_amount?: number
         }
@@ -618,6 +692,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      decrement_fund_balance: { Args: { _amount: number }; Returns: boolean }
       generate_referral_code: { Args: never; Returns: string }
       has_role: {
         Args: {
@@ -626,6 +701,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_fund_balance: { Args: { _amount: number }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator"
