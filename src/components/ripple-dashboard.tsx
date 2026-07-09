@@ -1,27 +1,25 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Copy, Share2, Check, DollarSign, Users, TrendingUp } from "lucide-react";
+import { Copy, Share2, Check, DollarSign, Users, TrendingUp, ShieldCheck } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMyRipple, savePayoutSettings } from "@/lib/referrals.functions";
+import { getMyRipple } from "@/lib/referrals.functions";
+import { getMyStripeConnect, startStripeOnboarding } from "@/lib/stripe-connect.functions";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FoundingBadge } from "@/components/founding-badge";
 
 export function RippleDashboard() {
   const fetchRipple = useServerFn(getMyRipple);
-  const saveFn = useServerFn(savePayoutSettings);
+  const fetchConnect = useServerFn(getMyStripeConnect);
+  const startOnboarding = useServerFn(startStripeOnboarding);
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["my-ripple"], queryFn: () => fetchRipple() });
+  const { data: connect } = useQuery({ queryKey: ["my-stripe-connect"], queryFn: () => fetchConnect() });
   const [copied, setCopied] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [method, setMethod] = useState<"paypal" | "stripe">(
-    (data?.profile?.payout_method as "paypal" | "stripe") ?? "paypal",
-  );
-  const [email, setEmail] = useState(data?.profile?.payout_email ?? "");
+  const [starting, setStarting] = useState(false);
 
   if (isLoading || !data) {
     return <Card><CardContent className="pt-6 text-sm text-muted-foreground">Loading Ripple Earnings…</CardContent></Card>;
@@ -43,19 +41,18 @@ export function RippleDashboard() {
     if (!link) return;
     if (navigator.share) {
       try { await navigator.share({ url: link, title: "Cosign", text: "Join me on Cosign" }); } catch { /* cancelled */ }
-    } else {
-      copy();
-    }
+    } else { copy(); }
   };
 
-  const savePayout = async () => {
-    setSaving(true);
+  const connectStripe = async () => {
+    setStarting(true);
     try {
-      await saveFn({ data: { payout_method: method, payout_email: email } });
-      toast.success("Payout settings saved");
-      qc.invalidateQueries({ queryKey: ["my-ripple"] });
-    } catch (e: any) { toast.error(e.message ?? "Save failed"); }
-    finally { setSaving(false); }
+      const { url } = await startOnboarding();
+      window.location.href = url;
+    } catch (e: any) {
+      toast.error(e.message ?? "Could not start Stripe onboarding");
+      setStarting(false);
+    }
   };
 
   return (
@@ -89,6 +86,33 @@ export function RippleDashboard() {
       </div>
 
       <Card>
+        <CardHeader><CardTitle className="text-base">Payout Method</CardTitle></CardHeader>
+        <CardContent>
+          {connect?.connected && connect?.payoutsEnabled ? (
+            <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              <ShieldCheck className="h-4 w-4" /> Stripe connected — payouts enabled
+            </div>
+          ) : connect?.connected ? (
+            <div className="space-y-2">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                Stripe onboarding started but not complete. Finish setup to receive payouts.
+              </div>
+              <Button onClick={connectStripe} disabled={starting}>{starting ? "Opening…" : "Finish Stripe setup"}</Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Connect a Stripe account to receive your monthly referral earnings. Payouts run on the 1st of each month for balances over $10.
+              </p>
+              <Button onClick={connectStripe} disabled={starting} className="gap-1">
+                {starting ? "Opening…" : "Connect Stripe to Receive Earnings"}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader><CardTitle className="text-base">Next Payout</CardTitle></CardHeader>
         <CardContent>
           <div className="flex items-center justify-between text-sm">
@@ -119,25 +143,6 @@ export function RippleDashboard() {
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader><CardTitle className="text-base">Payout Settings</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex gap-3">
-            <label className="flex items-center gap-1 text-sm">
-              <input type="radio" checked={method === "paypal"} onChange={() => setMethod("paypal")} /> PayPal
-            </label>
-            <label className="flex items-center gap-1 text-sm">
-              <input type="radio" checked={method === "stripe"} onChange={() => setMethod("stripe")} /> Stripe
-            </label>
-          </div>
-          <div>
-            <Label htmlFor="payout-email">Payout email</Label>
-            <Input id="payout-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-          </div>
-          <Button onClick={savePayout} disabled={saving || !email}>{saving ? "Saving…" : "Save"}</Button>
         </CardContent>
       </Card>
     </div>
