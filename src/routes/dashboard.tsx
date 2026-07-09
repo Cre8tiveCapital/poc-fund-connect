@@ -22,8 +22,9 @@ import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pe
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — IGotU" },
-      { name: "description", content: "Your IGotU creator dashboard." },
+      { title: "Dashboard — Cosign" },
+      { name: "description", content: "Your Cosign creator dashboard." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: DashboardPage,
