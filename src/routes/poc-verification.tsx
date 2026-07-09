@@ -7,7 +7,13 @@ export const Route = createFileRoute("/poc-verification")({
       { name: "description", content: "How Cosign verifies POC-owned campaigns and what the gold badge means." },
       { property: "og:title", content: "POC Verification on Cosign" },
       { property: "og:description", content: "How verification works and what the gold badge means." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me/poc-verification" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "POC Verification on Cosign" },
+      { name: "twitter:description", content: "How verification works and what the gold badge means." },
     ],
+    links: [{ rel: "canonical", href: "https://cosign.me/poc-verification" }],
   }),
   component: PocVerificationPage,
 });

@@ -13,7 +13,13 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Every donation is a public cosign. Browse and back verified Black and POC-owned fundraisers." },
       { property: "og:title", content: "Cosign — Back Black & POC-Owned Campaigns" },
       { property: "og:description", content: "Every donation is a public cosign of verified Black and POC-owned campaigns." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me/" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Cosign — Back Black & POC-Owned Campaigns" },
+      { name: "twitter:description", content: "Every donation is a public cosign of verified Black and POC-owned campaigns." },
     ],
+    links: [{ rel: "canonical", href: "https://cosign.me/" }],
   }),
   component: HomePage,
 });

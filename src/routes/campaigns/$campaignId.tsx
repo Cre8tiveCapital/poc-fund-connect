@@ -6,20 +6,68 @@ import { ReportBadgeButton } from "@/components/report-badge-button";
 import { ShareCampaign } from "@/components/share-campaign";
 import { useServerFn } from "@tanstack/react-start";
 import { createDonationCheckout } from "@/lib/checkout.functions";
+import { getCampaign } from "@/lib/campaigns.functions";
 import { Loader2, ArrowLeft, Verified } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/campaigns/$campaignId")({
-  head: ({ params }) => ({
-    meta: [
-      { title: "Campaign — Cosign" },
-      { name: "description", content: "Cosign this community fundraiser on Cosign." },
-      { property: "og:title", content: "Campaign — Cosign" },
-      { property: "og:description", content: "Cosign this community fundraiser." },
-    ],
-  }),
+  loader: async ({ params, context }) => {
+    try {
+      const data = await context.queryClient.ensureQueryData({
+        queryKey: ["campaign", params.campaignId],
+        queryFn: () => getCampaign({ data: { id: params.campaignId } }),
+      });
+      return data;
+    } catch {
+      return null;
+    }
+  },
+  head: ({ params, loaderData }) => {
+    const url = `https://cosign.me/campaigns/${params.campaignId}`;
+    if (!loaderData?.campaign) {
+      return {
+        meta: [
+          { title: "Campaign — Cosign" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
+    }
+    const c = loaderData.campaign as { title: string; description: string; photo?: string | null; category?: string | null };
+    const desc = (c.description || "").replace(/\s+/g, " ").trim().slice(0, 155);
+    const title = `${c.title} — Cosign`;
+    const meta: Array<Record<string, string>> = [
+      { title },
+      { name: "description", content: desc },
+      { property: "og:title", content: c.title },
+      { property: "og:description", content: desc },
+      { property: "og:type", content: "article" },
+      { property: "og:url", content: url },
+      { name: "twitter:card", content: c.photo ? "summary_large_image" : "summary" },
+      { name: "twitter:title", content: c.title },
+      { name: "twitter:description", content: desc },
+    ];
+    if (c.photo) {
+      meta.push({ property: "og:image", content: c.photo });
+      meta.push({ name: "twitter:image", content: c.photo });
+    }
+    return {
+      meta,
+      links: [{ rel: "canonical", href: url }],
+      scripts: [{
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: c.title,
+          description: desc,
+          image: c.photo || undefined,
+          url,
+        }),
+      }],
+    };
+  },
   errorComponent: ({ error }) => (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="text-center">

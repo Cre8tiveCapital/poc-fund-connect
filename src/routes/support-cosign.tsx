@@ -19,7 +19,13 @@ export const Route = createFileRoute("/support-cosign")({
       { name: "description", content: "Cosign doesn't take a cut of donations. Your tip keeps the platform free for creators and donors." },
       { property: "og:title", content: "Support Cosign" },
       { property: "og:description", content: "Keep the platform free for creators and donors." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me/support-cosign" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Support Cosign" },
+      { name: "twitter:description", content: "Keep the platform free for creators and donors." },
     ],
+    links: [{ rel: "canonical", href: "https://cosign.me/support-cosign" }],
   }),
   component: SupportCosignPage,
 });

@@ -15,6 +15,7 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Sign In — Cosign" },
       { name: "description", content: "Sign in or create an account on Cosign." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AuthPage,

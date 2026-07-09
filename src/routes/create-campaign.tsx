@@ -21,8 +21,9 @@ import { ArrowLeft, Loader2, PlusCircle, Upload } from "lucide-react";
 export const Route = createFileRoute("/create-campaign")({
   head: () => ({
     meta: [
-      { title: "Create Campaign — IGotU" },
-      { name: "description", content: "Launch your fundraiser on IGotU." },
+      { title: "Create Campaign — Cosign" },
+      { name: "description", content: "Launch your fundraiser on Cosign." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: CreateCampaignPage,

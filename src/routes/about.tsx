@@ -7,7 +7,13 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "Cosign is crowdfunding where every donation is a public endorsement of Black and POC-owned campaigns." },
       { property: "og:title", content: "About Cosign" },
       { property: "og:description", content: "Crowdfunding built for Black and POC-owned campaigns." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me/about" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "About Cosign" },
+      { name: "twitter:description", content: "Crowdfunding built for Black and POC-owned campaigns." },
     ],
+    links: [{ rel: "canonical", href: "https://cosign.me/about" }],
   }),
   component: AboutPage,
 });
