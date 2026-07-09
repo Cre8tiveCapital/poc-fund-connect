@@ -27,6 +27,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RefCodeRouteImport } from './routes/ref.$code'
 import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
+import { Route as AdminTestSuiteRouteImport } from './routes/admin.test-suite'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as ApiPublicCronProcessPayoutsRouteImport } from './routes/api/public/cron/process-payouts'
 
@@ -120,6 +121,11 @@ const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
   path: '/campaigns/$campaignId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminTestSuiteRoute = AdminTestSuiteRouteImport.update({
+  id: '/test-suite',
+  path: '/test-suite',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -135,7 +141,7 @@ const ApiPublicCronProcessPayoutsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
+  '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/ref/$code': typeof RefCodeRoute
@@ -157,7 +164,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
+  '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/ref/$code': typeof RefCodeRoute
@@ -180,7 +188,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
+  '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/ref/$code': typeof RefCodeRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
+    | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
     | '/ref/$code'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
+    | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
     | '/ref/$code'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
+    | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
     | '/ref/$code'
@@ -271,7 +283,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   BrowseRoute: typeof BrowseRoute
   ContactRoute: typeof ContactRoute
@@ -419,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampaignsCampaignIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/test-suite': {
+      id: '/admin/test-suite'
+      path: '/test-suite'
+      fullPath: '/admin/test-suite'
+      preLoaderRoute: typeof AdminTestSuiteRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/public/webhooks/stripe': {
       id: '/api/public/webhooks/stripe'
       path: '/api/public/webhooks/stripe'
@@ -436,10 +455,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminTestSuiteRoute: typeof AdminTestSuiteRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminTestSuiteRoute: AdminTestSuiteRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   BrowseRoute: BrowseRoute,
   ContactRoute: ContactRoute,

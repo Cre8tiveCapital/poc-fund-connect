@@ -23,7 +23,7 @@ async function requireAdmin(context: { userId: string; supabase: any }) {
   if (!data) throw new Error("Forbidden");
 }
 
-// -------- Nomination submit (nominator gated) --------
+// -------- Nomination submit --------
 export const submitNomination = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { campaign_id: string; statement: string }) =>
@@ -76,6 +76,7 @@ export const adminListNominations = createServerFn({ method: "GET" })
     return { nominations: data ?? [] };
   });
 
+// -------- Admin: approve nomination -> REAL Stripe Connect transfer --------
 export const adminApproveGrant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { nomination_id: string; amount: number }) =>
@@ -88,6 +89,11 @@ export const adminApproveGrant = createServerFn({ method: "POST" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    if (!stripeKey) throw new Error("Stripe is not configured");
+    const Stripe = (await import("stripe")).default;
+    const stripe = new Stripe(stripeKey);
+
     const { data: nom, error: nomErr } = await supabaseAdmin
       .from("nominations")
       .select("id, campaign_id, nominator_user_id, statement, status")
@@ -96,17 +102,75 @@ export const adminApproveGrant = createServerFn({ method: "POST" })
     if (nomErr || !nom) throw new Error("Nomination not found");
     if (nom.status !== "pending") throw new Error("Nomination already reviewed");
 
+    // Fund balance check (also atomic via decrement RPC below)
     const { data: settings } = await supabaseAdmin
-      .from("platform_settings").select("fund_balance, fund_total_granted").eq("id", 1).single();
+      .from("platform_settings").select("fund_balance").eq("id", 1).single();
     if (!settings) throw new Error("Platform settings missing");
-    if (Number(settings.fund_balance) < data.amount) throw new Error("Grant exceeds fund balance");
+    if (Number(settings.fund_balance) < data.amount) {
+      throw new Error(`Insufficient fund balance. Current balance is $${Number(settings.fund_balance).toFixed(2)}.`);
+    }
 
-    // Deduct fund + record cumulative
-    await supabaseAdmin.from("platform_settings").update({
-      fund_balance: Number(settings.fund_balance) - data.amount,
-      fund_total_granted: Number(settings.fund_total_granted) + data.amount,
-      updated_at: new Date().toISOString(),
-    }).eq("id", 1);
+    // Load campaign + creator
+    const { data: campaign } = await supabaseAdmin
+      .from("campaigns")
+      .select("id, title, amount_raised, donor_count, creator_id")
+      .eq("id", nom.campaign_id)
+      .single();
+    if (!campaign) throw new Error("Campaign not found");
+
+    const { data: creator } = await supabaseAdmin
+      .from("profiles")
+      .select("id, user_id, name, stripe_account_id")
+      .eq("id", campaign.creator_id)
+      .maybeSingle();
+
+    if (!creator?.stripe_account_id) {
+      throw new Error("This creator has not connected a Stripe account. Notify them to connect before approving this grant.");
+    }
+
+    // Real transfer BEFORE any DB mutation
+    let transferId: string;
+    try {
+      const transfer = await stripe.transfers.create({
+        amount: Math.round(data.amount * 100),
+        currency: "usd",
+        destination: creator.stripe_account_id,
+        description: `Cosign Put It On Me grant: ${campaign.title}`,
+        metadata: {
+          kind: "grant_transfer",
+          nomination_id: nom.id,
+          campaign_id: campaign.id,
+          creator_user_id: creator.user_id,
+          nominator_user_id: nom.nominator_user_id,
+        },
+      });
+      transferId = transfer.id;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      await supabaseAdmin.from("payout_errors").insert({
+        user_id: creator.user_id,
+        kind: "grant_transfer",
+        amount: data.amount,
+        error_message: msg,
+        context: { nomination_id: nom.id, campaign_id: campaign.id },
+      });
+      try {
+        await sendEmail({
+          to: "hello@cosign.me",
+          subject: `[Cosign] Grant transfer failed for ${campaign.title}`,
+          html: `<p>Grant of <strong>$${data.amount.toFixed(2)}</strong> to <strong>${campaign.title}</strong> failed.</p>
+            <p>Creator: ${creator.name ?? creator.user_id}</p><p>Nomination: ${nom.id}</p><p>Error: <code>${msg}</code></p>`,
+        });
+      } catch (_) { /* no-op */ }
+      throw new Error(`Stripe transfer failed: ${msg}`);
+    }
+
+    // Atomic fund deduction
+    const { data: ok, error: decErr } = await supabaseAdmin.rpc("decrement_fund_balance", { _amount: data.amount });
+    if (decErr || ok !== true) {
+      console.error("[grant] decrement failed AFTER transfer - manual reconcile needed", transferId, decErr);
+      // Still record grant so we have a paper trail
+    }
 
     // Record grant
     const { data: grant } = await supabaseAdmin.from("grants").insert({
@@ -115,6 +179,7 @@ export const adminApproveGrant = createServerFn({ method: "POST" })
       nominator_user_id: nom.nominator_user_id,
       amount: data.amount,
       statement: nom.statement,
+      stripe_transfer_id: transferId,
     }).select("id").single();
 
     await supabaseAdmin.from("nominations").update({
@@ -122,52 +187,48 @@ export const adminApproveGrant = createServerFn({ method: "POST" })
       reviewed_at: new Date().toISOString(),
     }).eq("id", nom.id);
 
-    // Post automatic thread update
+    // Auto thread post
     await supabaseAdmin.from("campaign_comments").insert({
       campaign_id: nom.campaign_id,
       author_name: "Cosign Grant — Put It On Me",
-      body: `$${data.amount.toLocaleString()} awarded from the Put It On Me community fund.\n\n"${nom.statement}"`,
+      body: `This campaign received a Cosign community grant of $${data.amount.toLocaleString()}. Nominated by a Founding Cosigner.\n\n"${nom.statement}"`,
       kind: "creator_update",
     });
 
-    // Credit campaign amount_raised
-    const { data: campaign } = await supabaseAdmin
-      .from("campaigns")
-      .select("amount_raised, donor_count, creator_id, title")
-      .eq("id", nom.campaign_id)
-      .single();
-    if (campaign) {
-      await supabaseAdmin.from("campaigns").update({
-        amount_raised: Number(campaign.amount_raised) + data.amount,
-        donor_count: (campaign.donor_count ?? 0) + 1,
-      }).eq("id", nom.campaign_id);
-    }
+    // Credit campaign totals
+    await supabaseAdmin.from("campaigns").update({
+      amount_raised: Number(campaign.amount_raised) + data.amount,
+      donor_count: (campaign.donor_count ?? 0) + 1,
+    }).eq("id", nom.campaign_id);
 
-    // Emails (no-op if RESEND_API_KEY missing)
+    // Emails
     try {
-      const { data: creatorProfile } = await supabaseAdmin
-        .from("profiles").select("user_id, name").eq("id", campaign?.creator_id ?? "").maybeSingle();
-      if (creatorProfile?.user_id) {
-        const { data: creatorAuth } = await supabaseAdmin.auth.admin.getUserById(creatorProfile.user_id);
-        if (creatorAuth?.user?.email) {
-          await sendEmail({
-            to: creatorAuth.user.email,
-            subject: `You received a Cosign grant for "${campaign?.title}"`,
-            html: `<p>Congratulations! Your campaign <strong>${campaign?.title}</strong> just received a $${data.amount.toLocaleString()} grant from the Put It On Me fund.</p><p><em>"${nom.statement}"</em></p>`,
-          });
-        }
+      const { data: creatorAuth } = await supabaseAdmin.auth.admin.getUserById(creator.user_id);
+      if (creatorAuth?.user?.email) {
+        await sendEmail({
+          to: creatorAuth.user.email,
+          subject: `You received a Cosign community grant`,
+          html: `<h2>Your campaign was granted 🎉</h2>
+            <p>Hi ${creator.name ?? "there"},</p>
+            <p>The Cosign community just funded a <strong>$${data.amount.toLocaleString()}</strong> grant for <strong>${campaign.title}</strong>.</p>
+            <blockquote style="border-left:3px solid #e2a72b;padding-left:12px;">"${nom.statement}"</blockquote>
+            <p>The funds are on their way to your connected Stripe account. From the Cosign team — keep going.</p>
+            <p><a href="https://cosign.me/campaigns/${campaign.id}" style="color:#e2a72b;">View your campaign →</a></p>`,
+        });
       }
       const { data: nomAuth } = await supabaseAdmin.auth.admin.getUserById(nom.nominator_user_id);
       if (nomAuth?.user?.email) {
         await sendEmail({
           to: nomAuth.user.email,
-          subject: "Your nomination was approved",
-          html: `<p>Your Put It On Me nomination was approved for a $${data.amount.toLocaleString()} grant. Thank you for championing this campaign.</p>`,
+          subject: "Your Cosign nomination was funded",
+          html: `<h2>Your nomination was funded 💛</h2>
+            <p>Your Put It On Me nomination for <strong>${campaign.title}</strong> was approved for a <strong>$${data.amount.toLocaleString()}</strong> grant.</p>
+            <p>Your statement:</p><blockquote style="border-left:3px solid #e2a72b;padding-left:12px;">"${nom.statement}"</blockquote>`,
         });
       }
-    } catch (e) { console.warn("email send failed", e); }
+    } catch (e) { console.warn("grant email send failed", e); }
 
-    return { grant_id: grant?.id };
+    return { grant_id: grant?.id, transfer_id: transferId };
   });
 
 export const adminRejectNomination = createServerFn({ method: "POST" })
@@ -184,7 +245,6 @@ export const adminRejectNomination = createServerFn({ method: "POST" })
     return { success: true };
   });
 
-// -------- Admin: settings toggles --------
 export const adminUpdateSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { nominations_enabled?: boolean; put_it_on_me_page_enabled?: boolean }) =>
@@ -202,7 +262,6 @@ export const adminUpdateSettings = createServerFn({ method: "POST" })
     return { success: true };
   });
 
-// -------- Admin: Founding Cosigner + nominator toggles --------
 export const adminSetProfileFlags = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: {
@@ -233,7 +292,7 @@ export const adminSetProfileFlags = createServerFn({ method: "POST" })
     return { success: true };
   });
 
-// -------- Public grants for /put-it-on-me page --------
+// -------- Public grants --------
 export const getPublicGrants = createServerFn({ method: "GET" })
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -245,12 +304,9 @@ export const getPublicGrants = createServerFn({ method: "GET" })
     return { grants: grants ?? [] };
   });
 
-// Top nominators by donation volume driven
 export const getTopNominators = createServerFn({ method: "GET" })
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin.rpc("has_role", { _user_id: "00000000-0000-0000-0000-000000000000", _role: "admin" });
-    // Simple approximation: top 5 by referral_earnings donation_amount sum
     const { data: earn } = await supabaseAdmin
       .from("referral_earnings")
       .select("referrer_user_id, donation_amount");

@@ -1,13 +1,13 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { isAdmin, adminOverview, adminProcessPayouts } from "@/lib/admin.functions";
 import {
-  adminListNominations,
-  adminApproveGrant,
-  adminRejectNomination,
-  adminUpdateSettings,
-  adminSetProfileFlags,
+  isAdmin, adminOverview, adminRunPayouts, adminRetryPayoutError,
+  adminSetCampaignStatus, adminRemoveBadge,
+} from "@/lib/admin.functions";
+import {
+  adminListNominations, adminApproveGrant, adminRejectNomination,
+  adminUpdateSettings, adminSetProfileFlags,
 } from "@/lib/putitonme.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,10 +17,10 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, FlaskConical, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Cosign" }] }),
+  head: () => ({ meta: [{ title: "Admin — Cosign" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: AdminPage,
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center">
@@ -35,12 +35,10 @@ function AdminPage() {
   const { data: adm, isLoading: aLoading } = useQuery({
     queryKey: ["is-admin"], queryFn: () => checkAdmin(), enabled: isAuthenticated,
   });
-
   if (loading || (isAuthenticated && aLoading)) {
     return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
   if (!isAuthenticated || !adm?.isAdmin) throw notFound();
-
   return <AdminInner />;
 }
 
@@ -51,7 +49,10 @@ function AdminInner() {
   const rejectFn = useServerFn(adminRejectNomination);
   const settingsFn = useServerFn(adminUpdateSettings);
   const flagsFn = useServerFn(adminSetProfileFlags);
-  const payoutsFn = useServerFn(adminProcessPayouts);
+  const payoutsFn = useServerFn(adminRunPayouts);
+  const retryFn = useServerFn(adminRetryPayoutError);
+  const setStatusFn = useServerFn(adminSetCampaignStatus);
+  const removeBadgeFn = useServerFn(adminRemoveBadge);
   const qc = useQueryClient();
 
   const { data } = useQuery({ queryKey: ["admin-overview"], queryFn: () => overviewFn() });
@@ -62,27 +63,45 @@ function AdminInner() {
   const inv = () => { qc.invalidateQueries({ queryKey: ["admin-overview"] }); qc.invalidateQueries({ queryKey: ["admin-noms"] }); };
 
   const toggle = async (key: "nominations_enabled" | "put_it_on_me_page_enabled", value: boolean) => {
-    await settingsFn({ data: { [key]: value } });
-    toast.success("Updated"); inv();
+    await settingsFn({ data: { [key]: value } }); toast.success("Updated"); inv();
   };
 
   const runPayouts = async () => {
-    try {
-      const r = await payoutsFn();
-      toast.success(`Processed ${r.processed} payout(s)`); inv();
-    } catch (e: any) { toast.error(e.message); }
+    try { const r = await payoutsFn(); toast.success(`Processed ${r.processed} · skipped ${r.skippedNoStripe} (no Stripe) · failed ${r.failed}`); inv(); }
+    catch (e: any) { toast.error(e.message); }
   };
+
+  const reportedCampaigns = [...(data.campaigns ?? [])]
+    .filter((c: any) => c.report_count > 0)
+    .sort((a: any, b: any) => b.report_count - a.report_count);
 
   return (
     <div className="min-h-screen px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <h1 className="text-3xl font-bold text-foreground">Admin</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold text-foreground">Admin</h1>
+          <Link to="/admin/test-suite">
+            <Button variant="outline" size="sm" className="gap-1"><FlaskConical className="h-4 w-4" /> Test Suite</Button>
+          </Link>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-5">
+          <Stat label="Donations" value={`$${Number(data.totalDonations ?? 0).toLocaleString()}`} />
+          <Stat label="Tips" value={`$${Number(data.totalTips ?? 0).toLocaleString()}`} />
+          <Stat label="Fund Balance" value={`$${Number(data.settings?.fund_balance ?? 0).toLocaleString()}`} />
+          <Stat label="Grants Awarded" value={`$${Number(data.settings?.fund_total_granted ?? 0).toLocaleString()}`} />
+          <Stat label="Payouts Sent" value={`$${data.paidOut.toFixed(2)}`} />
+        </div>
 
         <Tabs defaultValue="analytics" className="mt-6">
-          <TabsList>
-            <TabsTrigger value="analytics">Referral Analytics</TabsTrigger>
+          <TabsList className="flex flex-wrap">
+            <TabsTrigger value="analytics">Referrals</TabsTrigger>
+            <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
+            <TabsTrigger value="reports">Badge Reports</TabsTrigger>
+            <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="fund">Put It On Me</TabsTrigger>
-            <TabsTrigger value="founding">Founding Cosigners</TabsTrigger>
+            <TabsTrigger value="founding">Founding</TabsTrigger>
+            <TabsTrigger value="errors">Payout Errors</TabsTrigger>
           </TabsList>
 
           <TabsContent value="analytics" className="mt-6 space-y-4">
@@ -104,7 +123,93 @@ function AdminInner() {
             </CardContent></Card>
             <Card><CardContent className="pt-6">
               <Button onClick={runPayouts}>Run Monthly Payouts</Button>
-              <p className="mt-2 text-xs text-muted-foreground">Marks earnings ≥ $10 as paid_out and emails referrers. Actual bank transfer is manual.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Sends real Stripe transfers for users with ≥ $10 unpaid + connected Stripe.</p>
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="campaigns" className="mt-6">
+            <Card><CardContent className="pt-6">
+              <div className="space-y-2">
+                {data.campaigns.map((c: any) => (
+                  <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3 text-sm">
+                    <div className="flex-1 min-w-0">
+                      <p className="truncate font-medium">{c.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        by {c.creator_name} · ${Number(c.amount_raised).toLocaleString()} raised · reports: {c.report_count} · {c.is_poc_verified ? "POC ✓" : "no POC"}
+                      </p>
+                    </div>
+                    <span className="rounded bg-muted px-2 py-0.5 text-xs">{c.status}</span>
+                    {c.is_poc_verified && (
+                      <Button size="sm" variant="ghost" onClick={async () => {
+                        await removeBadgeFn({ data: { campaign_id: c.id } }); toast.success("Badge removed"); inv();
+                      }}>Remove badge</Button>
+                    )}
+                    {c.status === "active" ? (
+                      <Button size="sm" variant="outline" onClick={async () => {
+                        await setStatusFn({ data: { campaign_id: c.id, status: "suspended" } }); toast.success("Suspended"); inv();
+                      }}>Suspend</Button>
+                    ) : (
+                      <Button size="sm" variant="outline" onClick={async () => {
+                        await setStatusFn({ data: { campaign_id: c.id, status: "active" } }); toast.success("Reactivated"); inv();
+                      }}>Reactivate</Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="reports" className="mt-6">
+            <Card><CardContent className="pt-6">
+              {reportedCampaigns.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No reported campaigns.</p>
+              ) : (
+                <div className="space-y-2">
+                  {reportedCampaigns.map((c: any) => (
+                    <div key={c.id} className="flex items-center justify-between rounded border p-3 text-sm">
+                      <div>
+                        <p className="font-medium">{c.title}</p>
+                        <p className="text-xs text-muted-foreground">{c.report_count} reports · status {c.status}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        {c.is_poc_verified && (
+                          <Button size="sm" variant="ghost" onClick={async () => {
+                            await removeBadgeFn({ data: { campaign_id: c.id } }); toast.success("Badge removed"); inv();
+                          }}>Remove badge</Button>
+                        )}
+                        <Button size="sm" variant="outline" onClick={async () => {
+                          await setStatusFn({ data: { campaign_id: c.id, status: "suspended" } }); toast.success("Suspended"); inv();
+                        }}>Suspend</Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="users" className="mt-6">
+            <Card><CardContent className="pt-6">
+              <div className="space-y-2">
+                {data.profiles.map((p: any) => {
+                  const earnings = data.topByEarnings.find((r: any) => r.user_id === p.user_id)?.amount ?? 0;
+                  return (
+                    <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3 text-sm">
+                      <div className="flex-1 min-w-0">
+                        <p className="truncate font-medium">{p.name ?? "Unnamed"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          role: {p.role} · founding: {p.founding_cosigner ? "yes" : "no"} · earned ${Number(earnings).toFixed(2)}
+                        </p>
+                      </div>
+                      {p.stripe_account_id ? (
+                        <span className="flex items-center gap-1 rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800"><ShieldCheck className="h-3 w-3" /> Stripe</span>
+                      ) : (
+                        <span className="rounded bg-muted px-2 py-0.5 text-xs">No Stripe</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </CardContent></Card>
           </TabsContent>
 
@@ -135,18 +240,16 @@ function AdminInner() {
               <NomList
                 items={(noms?.nominations ?? []).filter((n: any) => n.status === "pending")}
                 onApprove={async (id, amount) => {
-                  try { await approveFn({ data: { nomination_id: id, amount } }); toast.success("Grant awarded"); inv(); }
+                  try { await approveFn({ data: { nomination_id: id, amount } }); toast.success("Grant transferred"); inv(); }
                   catch (e: any) { toast.error(e.message); }
                 }}
-                onReject={async (id) => {
-                  await rejectFn({ data: { nomination_id: id } }); toast.success("Rejected"); inv();
-                }}
+                onReject={async (id) => { await rejectFn({ data: { nomination_id: id } }); toast.success("Rejected"); inv(); }}
               />
             </CardContent></Card>
 
             <Card><CardHeader><CardTitle className="text-base">Grant History</CardTitle></CardHeader><CardContent>
               <List rows={data.grants.map((g: any) => ({
-                label: `${g.campaigns?.title ?? "Campaign"} — ${new Date(g.approved_at).toLocaleDateString()}`,
+                label: `${g.campaigns?.title ?? "Campaign"} — ${new Date(g.approved_at).toLocaleDateString()}${g.stripe_transfer_id ? " ✓" : ""}`,
                 value: `$${Number(g.amount).toLocaleString()}`,
               }))} />
             </CardContent></Card>
@@ -163,28 +266,48 @@ function AdminInner() {
                       <p className="text-xs text-muted-foreground">Rate: {(Number(p.founding_cosigner_rate) * 100).toFixed(0)}%</p>
                     </div>
                     <label className="flex items-center gap-1 text-xs">
-                      <Switch
-                        checked={!!p.founding_cosigner}
-                        onCheckedChange={async (v) => {
-                          await flagsFn({ data: { user_id: p.user_id, founding_cosigner: v } });
-                          toast.success("Updated"); inv();
-                        }}
-                      />
+                      <Switch checked={!!p.founding_cosigner}
+                        onCheckedChange={async (v) => { await flagsFn({ data: { user_id: p.user_id, founding_cosigner: v } }); toast.success("Updated"); inv(); }} />
                       Founding
                     </label>
                     <label className="flex items-center gap-1 text-xs">
-                      <Switch
-                        checked={!!p.is_nominator}
-                        onCheckedChange={async (v) => {
-                          await flagsFn({ data: { user_id: p.user_id, is_nominator: v } });
-                          toast.success("Updated"); inv();
-                        }}
-                      />
+                      <Switch checked={!!p.is_nominator}
+                        onCheckedChange={async (v) => { await flagsFn({ data: { user_id: p.user_id, is_nominator: v } }); toast.success("Updated"); inv(); }} />
                       Nominator
                     </label>
                   </div>
                 ))}
               </div>
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="errors" className="mt-6">
+            <Card><CardContent className="pt-6">
+              {(data.payoutErrors ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">No payout errors.</p>
+              ) : (
+                <div className="space-y-2">
+                  {data.payoutErrors.map((e: any) => (
+                    <div key={e.id} className="rounded border p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-medium">{e.kind} — ${Number(e.amount).toFixed(2)}</p>
+                          <p className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString()} · user {e.user_id?.slice(0, 8) ?? "—"}</p>
+                        </div>
+                        {e.resolved ? (
+                          <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">Resolved</span>
+                        ) : (
+                          <Button size="sm" onClick={async () => {
+                            try { await retryFn({ data: { id: e.id } }); toast.success("Retry sent"); inv(); }
+                            catch (err: any) { toast.error(err.message); }
+                          }}>Retry</Button>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-destructive">{e.error_message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent></Card>
           </TabsContent>
         </Tabs>
@@ -217,18 +340,11 @@ function MonthChart({ rows }: { rows: { month: string; tier1: number; tier2: num
     </div>
   );
 }
-
 function NomList({ items, onApprove, onReject }: {
-  items: any[];
-  onApprove: (id: string, amount: number) => void;
-  onReject: (id: string) => void;
+  items: any[]; onApprove: (id: string, amount: number) => void; onReject: (id: string) => void;
 }) {
   if (items.length === 0) return <p className="text-sm text-muted-foreground">No pending nominations.</p>;
-  return (
-    <div className="space-y-3">
-      {items.map((n) => <NomRow key={n.id} n={n} onApprove={onApprove} onReject={onReject} />)}
-    </div>
-  );
+  return <div className="space-y-3">{items.map((n) => <NomRow key={n.id} n={n} onApprove={onApprove} onReject={onReject} />)}</div>;
 }
 function NomRow({ n, onApprove, onReject }: { n: any; onApprove: (id: string, amount: number) => void; onReject: (id: string) => void }) {
   const [amount, setAmount] = useState("100");
