@@ -8,11 +8,17 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Cosign" },
+      { title: "Contact — Cosign" },
       { name: "description", content: "Get in touch with the Cosign team." },
-      { property: "og:title", content: "Contact Cosign" },
+      { property: "og:title", content: "Contact — Cosign" },
       { property: "og:description", content: "Get in touch with the Cosign team." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me/contact" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Contact — Cosign" },
+      { name: "twitter:description", content: "Get in touch with the Cosign team." },
     ],
+    links: [{ rel: "canonical", href: "https://cosign.me/contact" }],
   }),
   component: ContactPage,
 });
