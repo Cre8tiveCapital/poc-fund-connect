@@ -30,8 +30,19 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
           return new Response(`Invalid signature`, { status: 400 });
         }
 
-        if (event.type !== "checkout.session.completed") {
+        // "completed" fires immediately for card/wallet; "async_payment_succeeded"
+        // fires later for delayed methods (PayPal, some bank redirects). We ignore
+        // "completed" when payment_status is "unpaid" and let the async event finalize.
+        const isCompleted = event.type === "checkout.session.completed";
+        const isAsyncPaid = event.type === "checkout.session.async_payment_succeeded";
+        if (!isCompleted && !isAsyncPaid) {
           return new Response("ok");
+        }
+        if (isCompleted) {
+          const s = event.data.object as import("stripe").Stripe.Checkout.Session;
+          if (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") {
+            return new Response("ok");
+          }
         }
 
         const session = event.data.object as import("stripe").Stripe.Checkout.Session;
