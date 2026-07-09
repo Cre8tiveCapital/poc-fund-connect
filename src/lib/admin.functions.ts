@@ -86,14 +86,11 @@ export const adminOverview = createServerFn({ method: "GET" })
     (badgeReports ?? []).forEach((r: any) => {
       reportCounts.set(r.campaign_id, (reportCounts.get(r.campaign_id) ?? 0) + 1);
     });
-    const campaignsWithReports = (campaigns ?? []).map((c: any) => {
-      const creator = profileMap.get((profileMap.get(c.creator_id)?.user_id) ?? c.creator_id);
-      return {
-        ...c,
-        report_count: reportCounts.get(c.id) ?? 0,
-        creator_name: (profiles ?? []).find((p: any) => p.id === c.creator_id)?.name ?? "—",
-      };
-    });
+    const campaignsWithReports = (campaigns ?? []).map((c: any) => ({
+      ...c,
+      report_count: reportCounts.get(c.id) ?? 0,
+      creator_name: (profiles ?? []).find((p: any) => p.id === c.creator_id)?.name ?? "—",
+    }));
 
     return {
       paidOut,
