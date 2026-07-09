@@ -4,10 +4,16 @@ export const Route = createFileRoute("/trust-and-safety")({
   head: () => ({
     meta: [
       { title: "Trust & Safety — Cosign" },
-      { name: "description", content: "How Cosign protects donors, creators, and the community." },
+      { name: "description", content: "How Cosign protects donors, creators, and the community — payments, verification, moderation, and reporting." },
       { property: "og:title", content: "Trust & Safety on Cosign" },
-      { property: "og:description", content: "Payments, verification, moderation, and reporting." },
+      { property: "og:description", content: "Payments, verification, moderation, and reporting on Cosign." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me/trust-and-safety" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Trust & Safety on Cosign" },
+      { name: "twitter:description", content: "Payments, verification, moderation, and reporting." },
     ],
+    links: [{ rel: "canonical", href: "https://cosign.me/trust-and-safety" }],
   }),
   component: TrustPage,
 });
