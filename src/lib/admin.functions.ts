@@ -199,6 +199,7 @@ export const adminRetryPayoutError = createServerFn({ method: "POST" })
       .from("payout_errors").select("*").eq("id", data.id).single();
     if (!err) throw new Error("Not found");
     if (err.resolved) throw new Error("Already resolved");
+    if (!err.user_id) throw new Error("No user on this error record");
     const { data: profile } = await supabaseAdmin
       .from("profiles").select("stripe_account_id").eq("user_id", err.user_id).maybeSingle();
     if (!profile?.stripe_account_id) throw new Error("User has no connected Stripe account");
@@ -208,13 +209,14 @@ export const adminRetryPayoutError = createServerFn({ method: "POST" })
       currency: "usd",
       destination: profile.stripe_account_id,
       description: `Cosign retry: ${err.kind}`,
-      metadata: { retry_of: err.id, cosign_user_id: err.user_id ?? "" },
+      metadata: { retry_of: err.id, cosign_user_id: err.user_id },
     });
 
-    if (err.kind === "referral_payout" && err.context?.earning_ids) {
+    const ctx = (err.context ?? {}) as { earning_ids?: string[] };
+    if (err.kind === "referral_payout" && Array.isArray(ctx.earning_ids)) {
       await supabaseAdmin.from("referral_earnings")
         .update({ paid_out: true, payout_date: new Date().toISOString(), stripe_transfer_id: transfer.id })
-        .in("id", err.context.earning_ids);
+        .in("id", ctx.earning_ids);
     }
     await supabaseAdmin.from("payout_errors")
       .update({ resolved: true }).eq("id", err.id);
