@@ -4,10 +4,16 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms of Service — Cosign" },
-      { name: "description", content: "Cosign terms of service." },
+      { name: "description", content: "The terms governing use of Cosign." },
       { property: "og:title", content: "Terms of Service — Cosign" },
       { property: "og:description", content: "The terms governing use of Cosign." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://cosign.me/terms" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Terms of Service — Cosign" },
+      { name: "twitter:description", content: "The terms governing use of Cosign." },
     ],
+    links: [{ rel: "canonical", href: "https://cosign.me/terms" }],
   }),
   component: TermsPage,
 });
