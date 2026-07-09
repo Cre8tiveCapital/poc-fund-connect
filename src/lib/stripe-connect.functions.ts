@@ -34,6 +34,38 @@ export const getMyStripeConnect = createServerFn({ method: "GET" })
     }
   });
 
+// Called when the user returns from Stripe onboarding — sends a one-time
+// confirmation email if payouts have been enabled and we haven't emailed yet.
+export const confirmStripeOnboardingComplete = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const secret = process.env.STRIPE_SECRET_KEY;
+    if (!secret) return { emailed: false };
+    const Stripe = (await import("stripe")).default;
+    const stripe = new Stripe(secret);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: profile } = await supabaseAdmin
+      .from("profiles").select("stripe_account_id, name")
+      .eq("user_id", context.userId).maybeSingle();
+    if (!profile?.stripe_account_id) return { emailed: false };
+    const acct = await stripe.accounts.retrieve(profile.stripe_account_id);
+    if (!acct.payouts_enabled) return { emailed: false };
+
+    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    if (!authUser?.user?.email) return { emailed: false };
+
+    await sendEmail({
+      to: authUser.user.email,
+      subject: "You're set up to receive Cosign referral earnings",
+      html: `<h2>Stripe connected ✅</h2>
+        <p>Hi ${profile.name ?? "there"},</p>
+        <p>Your Stripe account is connected and payouts are enabled. Your Cosign referral earnings will arrive on the 1st of each month for any balance over $10.</p>
+        <p><a href="https://cosign.me/dashboard?tab=ripple" style="color:#e2a72b;">View your Ripple dashboard →</a></p>`,
+    });
+    return { emailed: true };
+  });
+
 // Create (or reuse) a Stripe Connect Express account and return an onboarding URL.
 export const startStripeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
