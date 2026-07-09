@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useMyCampaigns, useMyProfile } from "@/hooks/use-campaigns";
 import { useServerFn } from "@tanstack/react-start";
 import { updateProfile, deleteCampaign } from "@/lib/campaigns.functions";
+import { confirmStripeOnboardingComplete } from "@/lib/stripe-connect.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RippleDashboard } from "@/components/ripple-dashboard";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2 } from "lucide-react";
 
