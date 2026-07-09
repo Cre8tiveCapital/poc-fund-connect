@@ -24,6 +24,7 @@ export const Route = createFileRoute("/edit-campaign/$campaignId")({
     meta: [
       { title: "Edit Campaign — Cosign" },
       { name: "description", content: "Edit your fundraiser on Cosign." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: EditCampaignPage,
