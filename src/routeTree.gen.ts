@@ -29,6 +29,7 @@ import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campai
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
 import { Route as AdminTestSuiteRouteImport } from './routes/admin.test-suite'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
+import { Route as ApiPublicCronSendCommentDigestsRouteImport } from './routes/api/public/cron/send-comment-digests'
 import { Route as ApiPublicCronProcessPayoutsRouteImport } from './routes/api/public/cron/process-payouts'
 
 const TrustAndSafetyRoute = TrustAndSafetyRouteImport.update({
@@ -131,6 +132,12 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronSendCommentDigestsRoute =
+  ApiPublicCronSendCommentDigestsRouteImport.update({
+    id: '/api/public/cron/send-comment-digests',
+    path: '/api/public/cron/send-comment-digests',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCronProcessPayoutsRoute =
   ApiPublicCronProcessPayoutsRouteImport.update({
     id: '/api/public/cron/process-payouts',
@@ -159,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/ref/$code': typeof RefCodeRoute
   '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
+  '/api/public/cron/send-comment-digests': typeof ApiPublicCronSendCommentDigestsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -182,6 +190,7 @@ export interface FileRoutesByTo {
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/ref/$code': typeof RefCodeRoute
   '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
+  '/api/public/cron/send-comment-digests': typeof ApiPublicCronSendCommentDigestsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -206,6 +215,7 @@ export interface FileRoutesById {
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/ref/$code': typeof RefCodeRoute
   '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
+  '/api/public/cron/send-comment-digests': typeof ApiPublicCronSendCommentDigestsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/edit-campaign/$campaignId'
     | '/ref/$code'
     | '/api/public/cron/process-payouts'
+    | '/api/public/cron/send-comment-digests'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/edit-campaign/$campaignId'
     | '/ref/$code'
     | '/api/public/cron/process-payouts'
+    | '/api/public/cron/send-comment-digests'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -277,6 +289,7 @@ export interface FileRouteTypes {
     | '/edit-campaign/$campaignId'
     | '/ref/$code'
     | '/api/public/cron/process-payouts'
+    | '/api/public/cron/send-comment-digests'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -300,6 +313,7 @@ export interface RootRouteChildren {
   EditCampaignCampaignIdRoute: typeof EditCampaignCampaignIdRoute
   RefCodeRoute: typeof RefCodeRoute
   ApiPublicCronProcessPayoutsRoute: typeof ApiPublicCronProcessPayoutsRoute
+  ApiPublicCronSendCommentDigestsRoute: typeof ApiPublicCronSendCommentDigestsRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -445,6 +459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/send-comment-digests': {
+      id: '/api/public/cron/send-comment-digests'
+      path: '/api/public/cron/send-comment-digests'
+      fullPath: '/api/public/cron/send-comment-digests'
+      preLoaderRoute: typeof ApiPublicCronSendCommentDigestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/process-payouts': {
       id: '/api/public/cron/process-payouts'
       path: '/api/public/cron/process-payouts'
@@ -485,6 +506,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditCampaignCampaignIdRoute: EditCampaignCampaignIdRoute,
   RefCodeRoute: RefCodeRoute,
   ApiPublicCronProcessPayoutsRoute: ApiPublicCronProcessPayoutsRoute,
+  ApiPublicCronSendCommentDigestsRoute: ApiPublicCronSendCommentDigestsRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
