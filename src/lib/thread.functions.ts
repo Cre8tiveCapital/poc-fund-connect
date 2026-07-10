@@ -13,7 +13,7 @@ export const getThread = createServerFn({ method: "GET" })
       .select("*")
       .eq("campaign_id", data.campaign_id)
       .eq("is_hidden", false)
-      .order("created_at", { ascending: false })
+      .order("created_at", { ascending: true })
       .limit(200);
     if (error) throw error;
     return { comments: comments ?? [] };
