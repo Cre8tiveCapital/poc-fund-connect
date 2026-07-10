@@ -481,6 +481,38 @@ export type Database = {
         }
         Relationships: []
       }
+      pending_comment_digests: {
+        Row: {
+          campaign_id: string
+          first_pending_at: string | null
+          last_notified_at: string | null
+          pending_count: number
+          updated_at: string
+        }
+        Insert: {
+          campaign_id: string
+          first_pending_at?: string | null
+          last_notified_at?: string | null
+          pending_count?: number
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          first_pending_at?: string | null
+          last_notified_at?: string | null
+          pending_count?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pending_comment_digests_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: true
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_settings: {
         Row: {
           fund_balance: number
