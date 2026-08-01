@@ -279,32 +279,8 @@ function CampaignDetailPage() {
 
 
 
-            {(() => {
-              const paid = (campaign.donations ?? []).filter(
-                (d: any) => d.status === "paid",
-              );
-              if (paid.length === 0) return null;
-              return (
-                <div className="mt-10">
-                  <h2 className="text-lg font-semibold text-foreground">Recent Cosigns</h2>
-                  <div className="mt-4 space-y-3">
-                    {paid.slice(0, 10).map((donation: any) => (
-                      <div key={donation.id} className="flex items-center justify-between rounded-xl border bg-card p-3">
-                        <div>
-                          <p className="text-sm font-medium text-card-foreground">
-                            {donation.is_anonymous ? "Anonymous" : donation.donor_name}
-                          </p>
-                          {donation.message && (
-                            <p className="mt-0.5 text-xs text-muted-foreground">{donation.message}</p>
-                          )}
-                        </div>
-                        <span className="text-sm font-semibold text-primary">${Number(donation.amount).toLocaleString("en-US")}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
+            {/* Donor wall replaces the old "Recent Cosigns" list (see GrowthSections). */}
+
 
             <GrowthSections campaign={campaign} />
             <ThreadContainer campaignId={campaign.id} creatorProfileId={campaign.creator_id} />
