@@ -30,8 +30,10 @@ export const Route = createFileRoute("/edit-campaign/$campaignId")({
   component: EditCampaignPage,
 });
 
-const CATEGORIES = ["Business", "Community", "Creative", "Education", "Health", "Emergency"];
+const CATEGORIES = PRESET_CATEGORIES;
 const MAX_GALLERY = 10;
+const MAX_TAGLINE = 120;
+
 
 function EditCampaignPage() {
   const { user } = useAuth();
