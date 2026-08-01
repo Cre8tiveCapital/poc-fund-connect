@@ -7,6 +7,8 @@ import { ShareCampaign } from "@/components/share-campaign";
 import { useServerFn } from "@tanstack/react-start";
 import { createDonationCheckout } from "@/lib/checkout.functions";
 import { getCampaign } from "@/lib/campaigns.functions";
+import { renderRichText, parseCampaignLinks } from "@/lib/campaign-content";
+
 import { Loader2, ArrowLeft, Verified } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
