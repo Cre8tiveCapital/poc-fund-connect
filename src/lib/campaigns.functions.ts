@@ -12,6 +12,8 @@ export const getCampaigns = createServerFn({ method: "GET" })
         creator:profiles!creator_id(id, name, avatar_url, is_poc_verified)
       `)
       .eq("status", "active")
+      .eq("moderation_status", "approved")
+
       .order("created_at", { ascending: false });
 
     if (error) throw error;
