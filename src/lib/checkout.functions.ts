@@ -35,6 +35,28 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
     if (cErr || !campaign) throw new Error("Campaign not found");
     if (campaign.status !== "active") throw new Error("Campaign is not active");
 
+    // Resolve campaign-level referral attribution (personal share links)
+    let campaignReferralId: string | null = null;
+    if (data.ref_code) {
+      const { data: cr } = await supabaseAdmin
+        .from("campaign_referrals")
+        .select("id, campaign_id")
+        .eq("code", data.ref_code)
+        .maybeSingle();
+      if (cr && cr.campaign_id === data.campaign_id) campaignReferralId = cr.id;
+    }
+
+    // Validate the team member belongs to this campaign
+    let teamMemberId: string | null = null;
+    if (data.team_member_id) {
+      const { data: tm } = await supabaseAdmin
+        .from("team_members")
+        .select("id, campaign_id")
+        .eq("id", data.team_member_id)
+        .maybeSingle();
+      if (tm && tm.campaign_id === data.campaign_id) teamMemberId = tm.id;
+    }
+
     // Pre-create a pending donation row (webhook flips it to 'paid')
     const { data: pending, error: pErr } = await supabaseAdmin
       .from("donations")
@@ -46,11 +68,15 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
         donor_email: data.donor_email,
         message: data.message,
         is_anonymous: data.is_anonymous ?? false,
+        show_amount: data.show_amount ?? true,
+        team_member_id: teamMemberId,
+        campaign_referral_id: campaignReferralId,
         status: "pending",
       })
       .select("id")
       .single();
     if (pErr || !pending) throw new Error("Could not create donation");
+
 
     const origin =
       getRequestHeader("origin") ||
