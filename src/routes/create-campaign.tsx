@@ -34,16 +34,21 @@ export const Route = createFileRoute("/create-campaign")({
   component: CreateCampaignPage,
 });
 
-const CATEGORIES = ["Business", "Community", "Creative", "Education", "Health", "Emergency"];
+const CATEGORIES = PRESET_CATEGORIES;
+const MAX_TAGLINE = 120;
 
 function CreateCampaignPage() {
   const { user } = useAuth();
   const createCampaignFn = useServerFn(createCampaign);
   const [title, setTitle] = useState("");
+  const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
   const [goalAmount, setGoalAmount] = useState("");
   const [category, setCategory] = useState("");
+  const [customCategory, setCustomCategory] = useState("");
+  const [links, setLinks] = useState<{ label: string; url: string }[]>([]);
   const [photo, setPhoto] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const generateLabelsFn = useServerFn(generateDonationLabels);
