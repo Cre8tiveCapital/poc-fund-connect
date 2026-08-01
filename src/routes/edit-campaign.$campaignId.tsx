@@ -294,8 +294,9 @@ function EditCampaignPage() {
             {gallery.length > 0 && (
               <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {gallery.map((url, idx) => (
-                  <div key={idx} className="group relative aspect-square overflow-hidden rounded-md border">
-                    <img src={url} alt={`Gallery ${idx + 1}`} className="h-full w-full object-cover" />
+                  <div key={idx} className="group relative aspect-square overflow-hidden rounded-md border bg-muted">
+                    <img src={url} alt={`Gallery ${idx + 1}`} className="h-full w-full object-contain" />
+
                     <button
                       type="button"
                       onClick={() => removeGalleryItem(idx)}
