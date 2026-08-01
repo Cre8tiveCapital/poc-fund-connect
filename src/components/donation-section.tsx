@@ -50,7 +50,16 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   const [tipPercent, setTipPercent] = useState<number>(DEFAULT_TIP_PERCENT);
   const [editingTip, setEditingTip] = useState(false);
 
+  // AI-generated donation button labels (falls back to the platform default).
+  const labels = useMemo(() => {
+    const raw = campaign.donation_labels;
+    if (!Array.isArray(raw)) return [] as string[];
+    return raw.filter((l): l is string => typeof l === "string" && l.trim().length > 0);
+  }, [campaign.donation_labels]);
+  const ctaLabel = labels[0] ?? "Cosign This";
+
   const donationAmount = Math.max(0, Number(amount) || 0);
+
   const tipAmount = useMemo(() => {
     if (!tipEnabled) return 0;
     return Math.round(donationAmount * (tipPercent / 100) * 100) / 100;
