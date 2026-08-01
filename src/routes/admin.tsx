@@ -68,6 +68,9 @@ function AdminInner() {
   const { data: noms } = useQuery({ queryKey: ["admin-noms"], queryFn: () => nomsFn() });
   const { data: mod } = useQuery({ queryKey: ["admin-moderation"], queryFn: () => modQueueFn() });
   const { data: appealsData } = useQuery({ queryKey: ["admin-appeals"], queryFn: () => appealsFn() });
+  const { data: modStats } = useQuery({ queryKey: ["admin-mod-analytics"], queryFn: () => modAnalyticsFn() });
+  const { data: flagged } = useQuery({ queryKey: ["admin-flagged"], queryFn: () => flaggedFn() });
+
 
 
   if (!data) return <div className="p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
