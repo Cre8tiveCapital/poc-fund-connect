@@ -233,7 +233,7 @@ function CampaignDetailPage() {
                             <p className="mt-0.5 text-xs text-muted-foreground">{donation.message}</p>
                           )}
                         </div>
-                        <span className="text-sm font-semibold text-primary">${Number(donation.amount).toLocaleString()}</span>
+                        <span className="text-sm font-semibold text-primary">${Number(donation.amount).toLocaleString("en-US")}</span>
                       </div>
                     ))}
                   </div>

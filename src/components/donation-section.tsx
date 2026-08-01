@@ -126,8 +126,8 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
       <div className="rounded-2xl border bg-card p-6">
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <p className="text-3xl font-bold text-primary">${Number(campaign.amount_raised).toLocaleString()}</p>
-            <p className="text-sm text-muted-foreground">of ${Number(campaign.goal_amount).toLocaleString()} goal</p>
+            <p className="text-3xl font-bold text-primary">${Number(campaign.amount_raised).toLocaleString("en-US")}</p>
+            <p className="text-sm text-muted-foreground">of ${Number(campaign.goal_amount).toLocaleString("en-US")} goal</p>
           </div>
           <div className="text-right">
             <p className="text-2xl font-bold text-foreground">{percent}%</p>
@@ -146,7 +146,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
           </div>
           <div className="flex items-center gap-1">
             <Target className="h-4 w-4" />
-            ${Number(campaign.goal_amount - campaign.amount_raised).toLocaleString()} to go
+            ${Number(campaign.goal_amount - campaign.amount_raised).toLocaleString("en-US")} to go
           </div>
         </div>
       </div>
@@ -167,7 +167,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
                   : "bg-background hover:bg-secondary"
               }`}
             >
-              <span className="block text-sm font-semibold">${preset.toLocaleString()}</span>
+              <span className="block text-sm font-semibold">${preset.toLocaleString("en-US")}</span>
               {labels[i] && (
                 <span
                   className={`mt-0.5 block text-[11px] leading-tight ${
