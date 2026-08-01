@@ -28,6 +28,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as TeamMemberIdRouteImport } from './routes/team.$memberId'
 import { Route as RefCodeRouteImport } from './routes/ref.$code'
 import { Route as JoinTeamInviteCodeRouteImport } from './routes/join-team.$inviteCode'
+import { Route as EmbedCampaignIdRouteImport } from './routes/embed.$campaignId'
 import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
 import { Route as AdminTestSuiteRouteImport } from './routes/admin.test-suite'
@@ -130,6 +131,11 @@ const JoinTeamInviteCodeRoute = JoinTeamInviteCodeRouteImport.update({
   path: '/join-team/$inviteCode',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmbedCampaignIdRoute = EmbedCampaignIdRouteImport.update({
+  id: '/embed/$campaignId',
+  path: '/embed/$campaignId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EditCampaignCampaignIdRoute = EditCampaignCampaignIdRouteImport.update({
   id: '/edit-campaign/$campaignId',
   path: '/edit-campaign/$campaignId',
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/embed/$campaignId': typeof EmbedCampaignIdRoute
   '/join-team/$inviteCode': typeof JoinTeamInviteCodeRoute
   '/ref/$code': typeof RefCodeRoute
   '/team/$memberId': typeof TeamMemberIdRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/embed/$campaignId': typeof EmbedCampaignIdRoute
   '/join-team/$inviteCode': typeof JoinTeamInviteCodeRoute
   '/ref/$code': typeof RefCodeRoute
   '/team/$memberId': typeof TeamMemberIdRoute
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/embed/$campaignId': typeof EmbedCampaignIdRoute
   '/join-team/$inviteCode': typeof JoinTeamInviteCodeRoute
   '/ref/$code': typeof RefCodeRoute
   '/team/$memberId': typeof TeamMemberIdRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/embed/$campaignId'
     | '/join-team/$inviteCode'
     | '/ref/$code'
     | '/team/$memberId'
@@ -294,6 +304,7 @@ export interface FileRouteTypes {
     | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/embed/$campaignId'
     | '/join-team/$inviteCode'
     | '/ref/$code'
     | '/team/$memberId'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/embed/$campaignId'
     | '/join-team/$inviteCode'
     | '/ref/$code'
     | '/team/$memberId'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   TrustAndSafetyRoute: typeof TrustAndSafetyRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   EditCampaignCampaignIdRoute: typeof EditCampaignCampaignIdRoute
+  EmbedCampaignIdRoute: typeof EmbedCampaignIdRoute
   JoinTeamInviteCodeRoute: typeof JoinTeamInviteCodeRoute
   RefCodeRoute: typeof RefCodeRoute
   TeamMemberIdRoute: typeof TeamMemberIdRoute
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinTeamInviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/embed/$campaignId': {
+      id: '/embed/$campaignId'
+      path: '/embed/$campaignId'
+      fullPath: '/embed/$campaignId'
+      preLoaderRoute: typeof EmbedCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/edit-campaign/$campaignId': {
       id: '/edit-campaign/$campaignId'
       path: '/edit-campaign/$campaignId'
@@ -565,6 +585,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrustAndSafetyRoute: TrustAndSafetyRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   EditCampaignCampaignIdRoute: EditCampaignCampaignIdRoute,
+  EmbedCampaignIdRoute: EmbedCampaignIdRoute,
   JoinTeamInviteCodeRoute: JoinTeamInviteCodeRoute,
   RefCodeRoute: RefCodeRoute,
   TeamMemberIdRoute: TeamMemberIdRoute,
