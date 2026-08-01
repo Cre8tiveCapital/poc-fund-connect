@@ -278,6 +278,25 @@ function CreateCampaignPage() {
           </div>
 
           <div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="tagline">Tagline</Label>
+              <span className="text-xs text-muted-foreground">
+                {tagline.length}/{MAX_TAGLINE}
+              </span>
+            </div>
+            <Input
+              id="tagline"
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value.slice(0, MAX_TAGLINE))}
+              placeholder="A short, catchy phrase that sums up your campaign"
+              maxLength={MAX_TAGLINE}
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              This appears right under your campaign title wherever it's shown
+            </p>
+          </div>
+
+          <div>
             <Label htmlFor="category">Category</Label>
             <Select value={category} onValueChange={setCategory} required>
               <SelectTrigger>
@@ -287,9 +306,24 @@ function CreateCampaignPage() {
                 {CATEGORIES.map((cat) => (
                   <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                 ))}
+                <SelectItem value={OTHER_CATEGORY}>{OTHER_CATEGORY}</SelectItem>
               </SelectContent>
             </Select>
+            {category === OTHER_CATEGORY && (
+              <div className="mt-3">
+                <Label htmlFor="custom-category">Enter your category</Label>
+                <Input
+                  id="custom-category"
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  placeholder="e.g., Music Festival"
+                  maxLength={60}
+                  required
+                />
+              </div>
+            )}
           </div>
+
 
           <div>
             <Label htmlFor="description">Description</Label>
