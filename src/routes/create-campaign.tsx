@@ -240,7 +240,73 @@ function CreateCampaignPage() {
             )}
           </div>
 
+          <div className="space-y-2 rounded-xl border border-dashed bg-secondary/30 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <Label>Donation button labels</Label>
+                <p className="text-xs text-muted-foreground">
+                  AI writes 5 options tuned to your story. The first one is used on your page — edit or reorder freely.
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="gap-1"
+                onClick={handleGenerateLabels}
+                disabled={generating}
+              >
+                {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {labels.length ? "Regenerate" : "Generate"}
+              </Button>
+            </div>
+            {labels.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {labels.map((l, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="w-14 shrink-0 text-xs text-muted-foreground">
+                      {i === 0 ? "Primary" : `Alt ${i}`}
+                    </span>
+                    <Input
+                      value={l}
+                      maxLength={60}
+                      onChange={(e) =>
+                        setLabels((prev) => prev.map((p, pi) => (pi === i ? e.target.value : p)))
+                      }
+                    />
+                    {i > 0 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          setLabels((prev) => {
+                            const next = [...prev];
+                            const [picked] = next.splice(i, 1);
+                            next.unshift(picked);
+                            return next;
+                          })
+                        }
+                      >
+                        Use
+                      </Button>
+                    )}
+                    <button
+                      type="button"
+                      aria-label="Remove label"
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() => setLabels((prev) => prev.filter((_, pi) => pi !== i))}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <Button type="submit" className="w-full gap-2" disabled={loading}>
+
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
             {loading ? "Creating..." : "Launch Campaign"}
           </Button>
