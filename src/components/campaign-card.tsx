@@ -7,7 +7,9 @@ interface CampaignCardProps {
   campaign: {
     id: string;
     title: string;
+    tagline?: string | null;
     description: string;
+
     goal_amount: number;
     amount_raised: number;
     category: string;
