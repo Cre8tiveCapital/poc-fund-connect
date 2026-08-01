@@ -152,11 +152,11 @@ function CampaignDetailPage() {
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
           <div>
             {campaign.photo ? (
-              <div className="aspect-video w-full overflow-hidden rounded-2xl bg-muted">
+              <div className="w-full overflow-hidden rounded-2xl bg-muted">
                 <img
                   src={campaign.photo}
                   alt={campaign.title}
-                  className="h-full w-full object-contain"
+                  className="block h-auto max-h-[75vh] w-full object-contain"
                 />
               </div>
             ) : (
