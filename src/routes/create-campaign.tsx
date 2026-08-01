@@ -382,6 +382,61 @@ function CreateCampaignPage() {
             )}
           </div>
 
+          <div className="space-y-3">
+            <Label>Additional Links (optional)</Label>
+            {links.length > 0 && (
+              <div className="space-y-3">
+                {links.map((link, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <Input
+                      value={link.label}
+                      onChange={(e) =>
+                        setLinks((prev) =>
+                          prev.map((l, li) => (li === i ? { ...l, label: e.target.value } : l)),
+                        )
+                      }
+                      placeholder="Label (e.g., Our website)"
+                      maxLength={60}
+                      aria-label={`Link ${i + 1} label`}
+                      className="flex-1"
+                    />
+                    <Input
+                      type="url"
+                      value={link.url}
+                      onChange={(e) =>
+                        setLinks((prev) =>
+                          prev.map((l, li) => (li === i ? { ...l, url: e.target.value } : l)),
+                        )
+                      }
+                      placeholder="https://example.com"
+                      aria-label={`Link ${i + 1} URL`}
+                      className="flex-1"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Remove link"
+                      onClick={() => setLinks((prev) => prev.filter((_, li) => li !== i))}
+                      className="mt-2 text-muted-foreground hover:text-destructive"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="gap-1"
+              onClick={() => setLinks((prev) => [...prev, { label: "", url: "" }])}
+              disabled={links.length >= 10}
+            >
+              <Plus className="h-4 w-4" /> Add another link
+            </Button>
+          </div>
+
+
           <div className="space-y-2 rounded-xl border border-dashed bg-secondary/30 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
