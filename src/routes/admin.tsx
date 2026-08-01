@@ -10,7 +10,7 @@ import {
   adminUpdateSettings, adminSetProfileFlags,
 } from "@/lib/putitonme.functions";
 import {
-  adminModerationQueue, adminModerationDecision,
+  adminModerationQueue, adminModerationDecision, adminModerationAnalytics, adminFlaggedAccounts,
   adminListAppeals, adminDecideAppeal,
 } from "@/lib/moderation.functions";
 
@@ -62,6 +62,8 @@ function AdminInner() {
   const modDecideFn = useServerFn(adminModerationDecision);
   const appealsFn = useServerFn(adminListAppeals);
   const appealDecideFn = useServerFn(adminDecideAppeal);
+  const modAnalyticsFn = useServerFn(adminModerationAnalytics);
+  const flaggedFn = useServerFn(adminFlaggedAccounts);
   const qc = useQueryClient();
 
   const { data } = useQuery({ queryKey: ["admin-overview"], queryFn: () => overviewFn() });
@@ -80,6 +82,8 @@ function AdminInner() {
     qc.invalidateQueries({ queryKey: ["admin-noms"] });
     qc.invalidateQueries({ queryKey: ["admin-moderation"] });
     qc.invalidateQueries({ queryKey: ["admin-appeals"] });
+    qc.invalidateQueries({ queryKey: ["admin-mod-analytics"] });
+    qc.invalidateQueries({ queryKey: ["admin-flagged"] });
   };
 
 
