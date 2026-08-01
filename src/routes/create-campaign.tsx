@@ -43,6 +43,33 @@ function CreateCampaignPage() {
   const [photo, setPhoto] = useState("");
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const generateLabelsFn = useServerFn(generateDonationLabels);
+  const [labels, setLabels] = useState<string[]>([]);
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerateLabels = async () => {
+    if (title.trim().length < 1 || description.trim().length < 10 || !category) {
+      toast.error("Add a title, category, and description first");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const res = await generateLabelsFn({
+        data: { title: title.trim(), description: description.trim(), category },
+      });
+      if (!res.labels.length) {
+        toast.error("Couldn't generate labels — try again");
+        return;
+      }
+      setLabels(res.labels);
+      toast.success("Labels generated — edit or reorder as you like");
+    } catch (err: any) {
+      toast.error(err.message || "Label generation failed");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
