@@ -37,6 +37,10 @@ interface DonationSectionProps {
 
 const DEFAULT_TIP_PERCENT = 5;
 
+/** Seven preset donation amounts, smallest to largest (mirrors moderation.server). */
+const PRESET_AMOUNTS = [10, 25, 50, 100, 250, 500, 1000];
+
+
 export function DonationSection({ campaign, onCheckout }: DonationSectionProps) {
   const [amount, setAmount] = useState<string>("50");
   const [donorName, setDonorName] = useState("");
@@ -50,13 +54,16 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   const [tipPercent, setTipPercent] = useState<number>(DEFAULT_TIP_PERCENT);
   const [editingTip, setEditingTip] = useState(false);
 
-  // AI-generated donation button labels (falls back to the platform default).
+  // AI-generated donation button labels, one per preset amount (Section 1).
+  // When absent or malformed we simply show dollar amounts with no labels.
   const labels = useMemo(() => {
     const raw = campaign.donation_labels;
     if (!Array.isArray(raw)) return [] as string[];
-    return raw.filter((l): l is string => typeof l === "string" && l.trim().length > 0);
+    const clean = raw.filter((l): l is string => typeof l === "string" && l.trim().length > 0);
+    return clean.length === PRESET_AMOUNTS.length ? clean : ([] as string[]);
   }, [campaign.donation_labels]);
-  const ctaLabel = labels[0] ?? "Cosign This";
+  const ctaLabel = "Cosign This";
+
 
   const donationAmount = Math.max(0, Number(amount) || 0);
 
@@ -89,7 +96,9 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
     }
   };
 
-  const presetAmounts = [25, 50, 100, 250, 500];
+  const presetAmounts = PRESET_AMOUNTS;
+  const selectedLabel = labels[presetAmounts.indexOf(donationAmount)] ?? null;
+
 
   return (
     <div className="space-y-6">
@@ -146,21 +155,31 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
         <h3 className="text-lg font-semibold text-card-foreground">{ctaLabel}</h3>
         <p className="mt-1 text-sm text-muted-foreground">Every donation is a public endorsement.</p>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {presetAmounts.map((preset) => (
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {presetAmounts.map((preset, i) => (
             <button
               key={preset}
               type="button"
               onClick={() => setAmount(String(preset))}
-              className={`rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`rounded-lg border px-3 py-2.5 text-center transition-colors ${
                 amount === String(preset)
                   ? "border-primary bg-primary text-primary-foreground"
                   : "bg-background hover:bg-secondary"
               }`}
             >
-              ${preset}
+              <span className="block text-sm font-semibold">${preset.toLocaleString()}</span>
+              {labels[i] && (
+                <span
+                  className={`mt-0.5 block text-[11px] leading-tight ${
+                    amount === String(preset) ? "text-primary-foreground/80" : "text-muted-foreground"
+                  }`}
+                >
+                  {labels[i]}
+                </span>
+              )}
             </button>
           ))}
+
         </div>
         <div className="mt-3">
           <Label htmlFor="custom-amount">Custom amount</Label>
@@ -272,7 +291,10 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
 
         <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || donationAmount < 1}>
           <Heart className="h-4 w-4" />
-          {loading ? "Redirecting to checkout..." : `${ctaLabel} — $${total.toFixed(2)}`}
+          {loading
+            ? "Redirecting to checkout..."
+            : `${selectedLabel ?? ctaLabel} — $${total.toFixed(2)}`}
+
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
           Secure checkout. You'll be redirected to complete payment.

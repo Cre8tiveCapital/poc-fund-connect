@@ -131,6 +131,28 @@ export const postSupporterMessage = createServerFn({ method: "POST" })
       .single();
     if (!profile) throw new Error("Profile not found");
 
+    // Section 7: max two levels of nesting — a reply, and a reply to that reply.
+    if (data.parent_comment_id) {
+      const { data: parent } = await supabase
+        .from("campaign_comments")
+        .select("id, parent_comment_id")
+        .eq("id", data.parent_comment_id)
+        .single();
+      if (!parent) throw new Error("That comment no longer exists");
+      if (parent.parent_comment_id) {
+        const { data: grandparent } = await supabase
+          .from("campaign_comments")
+          .select("parent_comment_id")
+          .eq("id", parent.parent_comment_id)
+          .single();
+        if (grandparent?.parent_comment_id) {
+          throw new Error("Replies can only go two levels deep.");
+        }
+      }
+    }
+
+
+
     const mod = await moderateAndDecide({
       text: data.body,
       kind: "community thread message",

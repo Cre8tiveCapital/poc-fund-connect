@@ -133,9 +133,23 @@ export async function moderateImage(imageUrl: string): Promise<ModerationResult>
   }
 }
 
+/** The seven preset donation amounts, smallest to largest. */
+export const PRESET_AMOUNTS = [10, 25, 50, 100, 250, 500, 1000] as const;
+
+/** Neutral fallbacks used when a generated label fails moderation, or the AI call fails. */
+export const FALLBACK_LABELS = [
+  "With Love",
+  "Community First",
+  "In Solidarity",
+  "Together We Rise",
+  "For the Culture",
+  "Unstoppable",
+  "All In",
+];
+
 const LABEL_TOOL = {
   name: "record_labels",
-  description: "Record donation button labels for a campaign.",
+  description: "Record seven donation button labels for a campaign.",
   parameters: {
     type: "object",
     properties: {
@@ -146,28 +160,52 @@ const LABEL_TOOL = {
   },
 };
 
+/**
+ * Generate exactly seven donation button labels, one per preset amount,
+ * escalating in energy from smallest ($10) to largest ($1,000).
+ * Never throws — falls back to the neutral label set.
+ */
 export async function generateLabels(input: {
   title: string;
-  description: string;
-  category: string;
+  description?: string;
+  category?: string;
 }): Promise<string[]> {
-  const out = await callGateway(
-    [
-      {
-        role: "system",
-        content: `You write donation button labels for Cosign, where every donation is a public endorsement — a "cosign".
-Return exactly 5 short button labels, 2-5 words each, no ending punctuation.
-Every label must feel like backing a person, not paying a bill. Warm, plainspoken, culturally grounded — never corporate, never charity-pity language.
-Prefer verbs like Cosign, Back, Put in, Stand with, Ride for. Reference the campaign's specific goal where natural.`,
-      },
-      {
-        role: "user",
-        content: `Category: ${input.category}\nTitle: ${input.title}\nDescription: ${input.description.slice(0, 1500)}`,
-      },
-    ],
-    LABEL_TOOL,
-  );
-  const labels: unknown = out && typeof out === "object" ? (out as any).labels : null;
-  if (!Array.isArray(labels)) return [];
-  return labels.map((l) => String(l).trim()).filter(Boolean).slice(0, 5);
+  try {
+    const out = await callGateway(
+      [
+        {
+          role: "system",
+          content: `You write donation button labels for Cosign, where every donation is a public endorsement — a "cosign".
+Generate exactly seven short donation button labels (maximum four words each) for the campaign described by the user.
+The labels must be emotionally resonant, culturally appropriate, celebratory in tone, and escalate in energy from the smallest to the largest amount.
+They map in order to these amounts: $10, $25, $50, $100, $250, $500, $1,000.
+Warm, plainspoken, culturally grounded — never corporate, never charity-pity language. No ending punctuation.`,
+        },
+        {
+          role: "user",
+          content: `Campaign title: ${input.title}${input.category ? `\nCategory: ${input.category}` : ""}${
+            input.description ? `\nDescription: ${input.description.slice(0, 1200)}` : ""
+          }`,
+        },
+      ],
+      LABEL_TOOL,
+    );
+    const labels: unknown = out && typeof out === "object" ? (out as any).labels : null;
+    if (!Array.isArray(labels)) return [];
+    const cleaned = labels
+      .map((l) => String(l).trim().replace(/[.!]+$/, ""))
+      .filter(Boolean)
+      .slice(0, 7);
+    // Partial results are padded so the seven positions always line up with the amounts.
+    return cleaned.length === 7
+      ? cleaned
+      : cleaned.length === 0
+        ? []
+        : Array.from({ length: 7 }, (_, i) => cleaned[i] ?? FALLBACK_LABELS[i]);
+  } catch (err: any) {
+    // Section 1: never surface an error to the creator — fall back to amounts only.
+    console.warn("[labels] generation failed:", err?.message);
+    return [];
+  }
 }
+
