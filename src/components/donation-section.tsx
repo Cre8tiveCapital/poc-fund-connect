@@ -16,6 +16,7 @@ interface DonationSectionProps {
     amount_raised: number;
     donor_count: number;
     is_poc_verified: boolean;
+    donation_labels?: string[] | null;
     creator?: {
       name?: string | null;
       avatar_url?: string | null;
@@ -23,6 +24,7 @@ interface DonationSectionProps {
       is_poc_verified?: boolean;
     } | null;
   };
+
   onCheckout: (data: {
     amount: number;
     tip_amount: number;
