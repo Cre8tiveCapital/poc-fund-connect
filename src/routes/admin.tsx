@@ -409,19 +409,10 @@ function AdminInner() {
                               : ""}
                           </p>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            try {
-                              await flagsFn({ data: { user_id: a.user_id, is_suspended: true } });
-                              toast.success("Account suspended");
-                              inv();
-                            } catch (e: any) { toast.error(e.message); }
-                          }}
-                        >
-                          Suspend
-                        </Button>
+                        <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
+                          Needs review
+                        </span>
+
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
                         Review before acting — repeated rejections are surfaced, never auto-enforced.
