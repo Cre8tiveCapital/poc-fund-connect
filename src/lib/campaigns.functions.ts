@@ -104,6 +104,9 @@ export const createCampaign = createServerFn({ method: "POST" })
       .from("campaigns")
       .insert({
         title: data.title,
+        tagline: data.tagline || null,
+        links: data.links ?? [],
+
         description: data.description,
         goal_amount: data.goal_amount,
         category: data.category,
