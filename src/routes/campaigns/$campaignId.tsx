@@ -192,8 +192,9 @@ function CampaignDetailPage() {
             {Array.isArray(campaign.gallery) && campaign.gallery.length > 0 && (
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {(campaign.gallery as string[]).map((url, idx) => (
-                  <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="block aspect-square overflow-hidden rounded-lg border">
-                    <img src={url} alt={`${campaign.title} photo ${idx + 1}`} className="h-full w-full object-cover transition hover:scale-105" />
+                  <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="block aspect-square overflow-hidden rounded-lg border bg-muted">
+                    <img src={url} alt={`${campaign.title} photo ${idx + 1}`} className="h-full w-full object-contain transition hover:scale-105" />
+
                   </a>
                 ))}
               </div>
