@@ -136,6 +136,7 @@ export const updateCampaign = createServerFn({ method: "POST" })
     photo?: string | null;
     gallery?: string[];
     video_url?: string | null;
+    donation_labels?: string[];
   }) => {
     return z.object({
       id: z.string().uuid(),
@@ -146,8 +147,10 @@ export const updateCampaign = createServerFn({ method: "POST" })
       photo: z.string().nullable().optional(),
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().nullable().optional(),
+      donation_labels: z.array(z.string().trim().min(1).max(60)).max(5).optional(),
     }).parse(data);
   })
+
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { id, ...updates } = data;
