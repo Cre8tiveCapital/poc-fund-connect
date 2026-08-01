@@ -4,6 +4,8 @@ import { useCampaigns } from "@/hooks/use-campaigns";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search } from "lucide-react";
 import { useState, useMemo } from "react";
+import { PRESET_CATEGORIES, OTHER_CATEGORY, isOtherCategory } from "@/lib/campaign-content";
+
 
 export const Route = createFileRoute("/browse")({
   head: () => ({
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/browse")({
   component: BrowsePage,
 });
 
-const CATEGORIES = ["All", "Business", "Community", "Creative", "Education", "Health", "Emergency"];
+const CATEGORIES = ["All", ...PRESET_CATEGORIES, OTHER_CATEGORY];
 
 function BrowsePage() {
   const { data, isLoading } = useCampaigns();
@@ -36,15 +38,19 @@ function BrowsePage() {
       const q = search.toLowerCase();
       list = list.filter((c) =>
         c.title.toLowerCase().includes(q) ||
+        (c.tagline ?? "").toLowerCase().includes(q) ||
         c.description.toLowerCase().includes(q) ||
         c.category.toLowerCase().includes(q)
       );
     }
-    if (category !== "All") {
+    if (category === OTHER_CATEGORY) {
+      list = list.filter((c) => isOtherCategory(c.category));
+    } else if (category !== "All") {
       list = list.filter((c) => c.category.toLowerCase() === category.toLowerCase());
     }
     return list;
   }, [data, search, category]);
+
 
   return (
     <div className="min-h-screen px-4 py-10 sm:px-6">

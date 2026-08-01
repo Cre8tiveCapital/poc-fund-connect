@@ -203,9 +203,11 @@ export type Database = {
           goal_amount: number
           id: string
           is_poc_verified: boolean
+          links: Json
           moderation_status: string
           photo: string | null
           status: string
+          tagline: string | null
           title: string
           updated_at: string
           video_url: string | null
@@ -222,9 +224,11 @@ export type Database = {
           goal_amount: number
           id?: string
           is_poc_verified?: boolean
+          links?: Json
           moderation_status?: string
           photo?: string | null
           status?: string
+          tagline?: string | null
           title: string
           updated_at?: string
           video_url?: string | null
@@ -241,9 +245,11 @@ export type Database = {
           goal_amount?: number
           id?: string
           is_poc_verified?: boolean
+          links?: Json
           moderation_status?: string
           photo?: string | null
           status?: string
+          tagline?: string | null
           title?: string
           updated_at?: string
           video_url?: string | null

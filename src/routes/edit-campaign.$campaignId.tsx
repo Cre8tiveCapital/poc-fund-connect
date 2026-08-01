@@ -17,7 +17,9 @@ import { getMyCampaign, updateCampaign } from "@/lib/campaigns.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Save, Upload, X } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, Save, Upload, X } from "lucide-react";
+import { PRESET_CATEGORIES, parseCampaignLinks } from "@/lib/campaign-content";
+
 
 export const Route = createFileRoute("/edit-campaign/$campaignId")({
   head: () => ({
@@ -30,8 +32,10 @@ export const Route = createFileRoute("/edit-campaign/$campaignId")({
   component: EditCampaignPage,
 });
 
-const CATEGORIES = ["Business", "Community", "Creative", "Education", "Health", "Emergency"];
+const CATEGORIES = PRESET_CATEGORIES;
 const MAX_GALLERY = 10;
+const MAX_TAGLINE = 120;
+
 
 function EditCampaignPage() {
   const { user } = useAuth();
@@ -48,9 +52,11 @@ function EditCampaignPage() {
   });
 
   const [title, setTitle] = useState("");
+  const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
   const [goalAmount, setGoalAmount] = useState("");
   const [category, setCategory] = useState("");
+  const [links, setLinks] = useState<{ label: string; url: string }[]>([]);
   const [photo, setPhoto] = useState("");
   const [gallery, setGallery] = useState<string[]>([]);
   const [videoUrl, setVideoUrl] = useState("");
@@ -61,14 +67,17 @@ function EditCampaignPage() {
     const c = data?.campaign;
     if (!c) return;
     setTitle(c.title);
+    setTagline(c.tagline ?? "");
     setDescription(c.description);
     setGoalAmount(String(c.goal_amount));
     setCategory(c.category);
+    setLinks(parseCampaignLinks(c.links));
     setPhoto(c.photo ?? "");
     const g = Array.isArray(c.gallery) ? (c.gallery as string[]) : [];
     setGallery(g);
     setVideoUrl(c.video_url ?? "");
   }, [data]);
+
 
   const uploadFile = async (file: File): Promise<string> => {
     if (!user) throw new Error("Not signed in");
@@ -132,20 +141,31 @@ function EditCampaignPage() {
       toast.error("Please select a category");
       return;
     }
+    const cleanLinks = links
+      .map((l) => ({ label: l.label.trim(), url: l.url.trim() }))
+      .filter((l) => l.url.length > 0)
+      .map((l) => ({ label: l.label || l.url, url: l.url }));
+    if (cleanLinks.some((l) => !/^https?:\/\//i.test(l.url))) {
+      toast.error("Additional links must start with http:// or https://");
+      return;
+    }
     setSaving(true);
     try {
       await updateCampaignFn({
         data: {
           id: campaignId,
           title,
+          tagline: tagline.trim() || null,
           description,
           goal_amount: Number(goalAmount),
           category,
           photo: photo || null,
           gallery,
+          links: cleanLinks,
           video_url: videoUrl || null,
         },
       });
+
       toast.success("Campaign updated");
       queryClient.invalidateQueries({ queryKey: ["my-campaigns"] });
       queryClient.invalidateQueries({ queryKey: ["my-campaign", campaignId] });
@@ -199,6 +219,23 @@ function EditCampaignPage() {
           </div>
 
           <div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="tagline">Tagline</Label>
+              <span className="text-xs text-muted-foreground">{tagline.length}/{MAX_TAGLINE}</span>
+            </div>
+            <Input
+              id="tagline"
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value.slice(0, MAX_TAGLINE))}
+              placeholder="A short, catchy phrase that sums up your campaign"
+              maxLength={MAX_TAGLINE}
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              This appears right under your campaign title wherever it's shown
+            </p>
+          </div>
+
+          <div>
             <Label htmlFor="category">Category</Label>
             <Select value={category} onValueChange={setCategory} required>
               <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
@@ -206,7 +243,7 @@ function EditCampaignPage() {
                 {(CATEGORIES.includes(category) || !category
                   ? CATEGORIES
                   : [category, ...CATEGORIES]
-                ).map((cat) => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                ).map((cat: string) => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -214,7 +251,11 @@ function EditCampaignPage() {
           <div>
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={6} required />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Tip: paste a link, or use [link text](url) to customize it
+            </p>
           </div>
+
 
 
           <div>
@@ -279,6 +320,57 @@ function EditCampaignPage() {
               placeholder="https://youtube.com/watch?v=…"
             />
           </div>
+
+          <div className="space-y-3">
+            <Label>Additional Links (optional)</Label>
+            {links.length > 0 && (
+              <div className="space-y-3">
+                {links.map((link, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <Input
+                      value={link.label}
+                      onChange={(e) =>
+                        setLinks((prev) => prev.map((l, li) => (li === i ? { ...l, label: e.target.value } : l)))
+                      }
+                      placeholder="Label (e.g., Our website)"
+                      maxLength={60}
+                      aria-label={`Link ${i + 1} label`}
+                      className="flex-1"
+                    />
+                    <Input
+                      type="url"
+                      value={link.url}
+                      onChange={(e) =>
+                        setLinks((prev) => prev.map((l, li) => (li === i ? { ...l, url: e.target.value } : l)))
+                      }
+                      placeholder="https://example.com"
+                      aria-label={`Link ${i + 1} URL`}
+                      className="flex-1"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Remove link"
+                      onClick={() => setLinks((prev) => prev.filter((_, li) => li !== i))}
+                      className="mt-2 text-muted-foreground hover:text-destructive"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="gap-1"
+              onClick={() => setLinks((prev) => [...prev, { label: "", url: "" }])}
+              disabled={links.length >= 10}
+            >
+              <Plus className="h-4 w-4" /> Add another link
+            </Button>
+          </div>
+
 
           <Button type="submit" className="w-full gap-2" disabled={saving || uploading}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

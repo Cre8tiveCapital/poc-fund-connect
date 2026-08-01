@@ -7,7 +7,9 @@ interface CampaignCardProps {
   campaign: {
     id: string;
     title: string;
+    tagline?: string | null;
     description: string;
+
     goal_amount: number;
     amount_raised: number;
     category: string;
@@ -61,6 +63,12 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
         <h3 className="line-clamp-2 text-base font-semibold leading-tight text-card-foreground">
           {campaign.title}
         </h3>
+        {campaign.tagline && (
+          <p className="mt-1 line-clamp-1 text-sm font-normal text-muted-foreground/90">
+            {campaign.tagline}
+          </p>
+        )}
+
         <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
           {campaign.description}
         </p>
