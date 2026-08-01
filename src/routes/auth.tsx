@@ -7,10 +7,13 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heart, Chrome, Apple } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    reason: search.reason === "inactivity" ? ("inactivity" as const) : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Sign In — Cosign" },
@@ -24,9 +27,17 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple } = useAuthActions();
   const { user } = useAuth();
+  const { reason } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (reason === "inactivity") {
+      toast.info("You were signed out due to inactivity");
+    }
+  }, [reason]);
+
 
   if (user) {
     return (
