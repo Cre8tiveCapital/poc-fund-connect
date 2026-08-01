@@ -219,6 +219,23 @@ function EditCampaignPage() {
           </div>
 
           <div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="tagline">Tagline</Label>
+              <span className="text-xs text-muted-foreground">{tagline.length}/{MAX_TAGLINE}</span>
+            </div>
+            <Input
+              id="tagline"
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value.slice(0, MAX_TAGLINE))}
+              placeholder="A short, catchy phrase that sums up your campaign"
+              maxLength={MAX_TAGLINE}
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              This appears right under your campaign title wherever it's shown
+            </p>
+          </div>
+
+          <div>
             <Label htmlFor="category">Category</Label>
             <Select value={category} onValueChange={setCategory} required>
               <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
@@ -226,7 +243,7 @@ function EditCampaignPage() {
                 {(CATEGORIES.includes(category) || !category
                   ? CATEGORIES
                   : [category, ...CATEGORIES]
-                ).map((cat) => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                ).map((cat: string) => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -234,7 +251,11 @@ function EditCampaignPage() {
           <div>
             <Label htmlFor="description">Description</Label>
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={6} required />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Tip: paste a link, or use [link text](url) to customize it
+            </p>
           </div>
+
 
 
           <div>
