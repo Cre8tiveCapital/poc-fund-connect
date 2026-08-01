@@ -17,7 +17,9 @@ import { getMyCampaign, updateCampaign } from "@/lib/campaigns.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Save, Upload, X } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, Save, Upload, X } from "lucide-react";
+import { PRESET_CATEGORIES, parseCampaignLinks } from "@/lib/campaign-content";
+
 
 export const Route = createFileRoute("/edit-campaign/$campaignId")({
   head: () => ({
