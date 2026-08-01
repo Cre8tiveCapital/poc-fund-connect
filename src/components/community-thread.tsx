@@ -11,6 +11,8 @@ import {
   reportComment,
 } from "@/lib/thread.functions";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsMobile } from "@/hooks/use-mobile";
+
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -29,7 +31,9 @@ import {
   Megaphone,
   Flag,
   Loader2,
-  ArrowBigUp,
+
+  Check,
+
   Reply,
   Pin,
 } from "lucide-react";
@@ -50,7 +54,18 @@ type Comment = {
 type Node = Comment & { children: Node[] };
 
 const REASONS = ["Spam", "Harassment", "Hate speech", "Off-topic", "Other"];
-const MAX_DEPTH = 4;
+/** Section 7: a reply to a comment, and a reply to that reply. No deeper. */
+const MAX_DEPTH = 2;
+/** Mobile: show this many replies before collapsing the rest. */
+const MOBILE_VISIBLE_REPLIES = 2;
+
+type SortKey = "top" | "new" | "old";
+
+const SORT_LABELS: Record<SortKey, string> = {
+  top: "Most Cosigned",
+  new: "Newest",
+  old: "Oldest",
+};
 
 function buildTree(comments: Comment[]): Node[] {
   const map = new Map<string, Node>();
@@ -64,14 +79,24 @@ function buildTree(comments: Comment[]): Node[] {
   return roots;
 }
 
-function sortNodes(nodes: Node[], sort: "top" | "new"): Node[] {
-  const sorted = [...nodes].sort((a, b) => {
+/** Sorting applies to top-level comments only; replies stay chronological. */
+function sortThread(nodes: Node[], sort: SortKey): Node[] {
+  const chrono = (list: Node[]): Node[] =>
+    [...list]
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+      .map((n) => ({ ...n, children: chrono(n.children) }));
+
+  const roots = [...nodes].sort((a, b) => {
     if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
     if (sort === "top" && a.cosign_count !== b.cosign_count) return b.cosign_count - a.cosign_count;
-    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    const at = new Date(a.created_at).getTime();
+    const bt = new Date(b.created_at).getTime();
+    return sort === "old" ? at - bt : bt - at;
   });
-  return sorted.map((n) => ({ ...n, children: sortNodes(n.children, sort) }));
+
+  return roots.map((n) => ({ ...n, children: chrono(n.children) }));
 }
+
 
 export function CommunityThread({
   campaignId,
@@ -101,7 +126,7 @@ export function CommunityThread({
   const [msg, setMsg] = useState("");
   const [update, setUpdate] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [sort, setSort] = useState<"top" | "new">("top");
+  const [sort, setSort] = useState<SortKey>("top");
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["thread", campaignId] });
@@ -142,7 +167,7 @@ export function CommunityThread({
 
   const comments = (data?.comments ?? []) as Comment[];
   const cosigned = new Set(mine?.cosigned ?? []);
-  const tree = useMemo(() => sortNodes(buildTree(comments), sort), [comments, sort]);
+  const tree = useMemo(() => sortThread(buildTree(comments), sort), [comments, sort]);
 
   return (
     <div className="mt-10">
@@ -158,20 +183,23 @@ export function CommunityThread({
             )}
           </h2>
         </div>
-        <div className="flex rounded-lg border p-0.5 text-xs">
-          {(["top", "new"] as const).map((s) => (
+        <div className="flex gap-1 text-xs">
+          {(["top", "new", "old"] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setSort(s)}
-              className={`rounded-md px-3 py-1 font-medium capitalize transition-colors ${
-                sort === s ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              className={`rounded-full border px-3 py-1 font-medium transition-colors ${
+                sort === s
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border text-muted-foreground hover:text-foreground"
               }`}
             >
-              {s}
+              {SORT_LABELS[s]}
             </button>
           ))}
         </div>
+
       </div>
 
       {isCreator && (
@@ -274,10 +302,18 @@ function ThreadItem({
   const pinFn = useServerFn(togglePinComment);
   const replyFn = useServerFn(postSupporterMessage);
 
+  const isMobile = useIsMobile();
   const [collapsed, setCollapsed] = useState(false);
+  const [showAllReplies, setShowAllReplies] = useState(false);
   const [replying, setReplying] = useState(false);
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Section 7: on narrow screens only the first two replies render until expanded.
+  const hiddenReplies =
+    isMobile && !showAllReplies ? Math.max(0, node.children.length - MOBILE_VISIBLE_REPLIES) : 0;
+  const visibleChildren = hiddenReplies > 0 ? node.children.slice(0, MOBILE_VISIBLE_REPLIES) : node.children;
+
 
   const isUpdate = node.kind === "creator_update";
   const isDonor = node.kind === "donor_message";
@@ -332,36 +368,47 @@ function ThreadItem({
   };
 
   return (
-    <div className={depth > 0 ? "ml-4 border-l pl-4 sm:ml-6" : ""}>
+    <div className={depth > 0 ? "ml-4 border-l-2 border-gold/40 pl-4 sm:ml-6" : ""}>
       <div
         className={`rounded-xl border p-4 ${
           node.is_pinned
-            ? "border-gold/50 bg-gold/5"
+            ? "border-l-4 border-gold/50 bg-gold/5"
             : isUpdate
               ? "border-primary/40 bg-primary/5"
               : "bg-card"
         }`}
       >
         <div className="flex items-start gap-3">
-          <button
-            type="button"
-            onClick={doCosign}
-            disabled={busy}
-            aria-label={hasCosigned ? "Remove cosign" : "Cosign this message"}
-            className={`flex w-10 shrink-0 flex-col items-center rounded-lg px-1 py-1 transition-colors ${
-              hasCosigned ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-primary"
-            }`}
-          >
-            <ArrowBigUp className={`h-5 w-5 ${hasCosigned ? "fill-current" : ""}`} />
-            <span className="text-xs font-semibold">{node.cosign_count}</span>
-          </button>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={doCosign}
+              disabled={busy}
+              aria-label={hasCosigned ? "Remove cosign" : "Cosign this message"}
+              className={`flex w-10 shrink-0 flex-col items-center rounded-lg px-1 py-1 transition-colors ${
+                hasCosigned ? "bg-gold/15 text-gold" : "text-muted-foreground hover:text-gold"
+              }`}
+            >
+              <Check className={`h-5 w-5 ${hasCosigned ? "stroke-[3]" : ""}`} />
+              <span className="text-xs font-semibold">{node.cosign_count}</span>
+            </button>
+          ) : (
+            <div
+              className="flex w-10 shrink-0 flex-col items-center px-1 py-1 text-muted-foreground"
+              title="Sign in to participate"
+            >
+              <Check className="h-5 w-5" />
+              <span className="text-xs font-semibold">{node.cosign_count}</span>
+            </div>
+          )}
+
 
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
               {isUpdate ? `Update from ${node.author_name}` : node.author_name}
               {node.is_pinned && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2 py-0.5 text-xs font-medium text-gold">
-                  <Pin className="h-3 w-3" /> Pinned
+                  <Pin className="h-3 w-3" /> Pinned by Creator
                 </span>
               )}
               {isDonor && (
@@ -427,7 +474,7 @@ function ThreadItem({
 
       {!collapsed && node.children.length > 0 && (
         <div className="mt-2 space-y-2">
-          {node.children.map((child) => (
+          {visibleChildren.map((child) => (
             <ThreadItem
               key={child.id}
               node={child}
@@ -438,8 +485,18 @@ function ThreadItem({
               onChanged={onChanged}
             />
           ))}
+          {hiddenReplies > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllReplies(true)}
+              className="ml-4 text-xs font-medium text-primary hover:underline sm:ml-6"
+            >
+              Show more replies ({hiddenReplies})
+            </button>
+          )}
         </div>
       )}
+
     </div>
   );
 }

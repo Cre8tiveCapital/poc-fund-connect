@@ -10,7 +10,7 @@ import {
   adminUpdateSettings, adminSetProfileFlags,
 } from "@/lib/putitonme.functions";
 import {
-  adminModerationQueue, adminModerationDecision,
+  adminModerationQueue, adminModerationDecision, adminModerationAnalytics, adminFlaggedAccounts,
   adminListAppeals, adminDecideAppeal,
 } from "@/lib/moderation.functions";
 
@@ -62,12 +62,17 @@ function AdminInner() {
   const modDecideFn = useServerFn(adminModerationDecision);
   const appealsFn = useServerFn(adminListAppeals);
   const appealDecideFn = useServerFn(adminDecideAppeal);
+  const modAnalyticsFn = useServerFn(adminModerationAnalytics);
+  const flaggedFn = useServerFn(adminFlaggedAccounts);
   const qc = useQueryClient();
 
   const { data } = useQuery({ queryKey: ["admin-overview"], queryFn: () => overviewFn() });
   const { data: noms } = useQuery({ queryKey: ["admin-noms"], queryFn: () => nomsFn() });
   const { data: mod } = useQuery({ queryKey: ["admin-moderation"], queryFn: () => modQueueFn() });
   const { data: appealsData } = useQuery({ queryKey: ["admin-appeals"], queryFn: () => appealsFn() });
+  const { data: modStats } = useQuery({ queryKey: ["admin-mod-analytics"], queryFn: () => modAnalyticsFn() });
+  const { data: flagged } = useQuery({ queryKey: ["admin-flagged"], queryFn: () => flaggedFn() });
+
 
 
   if (!data) return <div className="p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -77,6 +82,8 @@ function AdminInner() {
     qc.invalidateQueries({ queryKey: ["admin-noms"] });
     qc.invalidateQueries({ queryKey: ["admin-moderation"] });
     qc.invalidateQueries({ queryKey: ["admin-appeals"] });
+    qc.invalidateQueries({ queryKey: ["admin-mod-analytics"] });
+    qc.invalidateQueries({ queryKey: ["admin-flagged"] });
   };
 
 
@@ -346,7 +353,84 @@ function AdminInner() {
                 </div>
               )}
             </CardContent></Card>
+
+            <Card><CardHeader><CardTitle className="text-base">Moderation analytics (this month)</CardTitle></CardHeader><CardContent className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-4">
+                <Stat label="Items moderated" value={String(modStats?.totalModerated ?? 0)} />
+                <Stat label="Approval rate" value={`${modStats?.overallApprovalRate ?? 0}%`} />
+                <Stat label="Avg AI confidence" value={`${modStats?.avgConfidence ?? 0}%`} />
+                <Stat label="Escalated to human" value={String(modStats?.escalated ?? 0)} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Stat label="Human overrides" value={`${modStats?.overrideCount ?? 0} (${modStats?.overrideRate ?? 0}%)`} />
+                <Stat label="Appeals received" value={String(modStats?.appealsReceived ?? 0)} />
+                <Stat label="Appeals overturned" value={`${modStats?.appealApprovalRate ?? 0}%`} />
+              </div>
+
+              {Object.keys(modStats?.byType ?? {}).length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Approval rate by content type</p>
+                  {Object.entries(modStats!.byType).map(([type, s]: [string, any]) => (
+                    <div key={type} className="flex items-center justify-between rounded border px-3 py-1.5 text-sm">
+                      <span className="capitalize">{type}</span>
+                      <span className="text-muted-foreground">
+                        {s.approvalRate}% of {s.total}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {(modStats?.recentOverrides ?? []).length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Recent human overrides</p>
+                  {modStats!.recentOverrides.map((o: any) => (
+                    <div key={o.id} className="rounded border p-2 text-xs">
+                      <p className="font-medium">
+                        {o.content_type} · restored by {o.admin_name}
+                        {o.decided_at ? ` · ${new Date(o.decided_at).toLocaleDateString()}` : ""}
+                      </p>
+                      {o.ai_reason && <p className="text-muted-foreground">AI said: {o.ai_reason}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent></Card>
+
+            <Card><CardHeader><CardTitle className="text-base">Accounts flagged for review (24h)</CardTitle></CardHeader><CardContent>
+              {(flagged?.accounts ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No account has hit 3 rejections in the last 24 hours.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {flagged!.accounts.map((a: any) => (
+                    <div key={a.user_id} className="rounded border p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-medium">{a.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {a.rejection_count} rejections
+                            {a.account_created_at
+                              ? ` · joined ${new Date(a.account_created_at).toLocaleDateString()}`
+                              : ""}
+                          </p>
+                        </div>
+                        <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800">
+                          Needs review
+                        </span>
+
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Review before acting — repeated rejections are surfaced, never auto-enforced.
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent></Card>
           </TabsContent>
+
 
           <TabsContent value="appeals" className="mt-6">
             <Card><CardContent className="pt-6">
