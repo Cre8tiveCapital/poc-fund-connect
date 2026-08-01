@@ -46,6 +46,7 @@ export const createCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: {
     title: string;
+    tagline?: string;
     description: string;
     goal_amount: number;
     category: string;
@@ -53,18 +54,25 @@ export const createCampaign = createServerFn({ method: "POST" })
     gallery?: string[];
     video_url?: string;
     donation_labels?: string[];
+    links?: { label: string; url: string }[];
   }) => {
     return z.object({
       title: z.string().min(1).max(120),
+      tagline: z.string().trim().max(120).optional(),
       description: z.string().min(10).max(5000),
       goal_amount: z.number().min(100).max(10000000),
-      category: z.string().min(1),
+      category: z.string().trim().min(1).max(60),
       photo: z.string().optional(),
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().optional(),
       donation_labels: z.array(z.string().trim().min(1).max(60)).max(5).optional(),
+      links: z
+        .array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().url().max(500) }))
+        .max(10)
+        .optional(),
     }).parse(data);
   })
+
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { moderateText } = await import("@/lib/moderation.server");
