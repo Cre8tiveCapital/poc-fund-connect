@@ -253,8 +253,9 @@ function CreateCampaignPage() {
   }
 
   return (
-    <div className="min-h-screen px-4 py-10 sm:px-6">
-      <div className="mx-auto max-w-2xl">
+    <div className="min-h-screen px-4 pt-10 pb-32 sm:px-6">
+      <div className="mx-auto w-full max-w-2xl">
+
         <Link to="/browse" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
@@ -378,8 +379,15 @@ function CreateCampaignPage() {
               placeholder="https://example.com/photo.jpg"
             />
             {photo && (
-              <img src={photo} alt="Campaign preview" className="mt-2 block h-auto max-h-80 w-full rounded-md bg-muted object-cover object-center" />
+              <div className="mt-2 flex max-h-[500px] w-full justify-center overflow-hidden rounded-md bg-muted">
+                <img
+                  src={photo}
+                  alt="Campaign preview"
+                  className="h-auto max-h-[500px] w-full object-contain"
+                />
+              </div>
             )}
+
           </div>
 
           <div className="space-y-3">
