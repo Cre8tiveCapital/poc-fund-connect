@@ -335,7 +335,11 @@ function CreateCampaignPage() {
               rows={6}
               required
             />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Tip: paste a link, or use [link text](url) to customize it
+            </p>
           </div>
+
 
           <div>
             <Label htmlFor="goal">Funding Goal ($)</Label>
