@@ -92,7 +92,10 @@ export type Database = {
           donation_id: string | null
           id: string
           is_hidden: boolean
+          is_pinned: boolean
+          is_visible: boolean
           kind: string
+          parent_comment_id: string | null
           updated_at: string
         }
         Insert: {
@@ -104,7 +107,10 @@ export type Database = {
           donation_id?: string | null
           id?: string
           is_hidden?: boolean
+          is_pinned?: boolean
+          is_visible?: boolean
           kind?: string
+          parent_comment_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -116,7 +122,10 @@ export type Database = {
           donation_id?: string | null
           id?: string
           is_hidden?: boolean
+          is_pinned?: boolean
+          is_visible?: boolean
           kind?: string
+          parent_comment_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -132,6 +141,13 @@ export type Database = {
             columns: ["donation_id"]
             isOneToOne: false
             referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_comments_parent_comment_id_fkey"
+            columns: ["parent_comment_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_comments"
             referencedColumns: ["id"]
           },
         ]
@@ -181,11 +197,13 @@ export type Database = {
           created_at: string
           creator_id: string
           description: string
+          donation_labels: Json
           donor_count: number
           gallery: Json
           goal_amount: number
           id: string
           is_poc_verified: boolean
+          moderation_status: string
           photo: string | null
           status: string
           title: string
@@ -198,11 +216,13 @@ export type Database = {
           created_at?: string
           creator_id: string
           description: string
+          donation_labels?: Json
           donor_count?: number
           gallery?: Json
           goal_amount: number
           id?: string
           is_poc_verified?: boolean
+          moderation_status?: string
           photo?: string | null
           status?: string
           title: string
@@ -215,11 +235,13 @@ export type Database = {
           created_at?: string
           creator_id?: string
           description?: string
+          donation_labels?: Json
           donor_count?: number
           gallery?: Json
           goal_amount?: number
           id?: string
           is_poc_verified?: boolean
+          moderation_status?: string
           photo?: string | null
           status?: string
           title?: string
@@ -232,6 +254,35 @@ export type Database = {
             columns: ["creator_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comment_cosigns: {
+        Row: {
+          comment_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_cosigns_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_comments"
             referencedColumns: ["id"]
           },
         ]
@@ -273,6 +324,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      content_appeals: {
+        Row: {
+          admin_decision: string | null
+          admin_user_id: string | null
+          appeal_reason: string
+          content_description: string
+          content_type: string
+          created_at: string
+          decided_at: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          admin_decision?: string | null
+          admin_user_id?: string | null
+          appeal_reason: string
+          content_description: string
+          content_type: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          admin_decision?: string | null
+          admin_user_id?: string | null
+          appeal_reason?: string
+          content_description?: string
+          content_type?: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       donations: {
         Row: {
@@ -409,6 +496,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      moderation_log: {
+        Row: {
+          admin_decision: string | null
+          admin_user_id: string | null
+          ai_confidence: number
+          ai_decision: string
+          ai_reason: string | null
+          author_user_id: string | null
+          content_id: string | null
+          content_text: string | null
+          content_type: string
+          created_at: string
+          decided_at: string | null
+          id: string
+        }
+        Insert: {
+          admin_decision?: string | null
+          admin_user_id?: string | null
+          ai_confidence?: number
+          ai_decision: string
+          ai_reason?: string | null
+          author_user_id?: string | null
+          content_id?: string | null
+          content_text?: string | null
+          content_type: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+        }
+        Update: {
+          admin_decision?: string | null
+          admin_user_id?: string | null
+          ai_confidence?: number
+          ai_decision?: string
+          ai_reason?: string | null
+          author_user_id?: string | null
+          content_id?: string | null
+          content_text?: string | null
+          content_type?: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+        }
+        Relationships: []
       }
       nominations: {
         Row: {
