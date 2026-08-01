@@ -378,8 +378,15 @@ function CreateCampaignPage() {
               placeholder="https://example.com/photo.jpg"
             />
             {photo && (
-              <img src={photo} alt="Campaign preview" className="mt-2 block h-auto max-h-80 w-full rounded-md bg-muted object-cover object-center" />
+              <div className="mt-2 flex max-h-[500px] w-full justify-center overflow-hidden rounded-md bg-muted">
+                <img
+                  src={photo}
+                  alt="Campaign preview"
+                  className="h-auto max-h-[500px] w-full object-contain"
+                />
+              </div>
             )}
+
           </div>
 
           <div className="space-y-3">
