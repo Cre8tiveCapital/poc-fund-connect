@@ -44,6 +44,8 @@ function CreateCampaignPage() {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const generateLabelsFn = useServerFn(generateDonationLabels);
+  const moderateImageFn = useServerFn(moderateImageUrl);
+
   const [labels, setLabels] = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
 
