@@ -30,12 +30,12 @@ export const getCampaign = createServerFn({ method: "GET" })
       .from("campaigns")
       .select(`
         *,
-        creator:profiles!creator_id(id, name, avatar_url, bio, is_poc_verified),
-        donations(id, amount, donor_name, message, is_anonymous, created_at, status)
+        creator:profiles!creator_id(id, name, avatar_url, bio, is_poc_verified)
       `)
       .eq("id", data.id)
       .eq("status", "active")
       .single();
+
 
     if (error) throw error;
     if (!campaign) throw new Error("Campaign not found");
