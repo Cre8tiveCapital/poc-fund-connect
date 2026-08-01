@@ -152,6 +152,50 @@ export type Database = {
           },
         ]
       }
+      campaign_referrals: {
+        Row: {
+          amount_raised: number
+          campaign_id: string
+          click_count: number
+          code: string
+          created_at: string
+          donation_count: number
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_raised?: number
+          campaign_id: string
+          click_count?: number
+          code: string
+          created_at?: string
+          donation_count?: number
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_raised?: number
+          campaign_id?: string
+          click_count?: number
+          code?: string
+          created_at?: string
+          donation_count?: number
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_referrals_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_updates: {
         Row: {
           author_user_id: string
@@ -159,6 +203,7 @@ export type Database = {
           campaign_id: string
           created_at: string
           id: string
+          image_url: string | null
           title: string | null
           updated_at: string
         }
@@ -168,6 +213,7 @@ export type Database = {
           campaign_id: string
           created_at?: string
           id?: string
+          image_url?: string | null
           title?: string | null
           updated_at?: string
         }
@@ -177,6 +223,7 @@ export type Database = {
           campaign_id?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           title?: string | null
           updated_at?: string
         }
@@ -192,6 +239,7 @@ export type Database = {
       }
       campaigns: {
         Row: {
+          allow_team: boolean
           amount_raised: number
           category: string
           created_at: string
@@ -204,15 +252,18 @@ export type Database = {
           id: string
           is_poc_verified: boolean
           links: Json
+          milestone_reached: number
           moderation_status: string
           photo: string | null
           status: string
           tagline: string | null
+          team_invite_code: string | null
           title: string
           updated_at: string
           video_url: string | null
         }
         Insert: {
+          allow_team?: boolean
           amount_raised?: number
           category: string
           created_at?: string
@@ -225,15 +276,18 @@ export type Database = {
           id?: string
           is_poc_verified?: boolean
           links?: Json
+          milestone_reached?: number
           moderation_status?: string
           photo?: string | null
           status?: string
           tagline?: string | null
+          team_invite_code?: string | null
           title: string
           updated_at?: string
           video_url?: string | null
         }
         Update: {
+          allow_team?: boolean
           amount_raised?: number
           category?: string
           created_at?: string
@@ -246,10 +300,12 @@ export type Database = {
           id?: string
           is_poc_verified?: boolean
           links?: Json
+          milestone_reached?: number
           moderation_status?: string
           photo?: string | null
           status?: string
           tagline?: string | null
+          team_invite_code?: string | null
           title?: string
           updated_at?: string
           video_url?: string | null
@@ -371,6 +427,7 @@ export type Database = {
         Row: {
           amount: number
           campaign_id: string
+          campaign_referral_id: string | null
           created_at: string
           donor_email: string | null
           donor_id: string | null
@@ -378,13 +435,16 @@ export type Database = {
           id: string
           is_anonymous: boolean
           message: string | null
+          show_amount: boolean
           status: string
           stripe_session_id: string | null
+          team_member_id: string | null
           tip_amount: number
         }
         Insert: {
           amount: number
           campaign_id: string
+          campaign_referral_id?: string | null
           created_at?: string
           donor_email?: string | null
           donor_id?: string | null
@@ -392,13 +452,16 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           message?: string | null
+          show_amount?: boolean
           status?: string
           stripe_session_id?: string | null
+          team_member_id?: string | null
           tip_amount?: number
         }
         Update: {
           amount?: number
           campaign_id?: string
+          campaign_referral_id?: string | null
           created_at?: string
           donor_email?: string | null
           donor_id?: string | null
@@ -406,8 +469,10 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           message?: string | null
+          show_amount?: boolean
           status?: string
           stripe_session_id?: string | null
+          team_member_id?: string | null
           tip_amount?: number
         }
         Relationships: [
@@ -416,6 +481,20 @@ export type Database = {
             columns: ["campaign_id"]
             isOneToOne: false
             referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donations_campaign_referral_id_fkey"
+            columns: ["campaign_referral_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_referrals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "donations_team_member_id_fkey"
+            columns: ["team_member_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
             referencedColumns: ["id"]
           },
         ]
@@ -838,6 +917,56 @@ export type Database = {
           tier?: number
         }
         Relationships: []
+      }
+      team_members: {
+        Row: {
+          avatar_url: string | null
+          campaign_id: string
+          display_name: string | null
+          id: string
+          invite_code: string
+          joined_at: string
+          personal_goal: number | null
+          personal_message: string | null
+          personal_raised: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          campaign_id: string
+          display_name?: string | null
+          id?: string
+          invite_code: string
+          joined_at?: string
+          personal_goal?: number | null
+          personal_message?: string | null
+          personal_raised?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          campaign_id?: string
+          display_name?: string | null
+          id?: string
+          invite_code?: string
+          joined_at?: string
+          personal_goal?: number | null
+          personal_message?: string | null
+          personal_raised?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
