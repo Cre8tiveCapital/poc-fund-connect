@@ -87,7 +87,7 @@ function PutItOnMePage() {
             {(grantsData?.grants ?? []).map((g: any) => (
               <div key={g.id} className="rounded-2xl border bg-card p-4">
                 {g.campaigns?.photo && (
-                  <img src={g.campaigns.photo} alt={g.campaigns?.title} className="mb-3 aspect-video w-full rounded-md bg-muted object-contain" />
+                  <img src={g.campaigns.photo} alt={g.campaigns?.title} className="mb-3 block h-auto max-h-72 w-full rounded-md bg-muted object-cover object-center" />
                 )}
                 <p className="text-sm font-semibold">{g.campaigns?.title ?? "Campaign"}</p>
                 <p className="text-primary">${Number(g.amount).toLocaleString()}</p>
