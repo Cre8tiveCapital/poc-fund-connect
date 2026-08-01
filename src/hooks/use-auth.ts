@@ -1,28 +1,22 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User } from "@supabase/supabase-js";
+import { useSyncExternalStore } from "react";
+import {
+  getAuthServerSnapshot,
+  getAuthSnapshot,
+  subscribeAuth,
+} from "@/lib/auth-store";
 
+/**
+ * Shared auth state. Backed by a single Supabase session subscription so that
+ * every component reads the same session instead of racing its own
+ * `getUser()` network call (a transient failure there used to look like a
+ * surprise sign-out).
+ */
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
-      setLoading(false);
-    });
-
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-      if (event === "SIGNED_OUT") {
-        setUser(null);
-      }
-    });
-
-    return () => {
-      listener.subscription.unsubscribe();
-    };
-  }, []);
-
-  return { user, loading, isAuthenticated: !!user };
+  const state = useSyncExternalStore(subscribeAuth, getAuthSnapshot, getAuthServerSnapshot);
+  return {
+    user: state.user,
+    session: state.session,
+    loading: state.loading,
+    isAuthenticated: !!state.user,
+  };
 }
