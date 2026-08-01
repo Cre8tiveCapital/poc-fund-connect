@@ -40,7 +40,7 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
           <img
             src={campaign.photo}
             alt={campaign.title}
-            className="block h-auto max-h-[420px] w-full bg-muted object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]"
+            className="block h-auto w-full bg-muted object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]"
             loading="lazy"
           />
         ) : (
