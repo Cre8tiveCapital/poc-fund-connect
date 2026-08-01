@@ -119,7 +119,12 @@ function AdminInner() {
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="fund">Put It On Me</TabsTrigger>
             <TabsTrigger value="founding">Founding</TabsTrigger>
+            <TabsTrigger value="moderation">
+              Moderation{mod?.queue?.length ? ` (${mod.queue.length})` : ""}
+            </TabsTrigger>
+            <TabsTrigger value="appeals">Appeals</TabsTrigger>
             <TabsTrigger value="errors">Payout Errors</TabsTrigger>
+
           </TabsList>
 
           <TabsContent value="analytics" className="mt-6 space-y-4">
