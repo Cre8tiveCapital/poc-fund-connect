@@ -274,7 +274,7 @@ function EditCampaignPage() {
               <span className="text-xs text-muted-foreground">or paste a URL below</span>
             </div>
             <Input type="url" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" />
-            {photo && <img src={photo} alt="Cover preview" className="mt-2 h-32 w-full rounded-md object-cover" />}
+            {photo && <img src={photo} alt="Cover preview" className="mt-2 aspect-video w-full rounded-md bg-muted object-contain" />}
           </div>
 
           <div className="space-y-2">
