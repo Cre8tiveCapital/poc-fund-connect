@@ -435,6 +435,7 @@ export type Database = {
           id: string
           is_anonymous: boolean
           message: string | null
+          message_hidden: boolean
           show_amount: boolean
           status: string
           stripe_session_id: string | null
@@ -452,6 +453,7 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           message?: string | null
+          message_hidden?: boolean
           show_amount?: boolean
           status?: string
           stripe_session_id?: string | null
@@ -469,6 +471,7 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           message?: string | null
+          message_hidden?: boolean
           show_amount?: boolean
           status?: string
           stripe_session_id?: string | null
