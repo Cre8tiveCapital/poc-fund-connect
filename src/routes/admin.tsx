@@ -304,7 +304,86 @@ function AdminInner() {
             </CardContent></Card>
           </TabsContent>
 
+          <TabsContent value="moderation" className="mt-6 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-5">
+              <Stat label="Checked (recent)" value={String(mod?.stats.total ?? 0)} />
+              <Stat label="Auto-approved" value={String(mod?.stats.approved ?? 0)} />
+              <Stat label="Flagged" value={String(mod?.stats.flagged ?? 0)} />
+              <Stat label="Rejected" value={String(mod?.stats.rejected ?? 0)} />
+              <Stat label="Admin overrides" value={String(mod?.stats.overridden ?? 0)} />
+            </div>
+            <Card><CardHeader><CardTitle className="text-base">Review Queue</CardTitle></CardHeader><CardContent>
+              {(mod?.queue ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">Nothing waiting for review.</p>
+              ) : (
+                <div className="space-y-2">
+                  {mod!.queue.map((m: any) => (
+                    <div key={m.id} className="rounded border p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium">
+                            {m.content_type} · AI: {m.ai_decision} ({Math.round(Number(m.ai_confidence) * 100)}%)
+                          </p>
+                          <p className="text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString()}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline" onClick={async () => {
+                            try { await modDecideFn({ data: { log_id: m.id, decision: "approved" } }); toast.success("Approved"); inv(); }
+                            catch (e: any) { toast.error(e.message); }
+                          }}>Approve</Button>
+                          <Button size="sm" variant="destructive" onClick={async () => {
+                            try { await modDecideFn({ data: { log_id: m.id, decision: "rejected" } }); toast.success("Removed"); inv(); }
+                            catch (e: any) { toast.error(e.message); }
+                          }}>Remove</Button>
+                        </div>
+                      </div>
+                      {m.ai_reason && <p className="mt-1 text-xs text-amber-700">{m.ai_reason}</p>}
+                      {m.content_text && (
+                        <p className="mt-2 whitespace-pre-wrap rounded bg-muted p-2 text-xs">{m.content_text}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="appeals" className="mt-6">
+            <Card><CardContent className="pt-6">
+              {(appealsData?.appeals ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">No appeals submitted.</p>
+              ) : (
+                <div className="space-y-2">
+                  {appealsData!.appeals.map((a: any) => (
+                    <div key={a.id} className="rounded border p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium">{a.content_type} — {a.content_description}</p>
+                          <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</p>
+                        </div>
+                        {a.admin_decision ? (
+                          <span className="rounded bg-muted px-2 py-0.5 text-xs capitalize">{a.admin_decision}</span>
+                        ) : (
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="outline" onClick={async () => {
+                              await appealDecideFn({ data: { appeal_id: a.id, decision: "overturned" } }); toast.success("Overturned"); inv();
+                            }}>Restore content</Button>
+                            <Button size="sm" variant="ghost" onClick={async () => {
+                              await appealDecideFn({ data: { appeal_id: a.id, decision: "upheld" } }); toast.success("Upheld"); inv();
+                            }}>Uphold removal</Button>
+                          </div>
+                        )}
+                      </div>
+                      <p className="mt-2 whitespace-pre-wrap rounded bg-muted p-2 text-xs">{a.appeal_reason}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent></Card>
+          </TabsContent>
+
           <TabsContent value="errors" className="mt-6">
+
             <Card><CardContent className="pt-6">
               {(data.payoutErrors ?? []).length === 0 ? (
                 <p className="text-sm text-muted-foreground">No payout errors.</p>
