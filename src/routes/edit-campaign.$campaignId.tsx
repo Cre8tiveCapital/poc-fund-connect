@@ -52,9 +52,11 @@ function EditCampaignPage() {
   });
 
   const [title, setTitle] = useState("");
+  const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
   const [goalAmount, setGoalAmount] = useState("");
   const [category, setCategory] = useState("");
+  const [links, setLinks] = useState<{ label: string; url: string }[]>([]);
   const [photo, setPhoto] = useState("");
   const [gallery, setGallery] = useState<string[]>([]);
   const [videoUrl, setVideoUrl] = useState("");
@@ -65,14 +67,17 @@ function EditCampaignPage() {
     const c = data?.campaign;
     if (!c) return;
     setTitle(c.title);
+    setTagline(c.tagline ?? "");
     setDescription(c.description);
     setGoalAmount(String(c.goal_amount));
     setCategory(c.category);
+    setLinks(parseCampaignLinks(c.links));
     setPhoto(c.photo ?? "");
     const g = Array.isArray(c.gallery) ? (c.gallery as string[]) : [];
     setGallery(g);
     setVideoUrl(c.video_url ?? "");
   }, [data]);
+
 
   const uploadFile = async (file: File): Promise<string> => {
     if (!user) throw new Error("Not signed in");
