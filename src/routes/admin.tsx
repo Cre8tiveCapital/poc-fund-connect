@@ -346,7 +346,93 @@ function AdminInner() {
                 </div>
               )}
             </CardContent></Card>
+
+            <Card><CardHeader><CardTitle className="text-base">Moderation analytics (this month)</CardTitle></CardHeader><CardContent className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-4">
+                <Stat label="Items moderated" value={String(modStats?.totalModerated ?? 0)} />
+                <Stat label="Approval rate" value={`${modStats?.overallApprovalRate ?? 0}%`} />
+                <Stat label="Avg AI confidence" value={`${modStats?.avgConfidence ?? 0}%`} />
+                <Stat label="Escalated to human" value={String(modStats?.escalated ?? 0)} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Stat label="Human overrides" value={`${modStats?.overrideCount ?? 0} (${modStats?.overrideRate ?? 0}%)`} />
+                <Stat label="Appeals received" value={String(modStats?.appealsReceived ?? 0)} />
+                <Stat label="Appeals overturned" value={`${modStats?.appealApprovalRate ?? 0}%`} />
+              </div>
+
+              {Object.keys(modStats?.byType ?? {}).length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Approval rate by content type</p>
+                  {Object.entries(modStats!.byType).map(([type, s]: [string, any]) => (
+                    <div key={type} className="flex items-center justify-between rounded border px-3 py-1.5 text-sm">
+                      <span className="capitalize">{type}</span>
+                      <span className="text-muted-foreground">
+                        {s.approvalRate}% of {s.total}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {(modStats?.recentOverrides ?? []).length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Recent human overrides</p>
+                  {modStats!.recentOverrides.map((o: any) => (
+                    <div key={o.id} className="rounded border p-2 text-xs">
+                      <p className="font-medium">
+                        {o.content_type} · restored by {o.admin_name}
+                        {o.decided_at ? ` · ${new Date(o.decided_at).toLocaleDateString()}` : ""}
+                      </p>
+                      {o.ai_reason && <p className="text-muted-foreground">AI said: {o.ai_reason}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent></Card>
+
+            <Card><CardHeader><CardTitle className="text-base">Accounts flagged for review (24h)</CardTitle></CardHeader><CardContent>
+              {(flagged?.accounts ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No account has hit 3 rejections in the last 24 hours.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {flagged!.accounts.map((a: any) => (
+                    <div key={a.user_id} className="rounded border p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-medium">{a.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {a.rejection_count} rejections
+                            {a.account_created_at
+                              ? ` · joined ${new Date(a.account_created_at).toLocaleDateString()}`
+                              : ""}
+                          </p>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            try {
+                              await flagsFn({ data: { user_id: a.user_id, is_suspended: true } });
+                              toast.success("Account suspended");
+                              inv();
+                            } catch (e: any) { toast.error(e.message); }
+                          }}
+                        >
+                          Suspend
+                        </Button>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Review before acting — repeated rejections are surfaced, never auto-enforced.
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent></Card>
           </TabsContent>
+
 
           <TabsContent value="appeals" className="mt-6">
             <Card><CardContent className="pt-6">
