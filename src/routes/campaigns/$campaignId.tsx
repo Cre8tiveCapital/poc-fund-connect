@@ -208,10 +208,37 @@ function CampaignDetailPage() {
                 {campaign.is_poc_verified && <ReportBadgeButton campaignId={campaign.id} />}
               </div>
               <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">{campaign.title}</h1>
+              {campaign.tagline && (
+                <p className="mt-1.5 text-base font-normal text-muted-foreground">{campaign.tagline}</p>
+              )}
               <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
-                {campaign.description}
+                {renderRichText(campaign.description)}
               </p>
+              {(() => {
+                const links = parseCampaignLinks((campaign as any).links);
+                if (!links.length) return null;
+                return (
+                  <div className="mt-6 rounded-xl border bg-card p-4">
+                    <h2 className="text-sm font-semibold text-card-foreground">Links</h2>
+                    <ul className="mt-2 space-y-1.5">
+                      {links.map((l, i) => (
+                        <li key={i}>
+                          <a
+                            href={l.url}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className="text-sm font-medium text-primary underline underline-offset-2 hover:opacity-80 break-words"
+                          >
+                            {l.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
             </div>
+
 
 
             {(() => {
