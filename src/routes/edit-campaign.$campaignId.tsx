@@ -274,7 +274,7 @@ function EditCampaignPage() {
               <span className="text-xs text-muted-foreground">or paste a URL below</span>
             </div>
             <Input type="url" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" />
-            {photo && <img src={photo} alt="Cover preview" className="mt-2 h-32 w-full rounded-md object-cover" />}
+            {photo && <img src={photo} alt="Cover preview" className="mt-2 aspect-video w-full rounded-md bg-muted object-contain" />}
           </div>
 
           <div className="space-y-2">
@@ -294,8 +294,9 @@ function EditCampaignPage() {
             {gallery.length > 0 && (
               <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {gallery.map((url, idx) => (
-                  <div key={idx} className="group relative aspect-square overflow-hidden rounded-md border">
-                    <img src={url} alt={`Gallery ${idx + 1}`} className="h-full w-full object-cover" />
+                  <div key={idx} className="group relative aspect-square overflow-hidden rounded-md border bg-muted">
+                    <img src={url} alt={`Gallery ${idx + 1}`} className="h-full w-full object-contain" />
+
                     <button
                       type="button"
                       onClick={() => removeGalleryItem(idx)}

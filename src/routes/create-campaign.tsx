@@ -378,7 +378,7 @@ function CreateCampaignPage() {
               placeholder="https://example.com/photo.jpg"
             />
             {photo && (
-              <img src={photo} alt="Campaign preview" className="mt-2 h-32 w-full rounded-md object-cover" />
+              <img src={photo} alt="Campaign preview" className="mt-2 aspect-video w-full rounded-md bg-muted object-contain" />
             )}
           </div>
 

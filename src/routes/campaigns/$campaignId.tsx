@@ -152,11 +152,13 @@ function CampaignDetailPage() {
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
           <div>
             {campaign.photo ? (
-              <img
-                src={campaign.photo}
-                alt={campaign.title}
-                className="aspect-video w-full rounded-2xl object-cover"
-              />
+              <div className="aspect-video w-full overflow-hidden rounded-2xl bg-muted">
+                <img
+                  src={campaign.photo}
+                  alt={campaign.title}
+                  className="h-full w-full object-contain"
+                />
+              </div>
             ) : (
               <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-gradient-to-br from-warm-1 to-warm-2">
                 <span className="text-6xl font-bold text-muted-foreground/30">{campaign.title[0]}</span>
@@ -190,8 +192,9 @@ function CampaignDetailPage() {
             {Array.isArray(campaign.gallery) && campaign.gallery.length > 0 && (
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {(campaign.gallery as string[]).map((url, idx) => (
-                  <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="block aspect-square overflow-hidden rounded-lg border">
-                    <img src={url} alt={`${campaign.title} photo ${idx + 1}`} className="h-full w-full object-cover transition hover:scale-105" />
+                  <a key={idx} href={url} target="_blank" rel="noopener noreferrer" className="block aspect-square overflow-hidden rounded-lg border bg-muted">
+                    <img src={url} alt={`${campaign.title} photo ${idx + 1}`} className="h-full w-full object-contain transition hover:scale-105" />
+
                   </a>
                 ))}
               </div>
