@@ -96,11 +96,15 @@ export const getMyRipple = createServerFn({ method: "GET" })
       .eq("referrer_user_id", userId)
       .eq("tier", 1);
 
-    const { data: profile } = await supabase
+    // Payout columns are not readable by the authenticated role (column-level
+    // grants), so read the caller's own row with the service client.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("founding_cosigner, founding_cosigner_rate, payout_method, payout_email")
       .eq("user_id", userId)
       .maybeSingle();
+
 
     return {
       code: code?.code ?? null,
