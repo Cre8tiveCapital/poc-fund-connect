@@ -35,16 +35,16 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
       params={{ campaignId: campaign.id }}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:shadow-lg hover:shadow-primary/5"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+      <div className="relative overflow-hidden bg-muted">
         {campaign.photo ? (
           <img
             src={campaign.photo}
             alt={campaign.title}
-            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+            className="block h-auto max-h-[420px] w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-warm-1 to-warm-2">
+          <div className="flex aspect-[4/3] w-full items-center justify-center bg-gradient-to-br from-warm-1 to-warm-2">
             <span className="text-4xl font-bold text-muted-foreground/30">{campaign.title[0]}</span>
           </div>
         )}
