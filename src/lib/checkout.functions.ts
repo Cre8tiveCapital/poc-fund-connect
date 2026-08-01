@@ -10,7 +10,11 @@ const checkoutInput = z.object({
   donor_email: z.string().email().max(255),
   message: z.string().max(500).optional(),
   is_anonymous: z.boolean().optional(),
+  show_amount: z.boolean().optional(),
+  team_member_id: z.string().uuid().optional(),
+  ref_code: z.string().min(3).max(32).optional(),
 });
+
 
 export const createDonationCheckout = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof checkoutInput>) => checkoutInput.parse(d))
