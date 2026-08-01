@@ -89,7 +89,7 @@ export function MilestoneCelebration({
   };
 
   return (
-    <div className="mt-6 rounded-2xl border border-gold/40 bg-gold/10 p-5">
+    <div className="mt-6 rounded-2xl border border-gold/40 bg-gold/10 p-4 sm:p-5">
       <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
         <PartyPopper className="h-4 w-4 text-gold" />
         {highest === 100
@@ -100,21 +100,21 @@ export function MilestoneCelebration({
         <p className="mt-1 text-xs text-muted-foreground">Milestone just unlocked. Share it and keep the momentum going.</p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="outline" className="gap-1" onClick={makeGraphic}>
+        <Button size="sm" variant="outline" className="min-h-11 w-full gap-1 sm:w-auto" onClick={makeGraphic}>
           <Download className="h-3 w-3" /> Create milestone graphic
         </Button>
         {graphic && (
           <a
             href={graphic}
             download={`cosign-${highest}-percent.png`}
-            className="text-xs font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline"
           >
             Download image
           </a>
         )}
       </div>
       {graphic && (
-        <img src={graphic} alt={`${highest}% funded milestone`} className="mt-3 w-40 rounded-xl border" />
+        <img src={graphic} alt={`${highest}% funded milestone`} className="mt-3 w-32 rounded-xl border sm:w-40" />
       )}
     </div>
   );

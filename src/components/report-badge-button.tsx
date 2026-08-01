@@ -55,7 +55,7 @@ export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
+          className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
         >
           <Flag className="h-3 w-3" /> Report badge
         </button>
@@ -72,7 +72,7 @@ export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
             <Label htmlFor="br-reason">Reason</Label>
             <select
               id="br-reason"
-              className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="mt-1 min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             >
