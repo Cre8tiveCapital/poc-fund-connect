@@ -16,7 +16,7 @@ interface DonationSectionProps {
     amount_raised: number;
     donor_count: number;
     is_poc_verified: boolean;
-    donation_labels?: string[] | null;
+    donation_labels?: unknown;
     creator?: {
       name?: string | null;
       avatar_url?: string | null;
