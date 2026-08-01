@@ -112,14 +112,21 @@ function CreateCampaignPage() {
           goal_amount: Number(goalAmount),
           category,
           photo: photo || undefined,
+          donation_labels: labels.length ? labels : undefined,
         },
       });
-      toast.success("Campaign created successfully!");
+      toast.success(
+        result.pending
+          ? "Campaign submitted — it's in review and will go live once approved."
+          : "Campaign created successfully!",
+      );
       setTitle("");
       setDescription("");
       setGoalAmount("");
       setCategory("");
       setPhoto("");
+      setLabels([]);
+
     } catch (err: any) {
       toast.error(err.message || "Failed to create campaign");
     } finally {
