@@ -141,20 +141,31 @@ function EditCampaignPage() {
       toast.error("Please select a category");
       return;
     }
+    const cleanLinks = links
+      .map((l) => ({ label: l.label.trim(), url: l.url.trim() }))
+      .filter((l) => l.url.length > 0)
+      .map((l) => ({ label: l.label || l.url, url: l.url }));
+    if (cleanLinks.some((l) => !/^https?:\/\//i.test(l.url))) {
+      toast.error("Additional links must start with http:// or https://");
+      return;
+    }
     setSaving(true);
     try {
       await updateCampaignFn({
         data: {
           id: campaignId,
           title,
+          tagline: tagline.trim() || null,
           description,
           goal_amount: Number(goalAmount),
           category,
           photo: photo || null,
           gallery,
+          links: cleanLinks,
           video_url: videoUrl || null,
         },
       });
+
       toast.success("Campaign updated");
       queryClient.invalidateQueries({ queryKey: ["my-campaigns"] });
       queryClient.invalidateQueries({ queryKey: ["my-campaign", campaignId] });
