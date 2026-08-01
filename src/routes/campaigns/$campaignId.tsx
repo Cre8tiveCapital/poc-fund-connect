@@ -4,6 +4,12 @@ import { DonationSection } from "@/components/donation-section";
 import { CommunityThread } from "@/components/community-thread";
 import { ReportBadgeButton } from "@/components/report-badge-button";
 import { ShareCampaign } from "@/components/share-campaign";
+import { CampaignUpdates } from "@/components/campaign-updates";
+import { DonorWall } from "@/components/donor-wall";
+import { TeamSection } from "@/components/team-section";
+import { MilestoneCelebration } from "@/components/milestone-celebration";
+import { trackReferralClick } from "@/lib/growth.functions";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createDonationCheckout } from "@/lib/checkout.functions";
 import { getCampaign } from "@/lib/campaigns.functions";
@@ -95,6 +101,27 @@ function CampaignDetailPage() {
   const { campaignId } = Route.useParams();
   const { data, isLoading } = useCampaign(campaignId);
   const checkoutFn = useServerFn(createDonationCheckout);
+  const trackClick = useServerFn(trackReferralClick);
+  const [refCode, setRefCode] = useState<string | undefined>(undefined);
+  const [teamMemberId, setTeamMemberId] = useState<string | undefined>(undefined);
+
+  // Attribute the visit to whoever shared the link (and remember it for checkout).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get("ref") ?? undefined;
+    const tm = params.get("tm") ?? undefined;
+    const storedRef = window.sessionStorage.getItem(`cosign_ref_${campaignId}`) ?? undefined;
+    const storedTm = window.sessionStorage.getItem(`cosign_tm_${campaignId}`) ?? undefined;
+
+    if (ref) {
+      window.sessionStorage.setItem(`cosign_ref_${campaignId}`, ref);
+      trackClick({ data: { code: ref } }).catch(() => {});
+    }
+    if (tm) window.sessionStorage.setItem(`cosign_tm_${campaignId}`, tm);
+    setRefCode(ref ?? storedRef);
+    setTeamMemberId(tm ?? storedTm);
+  }, [campaignId, trackClick]);
 
   const handleCheckout = async (donationData: {
     amount: number;
@@ -103,10 +130,16 @@ function CampaignDetailPage() {
     donor_email: string;
     message?: string;
     is_anonymous: boolean;
+    show_amount?: boolean;
   }) => {
     try {
       const { url } = await checkoutFn({
-        data: { campaign_id: campaignId, ...donationData },
+        data: {
+          campaign_id: campaignId,
+          ref_code: refCode,
+          team_member_id: teamMemberId,
+          ...donationData,
+        },
       });
       // Stripe Checkout refuses to render in an iframe. Try to break out of the
       // preview frame; if cross-origin policy blocks that, open in a new tab.
@@ -246,39 +279,23 @@ function CampaignDetailPage() {
 
 
 
-            {(() => {
-              const paid = (campaign.donations ?? []).filter(
-                (d: any) => d.status === "paid",
-              );
-              if (paid.length === 0) return null;
-              return (
-                <div className="mt-10">
-                  <h2 className="text-lg font-semibold text-foreground">Recent Cosigns</h2>
-                  <div className="mt-4 space-y-3">
-                    {paid.slice(0, 10).map((donation: any) => (
-                      <div key={donation.id} className="flex items-center justify-between rounded-xl border bg-card p-3">
-                        <div>
-                          <p className="text-sm font-medium text-card-foreground">
-                            {donation.is_anonymous ? "Anonymous" : donation.donor_name}
-                          </p>
-                          {donation.message && (
-                            <p className="mt-0.5 text-xs text-muted-foreground">{donation.message}</p>
-                          )}
-                        </div>
-                        <span className="text-sm font-semibold text-primary">${Number(donation.amount).toLocaleString("en-US")}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
+            {/* Donor wall replaces the old "Recent Cosigns" list (see GrowthSections). */}
 
+
+            <GrowthSections campaign={campaign} />
             <ThreadContainer campaignId={campaign.id} creatorProfileId={campaign.creator_id} />
-            <ShareCampaign campaignId={campaign.id} campaignTitle={campaign.title} />
+            <ShareCampaign campaignId={campaign.id} campaignTitle={campaign.title} teamMemberId={teamMemberId} />
           </div>
 
           <div className="lg:sticky lg:top-24 lg:self-start space-y-4">
             <DonationSection campaign={campaign} onCheckout={handleCheckout} />
+            <MilestoneCelebration
+              campaignId={campaign.id}
+              campaignTitle={campaign.title}
+              raised={Number(campaign.amount_raised)}
+              goal={Number(campaign.goal_amount)}
+              milestoneReached={Number((campaign as any).milestone_reached ?? 0)}
+            />
             <div className="rounded-2xl border border-dashed bg-card p-5">
               <p className="text-sm font-semibold text-foreground">Love what Cosign is doing?</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -300,4 +317,22 @@ function ThreadContainer({ campaignId, creatorProfileId }: { campaignId: string;
   const { data: profileData } = useMyProfile();
   const isCreator = isAuthenticated && profileData?.profile?.id === creatorProfileId;
   return <CommunityThread campaignId={campaignId} isCreator={!!isCreator} />;
+}
+
+function GrowthSections({ campaign }: { campaign: any }) {
+  const { isAuthenticated } = useAuth();
+  const { data: profileData } = useMyProfile();
+  const isCreator = isAuthenticated && profileData?.profile?.id === campaign.creator_id;
+  return (
+    <>
+      <CampaignUpdates campaignId={campaign.id} isCreator={!!isCreator} />
+      <DonorWall campaignId={campaign.id} isCreator={!!isCreator} />
+      <TeamSection
+        campaignId={campaign.id}
+        isCreator={!!isCreator}
+        allowTeam={!!campaign.allow_team}
+        inviteCode={campaign.team_invite_code ?? null}
+      />
+    </>
+  );
 }

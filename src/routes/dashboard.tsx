@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RippleDashboard } from "@/components/ripple-dashboard";
+import { TopSharers } from "@/components/top-sharers";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2 } from "lucide-react";
@@ -204,6 +205,7 @@ function DashboardPage() {
                             <Trash2 className="h-3 w-3" /> Delete
                           </Button>
                         </div>
+                        <TopSharers campaignId={campaign.id} />
                       </CardContent>
                     </Card>
                   );

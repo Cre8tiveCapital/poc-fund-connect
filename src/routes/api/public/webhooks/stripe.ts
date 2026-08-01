@@ -51,7 +51,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
 
         const { data: donation } = await supabaseAdmin
           .from("donations")
-          .select("id, campaign_id, amount, status, message, is_anonymous, donor_name, donor_email")
+          .select("id, campaign_id, amount, status, message, is_anonymous, donor_name, donor_email, team_member_id, campaign_referral_id")
           .eq("id", donationId)
           .single();
 
@@ -97,6 +97,40 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
               donor_count: (campaign.donor_count ?? 0) + 1,
             })
             .eq("id", donation.campaign_id);
+        }
+
+        // ---- Personal share link + team member attribution ----
+        let referralOwnerUserId: string | null = null;
+        if (donation.campaign_referral_id) {
+          const { data: cr } = await supabaseAdmin
+            .from("campaign_referrals")
+            .select("id, user_id, donation_count, amount_raised")
+            .eq("id", donation.campaign_referral_id)
+            .maybeSingle();
+          if (cr) {
+            referralOwnerUserId = cr.user_id;
+            await supabaseAdmin
+              .from("campaign_referrals")
+              .update({
+                donation_count: (cr.donation_count ?? 0) + 1,
+                amount_raised: Number(cr.amount_raised ?? 0) + Number(donation.amount),
+              })
+              .eq("id", cr.id);
+          }
+        }
+
+        if (donation.team_member_id) {
+          const { data: tm } = await supabaseAdmin
+            .from("team_members")
+            .select("id, personal_raised")
+            .eq("id", donation.team_member_id)
+            .maybeSingle();
+          if (tm) {
+            await supabaseAdmin
+              .from("team_members")
+              .update({ personal_raised: Number(tm.personal_raised ?? 0) + Number(donation.amount) })
+              .eq("id", tm.id);
+          }
         }
 
         // ---- Donor receipt email ----
@@ -163,6 +197,10 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
             const { data: rc } = await supabaseAdmin
               .from("referral_codes").select("user_id").eq("code", refCode).maybeSingle();
             if (rc) referrerUserId = rc.user_id;
+          }
+
+          if (!referrerUserId && referralOwnerUserId) {
+            referrerUserId = referralOwnerUserId;
           }
 
           if (!referrerUserId && resolvedEmail) {

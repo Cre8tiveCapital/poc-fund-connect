@@ -25,7 +25,10 @@ import { Route as AppealRouteImport } from './routes/appeal'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TeamMemberIdRouteImport } from './routes/team.$memberId'
 import { Route as RefCodeRouteImport } from './routes/ref.$code'
+import { Route as JoinTeamInviteCodeRouteImport } from './routes/join-team.$inviteCode'
+import { Route as EmbedCampaignIdRouteImport } from './routes/embed.$campaignId'
 import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
 import { Route as AdminTestSuiteRouteImport } from './routes/admin.test-suite'
@@ -113,9 +116,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamMemberIdRoute = TeamMemberIdRouteImport.update({
+  id: '/team/$memberId',
+  path: '/team/$memberId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RefCodeRoute = RefCodeRouteImport.update({
   id: '/ref/$code',
   path: '/ref/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinTeamInviteCodeRoute = JoinTeamInviteCodeRouteImport.update({
+  id: '/join-team/$inviteCode',
+  path: '/join-team/$inviteCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmbedCampaignIdRoute = EmbedCampaignIdRouteImport.update({
+  id: '/embed/$campaignId',
+  path: '/embed/$campaignId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditCampaignCampaignIdRoute = EditCampaignCampaignIdRouteImport.update({
@@ -171,7 +189,10 @@ export interface FileRoutesByFullPath {
   '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/embed/$campaignId': typeof EmbedCampaignIdRoute
+  '/join-team/$inviteCode': typeof JoinTeamInviteCodeRoute
   '/ref/$code': typeof RefCodeRoute
+  '/team/$memberId': typeof TeamMemberIdRoute
   '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
   '/api/public/cron/send-comment-digests': typeof ApiPublicCronSendCommentDigestsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -196,7 +217,10 @@ export interface FileRoutesByTo {
   '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/embed/$campaignId': typeof EmbedCampaignIdRoute
+  '/join-team/$inviteCode': typeof JoinTeamInviteCodeRoute
   '/ref/$code': typeof RefCodeRoute
+  '/team/$memberId': typeof TeamMemberIdRoute
   '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
   '/api/public/cron/send-comment-digests': typeof ApiPublicCronSendCommentDigestsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -222,7 +246,10 @@ export interface FileRoutesById {
   '/admin/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
+  '/embed/$campaignId': typeof EmbedCampaignIdRoute
+  '/join-team/$inviteCode': typeof JoinTeamInviteCodeRoute
   '/ref/$code': typeof RefCodeRoute
+  '/team/$memberId': typeof TeamMemberIdRoute
   '/api/public/cron/process-payouts': typeof ApiPublicCronProcessPayoutsRoute
   '/api/public/cron/send-comment-digests': typeof ApiPublicCronSendCommentDigestsRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -249,7 +276,10 @@ export interface FileRouteTypes {
     | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/embed/$campaignId'
+    | '/join-team/$inviteCode'
     | '/ref/$code'
+    | '/team/$memberId'
     | '/api/public/cron/process-payouts'
     | '/api/public/cron/send-comment-digests'
     | '/api/public/webhooks/stripe'
@@ -274,7 +304,10 @@ export interface FileRouteTypes {
     | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/embed/$campaignId'
+    | '/join-team/$inviteCode'
     | '/ref/$code'
+    | '/team/$memberId'
     | '/api/public/cron/process-payouts'
     | '/api/public/cron/send-comment-digests'
     | '/api/public/webhooks/stripe'
@@ -299,7 +332,10 @@ export interface FileRouteTypes {
     | '/admin/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
+    | '/embed/$campaignId'
+    | '/join-team/$inviteCode'
     | '/ref/$code'
+    | '/team/$memberId'
     | '/api/public/cron/process-payouts'
     | '/api/public/cron/send-comment-digests'
     | '/api/public/webhooks/stripe'
@@ -324,7 +360,10 @@ export interface RootRouteChildren {
   TrustAndSafetyRoute: typeof TrustAndSafetyRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   EditCampaignCampaignIdRoute: typeof EditCampaignCampaignIdRoute
+  EmbedCampaignIdRoute: typeof EmbedCampaignIdRoute
+  JoinTeamInviteCodeRoute: typeof JoinTeamInviteCodeRoute
   RefCodeRoute: typeof RefCodeRoute
+  TeamMemberIdRoute: typeof TeamMemberIdRoute
   ApiPublicCronProcessPayoutsRoute: typeof ApiPublicCronProcessPayoutsRoute
   ApiPublicCronSendCommentDigestsRoute: typeof ApiPublicCronSendCommentDigestsRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
@@ -444,11 +483,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/team/$memberId': {
+      id: '/team/$memberId'
+      path: '/team/$memberId'
+      fullPath: '/team/$memberId'
+      preLoaderRoute: typeof TeamMemberIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ref/$code': {
       id: '/ref/$code'
       path: '/ref/$code'
       fullPath: '/ref/$code'
       preLoaderRoute: typeof RefCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join-team/$inviteCode': {
+      id: '/join-team/$inviteCode'
+      path: '/join-team/$inviteCode'
+      fullPath: '/join-team/$inviteCode'
+      preLoaderRoute: typeof JoinTeamInviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/embed/$campaignId': {
+      id: '/embed/$campaignId'
+      path: '/embed/$campaignId'
+      fullPath: '/embed/$campaignId'
+      preLoaderRoute: typeof EmbedCampaignIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/edit-campaign/$campaignId': {
@@ -525,7 +585,10 @@ const rootRouteChildren: RootRouteChildren = {
   TrustAndSafetyRoute: TrustAndSafetyRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   EditCampaignCampaignIdRoute: EditCampaignCampaignIdRoute,
+  EmbedCampaignIdRoute: EmbedCampaignIdRoute,
+  JoinTeamInviteCodeRoute: JoinTeamInviteCodeRoute,
   RefCodeRoute: RefCodeRoute,
+  TeamMemberIdRoute: TeamMemberIdRoute,
   ApiPublicCronProcessPayoutsRoute: ApiPublicCronProcessPayoutsRoute,
   ApiPublicCronSendCommentDigestsRoute: ApiPublicCronSendCommentDigestsRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,

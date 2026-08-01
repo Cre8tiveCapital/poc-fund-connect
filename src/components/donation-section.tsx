@@ -32,6 +32,7 @@ interface DonationSectionProps {
     donor_email: string;
     message?: string;
     is_anonymous: boolean;
+    show_amount: boolean;
   }) => Promise<void>;
 }
 
@@ -47,6 +48,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   const [donorEmail, setDonorEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [showAmount, setShowAmount] = useState(true);
   const [loading, setLoading] = useState(false);
 
   // Tip state
@@ -90,6 +92,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
         donor_email: donorEmail,
         message: message || undefined,
         is_anonymous: isAnonymous,
+        show_amount: showAmount,
       });
     } finally {
       setLoading(false);
@@ -270,6 +273,10 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
           <div className="flex items-center gap-2">
             <Checkbox id="anonymous" checked={isAnonymous} onCheckedChange={(v) => setIsAnonymous(v as boolean)} />
             <Label htmlFor="anonymous" className="text-sm font-normal">Make this donation anonymous</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox id="show-amount" checked={showAmount} onCheckedChange={(v) => setShowAmount(v as boolean)} />
+            <Label htmlFor="show-amount" className="text-sm font-normal">Show my donation amount on the donor wall</Label>
           </div>
         </div>
 
