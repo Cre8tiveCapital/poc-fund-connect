@@ -12,6 +12,8 @@ export const getCampaigns = createServerFn({ method: "GET" })
         creator:profiles!creator_id(id, name, avatar_url, is_poc_verified)
       `)
       .eq("status", "active")
+      .eq("moderation_status", "approved")
+
       .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -50,6 +52,7 @@ export const createCampaign = createServerFn({ method: "POST" })
     photo?: string;
     gallery?: string[];
     video_url?: string;
+    donation_labels?: string[];
   }) => {
     return z.object({
       title: z.string().min(1).max(120),
@@ -59,11 +62,13 @@ export const createCampaign = createServerFn({ method: "POST" })
       photo: z.string().optional(),
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().optional(),
+      donation_labels: z.array(z.string().trim().min(1).max(60)).max(5).optional(),
     }).parse(data);
   })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    
+    const { moderateText } = await import("@/lib/moderation.server");
+
     const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("id, role")
@@ -71,6 +76,21 @@ export const createCampaign = createServerFn({ method: "POST" })
       .single();
 
     if (!profile) throw new Error("Profile not found");
+
+    const mod = await moderateText(`${data.title}\n\n${data.description}`, "campaign");
+    if (mod.decision === "rejected") {
+      await supabaseAdmin.from("moderation_log").insert({
+        content_type: "campaign",
+        content_text: `${data.title}\n\n${data.description}`.slice(0, 4000),
+        ai_decision: mod.decision,
+        ai_confidence: mod.confidence,
+        ai_reason: mod.reason,
+        author_user_id: context.userId,
+      });
+      throw new Error(
+        "This campaign can't be published because it appears to break our community rules. You can appeal from the Trust & Safety page.",
+      );
+    }
 
     const { data: campaign, error } = await supabaseAdmin
       .from("campaigns")
@@ -82,14 +102,28 @@ export const createCampaign = createServerFn({ method: "POST" })
         photo: data.photo,
         gallery: data.gallery ?? [],
         video_url: data.video_url,
+        donation_labels: data.donation_labels ?? [],
+        moderation_status: mod.decision === "approved" ? "approved" : "pending",
         creator_id: profile.id,
       })
       .select()
       .single();
 
     if (error) throw error;
-    return { campaign };
+
+    await supabaseAdmin.from("moderation_log").insert({
+      content_type: "campaign",
+      content_id: campaign.id,
+      content_text: `${data.title}\n\n${data.description}`.slice(0, 4000),
+      ai_decision: mod.decision,
+      ai_confidence: mod.confidence,
+      ai_reason: mod.reason,
+      author_user_id: context.userId,
+    });
+
+    return { campaign, pending: mod.decision !== "approved" };
   });
+
 
 export const updateCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -102,6 +136,7 @@ export const updateCampaign = createServerFn({ method: "POST" })
     photo?: string | null;
     gallery?: string[];
     video_url?: string | null;
+    donation_labels?: string[];
   }) => {
     return z.object({
       id: z.string().uuid(),
@@ -112,8 +147,10 @@ export const updateCampaign = createServerFn({ method: "POST" })
       photo: z.string().nullable().optional(),
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().nullable().optional(),
+      donation_labels: z.array(z.string().trim().min(1).max(60)).max(5).optional(),
     }).parse(data);
   })
+
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { id, ...updates } = data;

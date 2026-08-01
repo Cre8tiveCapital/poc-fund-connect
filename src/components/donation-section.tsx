@@ -16,6 +16,7 @@ interface DonationSectionProps {
     amount_raised: number;
     donor_count: number;
     is_poc_verified: boolean;
+    donation_labels?: unknown;
     creator?: {
       name?: string | null;
       avatar_url?: string | null;
@@ -23,6 +24,7 @@ interface DonationSectionProps {
       is_poc_verified?: boolean;
     } | null;
   };
+
   onCheckout: (data: {
     amount: number;
     tip_amount: number;
@@ -48,7 +50,16 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   const [tipPercent, setTipPercent] = useState<number>(DEFAULT_TIP_PERCENT);
   const [editingTip, setEditingTip] = useState(false);
 
+  // AI-generated donation button labels (falls back to the platform default).
+  const labels = useMemo(() => {
+    const raw = campaign.donation_labels;
+    if (!Array.isArray(raw)) return [] as string[];
+    return raw.filter((l): l is string => typeof l === "string" && l.trim().length > 0);
+  }, [campaign.donation_labels]);
+  const ctaLabel = labels[0] ?? "Cosign This";
+
   const donationAmount = Math.max(0, Number(amount) || 0);
+
   const tipAmount = useMemo(() => {
     if (!tipEnabled) return 0;
     return Math.round(donationAmount * (tipPercent / 100) * 100) / 100;
@@ -132,7 +143,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
       </div>
 
       <form onSubmit={handleSubmit} className="rounded-2xl border bg-card p-6">
-        <h3 className="text-lg font-semibold text-card-foreground">Cosign This Campaign</h3>
+        <h3 className="text-lg font-semibold text-card-foreground">{ctaLabel}</h3>
         <p className="mt-1 text-sm text-muted-foreground">Every donation is a public endorsement.</p>
 
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -261,7 +272,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
 
         <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || donationAmount < 1}>
           <Heart className="h-4 w-4" />
-          {loading ? "Redirecting to checkout..." : `Cosign This — $${total.toFixed(2)}`}
+          {loading ? "Redirecting to checkout..." : `${ctaLabel} — $${total.toFixed(2)}`}
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
           Secure checkout. You'll be redirected to complete payment.

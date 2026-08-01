@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   getThread,
+  getMyCosigns,
+  toggleCosign,
+  togglePinComment,
   postSupporterMessage,
   postCreatorUpdate,
   reportComment,
@@ -21,7 +24,15 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { MessageSquare, Megaphone, Flag, Loader2 } from "lucide-react";
+import {
+  MessageSquare,
+  Megaphone,
+  Flag,
+  Loader2,
+  ArrowBigUp,
+  Reply,
+  Pin,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 type Comment = {
@@ -31,9 +42,36 @@ type Comment = {
   body: string;
   kind: string;
   created_at: string;
+  parent_comment_id: string | null;
+  is_pinned: boolean;
+  cosign_count: number;
 };
 
+type Node = Comment & { children: Node[] };
+
 const REASONS = ["Spam", "Harassment", "Hate speech", "Off-topic", "Other"];
+const MAX_DEPTH = 4;
+
+function buildTree(comments: Comment[]): Node[] {
+  const map = new Map<string, Node>();
+  comments.forEach((c) => map.set(c.id, { ...c, children: [] }));
+  const roots: Node[] = [];
+  map.forEach((node) => {
+    const parent = node.parent_comment_id ? map.get(node.parent_comment_id) : null;
+    if (parent) parent.children.push(node);
+    else roots.push(node);
+  });
+  return roots;
+}
+
+function sortNodes(nodes: Node[], sort: "top" | "new"): Node[] {
+  const sorted = [...nodes].sort((a, b) => {
+    if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
+    if (sort === "top" && a.cosign_count !== b.cosign_count) return b.cosign_count - a.cosign_count;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+  return sorted.map((n) => ({ ...n, children: sortNodes(n.children, sort) }));
+}
 
 export function CommunityThread({
   campaignId,
@@ -44,6 +82,7 @@ export function CommunityThread({
 }) {
   const { isAuthenticated } = useAuth();
   const fetchThread = useServerFn(getThread);
+  const fetchMyCosigns = useServerFn(getMyCosigns);
   const postMsg = useServerFn(postSupporterMessage);
   const postUpdate = useServerFn(postCreatorUpdate);
   const qc = useQueryClient();
@@ -53,20 +92,30 @@ export function CommunityThread({
     queryFn: () => fetchThread({ data: { campaign_id: campaignId } }),
   });
 
+  const { data: mine } = useQuery({
+    queryKey: ["thread-cosigns", campaignId],
+    queryFn: () => fetchMyCosigns({ data: { campaign_id: campaignId } }),
+    enabled: isAuthenticated,
+  });
+
   const [msg, setMsg] = useState("");
   const [update, setUpdate] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [sort, setSort] = useState<"top" | "new">("top");
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["thread", campaignId] });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["thread", campaignId] });
+    qc.invalidateQueries({ queryKey: ["thread-cosigns", campaignId] });
+  };
 
   const submitMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!msg.trim()) return;
     setSubmitting(true);
     try {
-      await postMsg({ data: { campaign_id: campaignId, body: msg.trim() } });
+      const res = await postMsg({ data: { campaign_id: campaignId, body: msg.trim() } });
       setMsg("");
-      toast.success("Message posted");
+      toast.success(res.pending ? "Posted — held for review before it goes public." : "Message posted");
       invalidate();
     } catch (err: any) {
       toast.error(err.message || "Could not post");
@@ -80,9 +129,9 @@ export function CommunityThread({
     if (!update.trim()) return;
     setSubmitting(true);
     try {
-      await postUpdate({ data: { campaign_id: campaignId, body: update.trim() } });
+      const res = await postUpdate({ data: { campaign_id: campaignId, body: update.trim() } });
       setUpdate("");
-      toast.success("Update posted");
+      toast.success(res.pending ? "Posted — held for review." : "Update posted");
       invalidate();
     } catch (err: any) {
       toast.error(err.message || "Could not post update");
@@ -91,13 +140,38 @@ export function CommunityThread({
     }
   };
 
-  const comments: Comment[] = data?.comments ?? [];
+  const comments = (data?.comments ?? []) as Comment[];
+  const cosigned = new Set(mine?.cosigned ?? []);
+  const tree = useMemo(() => sortNodes(buildTree(comments), sort), [comments, sort]);
 
   return (
     <div className="mt-10">
-      <div className="flex items-center gap-2">
-        <MessageSquare className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-semibold text-foreground">Community thread</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <MessageSquare className="h-5 w-5 text-primary" />
+          <h2 className="text-lg font-semibold text-foreground">
+            Community thread
+            {comments.length > 0 && (
+              <span className="ml-2 text-sm font-normal text-muted-foreground">
+                {comments.length}
+              </span>
+            )}
+          </h2>
+        </div>
+        <div className="flex rounded-lg border p-0.5 text-xs">
+          {(["top", "new"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSort(s)}
+              className={`rounded-md px-3 py-1 font-medium capitalize transition-colors ${
+                sort === s ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
       </div>
 
       {isCreator && (
@@ -158,44 +232,214 @@ export function CommunityThread({
           <div className="flex justify-center py-6">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
-        ) : comments.length === 0 ? (
+        ) : tree.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No messages yet — be the first to cosign this.
           </p>
         ) : (
-          comments.map((c) => <ThreadItem key={c.id} comment={c} />)
+          tree.map((n) => (
+            <ThreadItem
+              key={n.id}
+              node={n}
+              depth={0}
+              campaignId={campaignId}
+              isCreator={isCreator}
+              cosigned={cosigned}
+              onChanged={invalidate}
+            />
+          ))
         )}
       </div>
     </div>
   );
 }
 
-function ThreadItem({ comment }: { comment: Comment }) {
-  const isUpdate = comment.kind === "creator_update";
-  const isDonor = comment.kind === "donor_message";
+function ThreadItem({
+  node,
+  depth,
+  campaignId,
+  isCreator,
+  cosigned,
+  onChanged,
+}: {
+  node: Node;
+  depth: number;
+  campaignId: string;
+  isCreator: boolean;
+  cosigned: Set<string>;
+  onChanged: () => void;
+}) {
+  const { isAuthenticated } = useAuth();
+  const cosignFn = useServerFn(toggleCosign);
+  const pinFn = useServerFn(togglePinComment);
+  const replyFn = useServerFn(postSupporterMessage);
+
+  const [collapsed, setCollapsed] = useState(false);
+  const [replying, setReplying] = useState(false);
+  const [reply, setReply] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const isUpdate = node.kind === "creator_update";
+  const isDonor = node.kind === "donor_message";
+  const hasCosigned = cosigned.has(node.id);
+
+  const doCosign = async () => {
+    if (!isAuthenticated) {
+      toast.error("Sign in to cosign a message");
+      return;
+    }
+    setBusy(true);
+    try {
+      await cosignFn({ data: { comment_id: node.id } });
+      onChanged();
+    } catch (err: any) {
+      toast.error(err.message || "Could not cosign");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doPin = async () => {
+    setBusy(true);
+    try {
+      await pinFn({ data: { comment_id: node.id, pinned: !node.is_pinned } });
+      toast.success(node.is_pinned ? "Unpinned" : "Pinned to top");
+      onChanged();
+    } catch (err: any) {
+      toast.error(err.message || "Could not pin");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reply.trim()) return;
+    setBusy(true);
+    try {
+      const res = await replyFn({
+        data: { campaign_id: campaignId, body: reply.trim(), parent_comment_id: node.id },
+      });
+      setReply("");
+      setReplying(false);
+      toast.success(res.pending ? "Reply held for review." : "Reply posted");
+      onChanged();
+    } catch (err: any) {
+      toast.error(err.message || "Could not reply");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div
-      className={`rounded-xl border p-4 ${
-        isUpdate ? "border-primary/40 bg-primary/5" : "bg-card"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-foreground">
-            {isUpdate ? `Update from ${comment.author_name}` : comment.author_name}
-            {isDonor && (
-              <span className="ml-2 rounded-full bg-gold/10 px-2 py-0.5 text-xs font-medium text-gold">
-                cosigned
-              </span>
+    <div className={depth > 0 ? "ml-4 border-l pl-4 sm:ml-6" : ""}>
+      <div
+        className={`rounded-xl border p-4 ${
+          node.is_pinned
+            ? "border-gold/50 bg-gold/5"
+            : isUpdate
+              ? "border-primary/40 bg-primary/5"
+              : "bg-card"
+        }`}
+      >
+        <div className="flex items-start gap-3">
+          <button
+            type="button"
+            onClick={doCosign}
+            disabled={busy}
+            aria-label={hasCosigned ? "Remove cosign" : "Cosign this message"}
+            className={`flex w-10 shrink-0 flex-col items-center rounded-lg px-1 py-1 transition-colors ${
+              hasCosigned ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-primary"
+            }`}
+          >
+            <ArrowBigUp className={`h-5 w-5 ${hasCosigned ? "fill-current" : ""}`} />
+            <span className="text-xs font-semibold">{node.cosign_count}</span>
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+              {isUpdate ? `Update from ${node.author_name}` : node.author_name}
+              {node.is_pinned && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2 py-0.5 text-xs font-medium text-gold">
+                  <Pin className="h-3 w-3" /> Pinned
+                </span>
+              )}
+              {isDonor && (
+                <span className="rounded-full bg-gold/10 px-2 py-0.5 text-xs font-medium text-gold">
+                  cosigned
+                </span>
+              )}
+            </p>
+            {!collapsed && (
+              <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{node.body}</p>
             )}
-          </p>
-          <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{comment.body}</p>
-          <p className="mt-2 text-xs text-muted-foreground/70">
-            {new Date(comment.created_at).toLocaleString()}
-          </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground/70">
+              <span>{new Date(node.created_at).toLocaleString()}</span>
+              {isAuthenticated && depth < MAX_DEPTH && (
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 hover:text-foreground"
+                  onClick={() => setReplying((v) => !v)}
+                >
+                  <Reply className="h-3 w-3" /> Reply
+                </button>
+              )}
+              {isCreator && (
+                <button type="button" className="inline-flex items-center gap-1 hover:text-foreground" onClick={doPin}>
+                  <Pin className="h-3 w-3" /> {node.is_pinned ? "Unpin" : "Pin"}
+                </button>
+              )}
+              {node.children.length > 0 && (
+                <button
+                  type="button"
+                  className="hover:text-foreground"
+                  onClick={() => setCollapsed((v) => !v)}
+                >
+                  {collapsed ? `Show ${node.children.length} repl${node.children.length === 1 ? "y" : "ies"}` : "Collapse"}
+                </button>
+              )}
+            </div>
+
+            {replying && (
+              <form onSubmit={submitReply} className="mt-3">
+                <Textarea
+                  rows={2}
+                  value={reply}
+                  onChange={(e) => setReply(e.target.value)}
+                  maxLength={1000}
+                  placeholder="Write a reply..."
+                />
+                <div className="mt-2 flex justify-end gap-2">
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setReplying(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" size="sm" disabled={busy || !reply.trim()}>
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Reply"}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          <ReportCommentButton commentId={node.id} />
         </div>
-        <ReportCommentButton commentId={comment.id} />
       </div>
+
+      {!collapsed && node.children.length > 0 && (
+        <div className="mt-2 space-y-2">
+          {node.children.map((child) => (
+            <ThreadItem
+              key={child.id}
+              node={child}
+              depth={depth + 1}
+              campaignId={campaignId}
+              isCreator={isCreator}
+              cosigned={cosigned}
+              onChanged={onChanged}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

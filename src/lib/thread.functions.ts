@@ -13,21 +13,114 @@ export const getThread = createServerFn({ method: "GET" })
       .select("*")
       .eq("campaign_id", data.campaign_id)
       .eq("is_hidden", false)
+      .eq("is_visible", true)
       .order("created_at", { ascending: true })
-      .limit(200);
+      .limit(500);
     if (error) throw error;
-    return { comments: comments ?? [] };
+
+    const ids = (comments ?? []).map((c) => c.id);
+    let counts: Record<string, number> = {};
+    if (ids.length) {
+      const { data: cosigns } = await supabaseAdmin
+        .from("comment_cosigns")
+        .select("comment_id")
+        .in("comment_id", ids);
+      for (const row of cosigns ?? []) {
+        counts[row.comment_id] = (counts[row.comment_id] ?? 0) + 1;
+      }
+    }
+
+    return {
+      comments: (comments ?? []).map((c) => ({ ...c, cosign_count: counts[c.id] ?? 0 })),
+    };
   });
+
+/** Cosigns the signed-in user has given on this campaign's thread. */
+export const getMyCosigns = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { campaign_id: string }) =>
+    z.object({ campaign_id: z.string().uuid() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: ids } = await supabaseAdmin
+      .from("campaign_comments")
+      .select("id")
+      .eq("campaign_id", data.campaign_id);
+    const commentIds = (ids ?? []).map((c) => c.id);
+    if (!commentIds.length) return { cosigned: [] as string[] };
+    const { data: rows } = await supabaseAdmin
+      .from("comment_cosigns")
+      .select("comment_id")
+      .eq("user_id", context.userId)
+      .in("comment_id", commentIds);
+    return { cosigned: (rows ?? []).map((r) => r.comment_id) };
+  });
+
+export const toggleCosign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { comment_id: string }) =>
+    z.object({ comment_id: z.string().uuid() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin
+      .from("comment_cosigns")
+      .select("id")
+      .eq("comment_id", data.comment_id)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+
+    if (existing) {
+      await supabaseAdmin.from("comment_cosigns").delete().eq("id", existing.id);
+      return { cosigned: false };
+    }
+    const { error } = await supabaseAdmin
+      .from("comment_cosigns")
+      .insert({ comment_id: data.comment_id, user_id: context.userId });
+    if (error) throw error;
+    return { cosigned: true };
+  });
+
+async function moderateAndDecide(opts: {
+  text: string;
+  kind: string;
+  authorUserId: string;
+}) {
+  const { moderateText } = await import("@/lib/moderation.server");
+  const result = await moderateText(opts.text, opts.kind);
+  return result;
+}
+
+async function logModeration(opts: {
+  contentId: string | null;
+  contentType: string;
+  text: string;
+  authorUserId: string;
+  result: { decision: string; confidence: number; reason: string; categories: string[] };
+}) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("moderation_log").insert({
+    content_type: opts.contentType,
+    content_id: opts.contentId,
+    content_text: opts.text.slice(0, 4000),
+    ai_decision: opts.result.decision,
+    ai_confidence: opts.result.confidence,
+    ai_reason: `${opts.result.reason}${opts.result.categories.length ? ` [${opts.result.categories.join(", ")}]` : ""}`,
+    author_user_id: opts.authorUserId,
+  });
+}
+
+const postSchema = z.object({
+  campaign_id: z.string().uuid(),
+  body: z.string().trim().min(1).max(1000),
+  parent_comment_id: z.string().uuid().optional(),
+});
 
 export const postSupporterMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { campaign_id: string; body: string }) =>
-    z
-      .object({
-        campaign_id: z.string().uuid(),
-        body: z.string().trim().min(1).max(1000),
-      })
-      .parse(data),
+  .inputValidator((data: { campaign_id: string; body: string; parent_comment_id?: string }) =>
+    postSchema.parse(data),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
@@ -37,15 +130,50 @@ export const postSupporterMessage = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .single();
     if (!profile) throw new Error("Profile not found");
-    const { error } = await supabase.from("campaign_comments").insert({
-      campaign_id: data.campaign_id,
-      author_id: profile.id,
-      author_name: profile.name ?? "Supporter",
-      body: data.body,
-      kind: "supporter_message",
+
+    const mod = await moderateAndDecide({
+      text: data.body,
+      kind: "community thread message",
+      authorUserId: context.userId,
     });
+    if (mod.decision === "rejected") {
+      await logModeration({
+        contentId: null,
+        contentType: "comment",
+        text: data.body,
+        authorUserId: context.userId,
+        result: mod,
+      });
+      throw new Error(
+        "This message can't be posted because it appears to break our community rules. You can appeal from the Trust & Safety page.",
+      );
+    }
+
+    const visible = mod.decision === "approved";
+    const { data: inserted, error } = await supabase
+      .from("campaign_comments")
+      .insert({
+        campaign_id: data.campaign_id,
+        author_id: profile.id,
+        author_name: profile.name ?? "Supporter",
+        body: data.body,
+        kind: "supporter_message",
+        parent_comment_id: data.parent_comment_id ?? null,
+        is_visible: visible,
+      })
+      .select("id")
+      .single();
     if (error) throw error;
-    return { success: true };
+
+    await logModeration({
+      contentId: inserted.id,
+      contentType: "comment",
+      text: data.body,
+      authorUserId: context.userId,
+      result: mod,
+    });
+
+    return { success: true, pending: !visible };
   });
 
 export const postCreatorUpdate = createServerFn({ method: "POST" })
@@ -73,13 +201,83 @@ export const postCreatorUpdate = createServerFn({ method: "POST" })
       .single();
     if (cErr) throw cErr;
     if (campaign.creator_id !== profile.id) throw new Error("Only the creator can post updates");
-    const { error } = await supabase.from("campaign_comments").insert({
-      campaign_id: data.campaign_id,
-      author_id: profile.id,
-      author_name: profile.name ?? "Creator",
-      body: data.body,
-      kind: "creator_update",
+
+    const mod = await moderateAndDecide({
+      text: data.body,
+      kind: "creator update",
+      authorUserId: context.userId,
     });
+    if (mod.decision === "rejected") {
+      await logModeration({
+        contentId: null,
+        contentType: "comment",
+        text: data.body,
+        authorUserId: context.userId,
+        result: mod,
+      });
+      throw new Error("This update can't be posted because it appears to break our community rules.");
+    }
+
+    const { data: inserted, error } = await supabase
+      .from("campaign_comments")
+      .insert({
+        campaign_id: data.campaign_id,
+        author_id: profile.id,
+        author_name: profile.name ?? "Creator",
+        body: data.body,
+        kind: "creator_update",
+        is_visible: mod.decision === "approved",
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+
+    await logModeration({
+      contentId: inserted.id,
+      contentType: "comment",
+      text: data.body,
+      authorUserId: context.userId,
+      result: mod,
+    });
+
+    return { success: true, pending: mod.decision !== "approved" };
+  });
+
+/** Creator pins/unpins a message in their own campaign thread. */
+export const togglePinComment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { comment_id: string; pinned: boolean }) =>
+    z.object({ comment_id: z.string().uuid(), pinned: z.boolean() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("user_id", context.userId)
+      .single();
+    if (!profile) throw new Error("Profile not found");
+
+    const { data: comment, error: cErr } = await supabase
+      .from("campaign_comments")
+      .select("id, campaign_id")
+      .eq("id", data.comment_id)
+      .single();
+    if (cErr) throw cErr;
+
+    const { data: campaign } = await supabase
+      .from("campaigns")
+      .select("creator_id")
+      .eq("id", comment.campaign_id)
+      .single();
+    if (!campaign || campaign.creator_id !== profile.id) {
+      throw new Error("Only the campaign creator can pin messages");
+    }
+
+    const { error } = await supabase
+      .from("campaign_comments")
+      .update({ is_pinned: data.pinned })
+      .eq("id", data.comment_id);
     if (error) throw error;
     return { success: true };
   });

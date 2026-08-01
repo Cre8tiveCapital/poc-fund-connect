@@ -13,10 +13,12 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { createCampaign } from "@/lib/campaigns.functions";
+import { generateDonationLabels, moderateImageUrl } from "@/lib/moderation.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, PlusCircle, Upload } from "lucide-react";
+import { ArrowLeft, Loader2, PlusCircle, Upload, Sparkles, X } from "lucide-react";
+
 
 export const Route = createFileRoute("/create-campaign")({
   head: () => ({
@@ -41,6 +43,35 @@ function CreateCampaignPage() {
   const [photo, setPhoto] = useState("");
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const generateLabelsFn = useServerFn(generateDonationLabels);
+  const moderateImageFn = useServerFn(moderateImageUrl);
+
+  const [labels, setLabels] = useState<string[]>([]);
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerateLabels = async () => {
+    if (title.trim().length < 1 || description.trim().length < 10 || !category) {
+      toast.error("Add a title, category, and description first");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const res = await generateLabelsFn({
+        data: { title: title.trim(), description: description.trim(), category },
+      });
+      if (!res.labels.length) {
+        toast.error("Couldn't generate labels — try again");
+        return;
+      }
+      setLabels(res.labels);
+      toast.success("Labels generated — edit or reorder as you like");
+    } catch (err: any) {
+      toast.error(err.message || "Label generation failed");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -62,8 +93,20 @@ function CreateCampaignPage() {
         .from("campaign-photos")
         .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       if (signErr) throw signErr;
+
+      const check = await moderateImageFn({ data: { image_url: data.signedUrl } });
+      if (check.decision === "rejected") {
+        await supabase.storage.from("campaign-photos").remove([path]);
+        toast.error("That image can't be used — it appears to break our content rules.");
+        return;
+      }
       setPhoto(data.signedUrl);
-      toast.success("Photo uploaded");
+      toast.success(
+        check.decision === "flagged"
+          ? "Photo uploaded — it will be reviewed before your campaign goes live."
+          : "Photo uploaded",
+      );
+
     } catch (err: any) {
       toast.error(err.message || "Upload failed");
     } finally {
@@ -83,14 +126,21 @@ function CreateCampaignPage() {
           goal_amount: Number(goalAmount),
           category,
           photo: photo || undefined,
+          donation_labels: labels.length ? labels : undefined,
         },
       });
-      toast.success("Campaign created successfully!");
+      toast.success(
+        result.pending
+          ? "Campaign submitted — it's in review and will go live once approved."
+          : "Campaign created successfully!",
+      );
       setTitle("");
       setDescription("");
       setGoalAmount("");
       setCategory("");
       setPhoto("");
+      setLabels([]);
+
     } catch (err: any) {
       toast.error(err.message || "Failed to create campaign");
     } finally {
@@ -204,7 +254,73 @@ function CreateCampaignPage() {
             )}
           </div>
 
+          <div className="space-y-2 rounded-xl border border-dashed bg-secondary/30 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <Label>Donation button labels</Label>
+                <p className="text-xs text-muted-foreground">
+                  AI writes 5 options tuned to your story. The first one is used on your page — edit or reorder freely.
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="gap-1"
+                onClick={handleGenerateLabels}
+                disabled={generating}
+              >
+                {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {labels.length ? "Regenerate" : "Generate"}
+              </Button>
+            </div>
+            {labels.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {labels.map((l, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="w-14 shrink-0 text-xs text-muted-foreground">
+                      {i === 0 ? "Primary" : `Alt ${i}`}
+                    </span>
+                    <Input
+                      value={l}
+                      maxLength={60}
+                      onChange={(e) =>
+                        setLabels((prev) => prev.map((p, pi) => (pi === i ? e.target.value : p)))
+                      }
+                    />
+                    {i > 0 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          setLabels((prev) => {
+                            const next = [...prev];
+                            const [picked] = next.splice(i, 1);
+                            next.unshift(picked);
+                            return next;
+                          })
+                        }
+                      >
+                        Use
+                      </Button>
+                    )}
+                    <button
+                      type="button"
+                      aria-label="Remove label"
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() => setLabels((prev) => prev.filter((_, pi) => pi !== i))}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <Button type="submit" className="w-full gap-2" disabled={loading}>
+
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
             {loading ? "Creating..." : "Launch Campaign"}
           </Button>
