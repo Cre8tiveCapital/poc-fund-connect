@@ -91,8 +91,20 @@ function CreateCampaignPage() {
         .from("campaign-photos")
         .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       if (signErr) throw signErr;
+
+      const check = await moderateImageFn({ data: { image_url: data.signedUrl } });
+      if (check.decision === "rejected") {
+        await supabase.storage.from("campaign-photos").remove([path]);
+        toast.error("That image can't be used — it appears to break our content rules.");
+        return;
+      }
       setPhoto(data.signedUrl);
-      toast.success("Photo uploaded");
+      toast.success(
+        check.decision === "flagged"
+          ? "Photo uploaded — it will be reviewed before your campaign goes live."
+          : "Photo uploaded",
+      );
+
     } catch (err: any) {
       toast.error(err.message || "Upload failed");
     } finally {
