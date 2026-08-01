@@ -122,7 +122,7 @@ export function TeamSection({
                   params={{ memberId: m.id }}
                   className="block rounded-xl border bg-background p-3 transition hover:bg-accent sm:p-4"
                 >
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                     <div className="flex min-w-0 items-center gap-2">
                       {m.avatar_url ? (
                         <img src={m.avatar_url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-9 sm:w-9" />
