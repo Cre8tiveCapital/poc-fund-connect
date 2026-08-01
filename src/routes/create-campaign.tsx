@@ -317,9 +317,10 @@ function CreateCampaignPage() {
           <div className="space-y-2 rounded-xl border border-dashed bg-secondary/30 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <Label>Donation button labels</Label>
+                <Label>Cosign button labels</Label>
                 <p className="text-xs text-muted-foreground">
-                  AI writes 5 options tuned to your story. The first one is used on your page — edit or reorder freely.
+                  AI writes one label for each amount, tuned to your story. Leave them as-is or write your
+                  own (30 characters max).
                 </p>
               </div>
               <Button
@@ -334,50 +335,55 @@ function CreateCampaignPage() {
                 {labels.length ? "Regenerate" : "Generate"}
               </Button>
             </div>
+
+            {generating && !labels.length && (
+              <p className="pt-1 text-xs text-muted-foreground">Writing labels for your campaign…</p>
+            )}
+
             {labels.length > 0 && (
-              <div className="space-y-2 pt-1">
-                {labels.map((l, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="w-14 shrink-0 text-xs text-muted-foreground">
-                      {i === 0 ? "Primary" : `Alt ${i}`}
-                    </span>
-                    <Input
-                      value={l}
-                      maxLength={60}
-                      onChange={(e) =>
-                        setLabels((prev) => prev.map((p, pi) => (pi === i ? e.target.value : p)))
-                      }
-                    />
-                    {i > 0 && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() =>
-                          setLabels((prev) => {
-                            const next = [...prev];
-                            const [picked] = next.splice(i, 1);
-                            next.unshift(picked);
-                            return next;
-                          })
-                        }
-                      >
-                        Use
-                      </Button>
+              <div className="space-y-3 pt-2">
+                {PRESET_AMOUNTS.map((amount, i) => (
+                  <div key={amount} className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="w-14 shrink-0 text-sm font-semibold text-foreground">
+                        ${amount}
+                      </span>
+                      <Input
+                        value={customLabels[i] ?? ""}
+                        maxLength={30}
+                        placeholder={labels[i] ?? "Cosign This"}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setCustomLabels((prev) => prev.map((p, pi) => (pi === i ? v : p)));
+                          setLabelErrors((prev) => prev.map((p, pi) => (pi === i ? null : p)));
+                        }}
+                        aria-label={`Label for $${amount}`}
+                      />
+                      {customLabels[i]?.trim() && (
+                        <button
+                          type="button"
+                          aria-label="Reset to AI label"
+                          className="text-muted-foreground hover:text-destructive"
+                          onClick={() =>
+                            setCustomLabels((prev) => prev.map((p, pi) => (pi === i ? "" : p)))
+                          }
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                    {labelErrors[i] && (
+                      <p className="pl-16 text-xs text-destructive">{labelErrors[i]}</p>
                     )}
-                    <button
-                      type="button"
-                      aria-label="Remove label"
-                      className="text-muted-foreground hover:text-destructive"
-                      onClick={() => setLabels((prev) => prev.filter((_, pi) => pi !== i))}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
                   </div>
                 ))}
+                <p className="text-xs text-muted-foreground">
+                  Supporters see these on your campaign page next to each amount.
+                </p>
               </div>
             )}
           </div>
+
 
           <Button type="submit" className="w-full gap-2" disabled={loading}>
 
