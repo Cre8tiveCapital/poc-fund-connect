@@ -4,6 +4,8 @@ import { useCampaigns } from "@/hooks/use-campaigns";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search } from "lucide-react";
 import { useState, useMemo } from "react";
+import { PRESET_CATEGORIES, OTHER_CATEGORY, isOtherCategory } from "@/lib/campaign-content";
+
 
 export const Route = createFileRoute("/browse")({
   head: () => ({
