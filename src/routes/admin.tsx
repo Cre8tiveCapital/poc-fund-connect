@@ -72,7 +72,13 @@ function AdminInner() {
 
   if (!data) return <div className="p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
-  const inv = () => { qc.invalidateQueries({ queryKey: ["admin-overview"] }); qc.invalidateQueries({ queryKey: ["admin-noms"] }); };
+  const inv = () => {
+    qc.invalidateQueries({ queryKey: ["admin-overview"] });
+    qc.invalidateQueries({ queryKey: ["admin-noms"] });
+    qc.invalidateQueries({ queryKey: ["admin-moderation"] });
+    qc.invalidateQueries({ queryKey: ["admin-appeals"] });
+  };
+
 
   const toggle = async (key: "nominations_enabled" | "put_it_on_me_page_enabled", value: boolean) => {
     await settingsFn({ data: { [key]: value } }); toast.success("Updated"); inv();
