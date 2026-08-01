@@ -272,7 +272,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
 
         <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || donationAmount < 1}>
           <Heart className="h-4 w-4" />
-          {loading ? "Redirecting to checkout..." : `Cosign This — $${total.toFixed(2)}`}
+          {loading ? "Redirecting to checkout..." : `${ctaLabel} — $${total.toFixed(2)}`}
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
           Secure checkout. You'll be redirected to complete payment.
