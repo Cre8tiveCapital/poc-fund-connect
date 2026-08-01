@@ -17,8 +17,10 @@ import { generateDonationLabels, moderateImageUrl, validateCustomLabels } from "
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, PlusCircle, Upload, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Loader2, Plus, PlusCircle, Upload, Sparkles, X } from "lucide-react";
+import { PRESET_CATEGORIES, OTHER_CATEGORY } from "@/lib/campaign-content";
 const PRESET_AMOUNTS = [10, 25, 50, 100, 250, 500, 1000];
+
 
 
 export const Route = createFileRoute("/create-campaign")({
