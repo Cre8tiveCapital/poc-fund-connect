@@ -13,10 +13,12 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { createCampaign } from "@/lib/campaigns.functions";
+import { generateDonationLabels } from "@/lib/moderation.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, PlusCircle, Upload } from "lucide-react";
+import { ArrowLeft, Loader2, PlusCircle, Upload, Sparkles, X } from "lucide-react";
+
 
 export const Route = createFileRoute("/create-campaign")({
   head: () => ({
