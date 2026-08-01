@@ -58,10 +58,17 @@ function AdminInner() {
   const retryFn = useServerFn(adminRetryPayoutError);
   const setStatusFn = useServerFn(adminSetCampaignStatus);
   const removeBadgeFn = useServerFn(adminRemoveBadge);
+  const modQueueFn = useServerFn(adminModerationQueue);
+  const modDecideFn = useServerFn(adminModerationDecision);
+  const appealsFn = useServerFn(adminListAppeals);
+  const appealDecideFn = useServerFn(adminDecideAppeal);
   const qc = useQueryClient();
 
   const { data } = useQuery({ queryKey: ["admin-overview"], queryFn: () => overviewFn() });
   const { data: noms } = useQuery({ queryKey: ["admin-noms"], queryFn: () => nomsFn() });
+  const { data: mod } = useQuery({ queryKey: ["admin-moderation"], queryFn: () => modQueueFn() });
+  const { data: appealsData } = useQuery({ queryKey: ["admin-appeals"], queryFn: () => appealsFn() });
+
 
   if (!data) return <div className="p-8"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
