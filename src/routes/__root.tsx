@@ -132,7 +132,9 @@ function RootComponent() {
         </main>
         <Footer />
         <Toaster position="top-center" />
+        <InactivityGuard />
       </div>
+
     </QueryClientProvider>
   );
 }
