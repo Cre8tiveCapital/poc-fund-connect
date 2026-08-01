@@ -143,7 +143,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
       </div>
 
       <form onSubmit={handleSubmit} className="rounded-2xl border bg-card p-6">
-        <h3 className="text-lg font-semibold text-card-foreground">Cosign This Campaign</h3>
+        <h3 className="text-lg font-semibold text-card-foreground">{ctaLabel}</h3>
         <p className="mt-1 text-sm text-muted-foreground">Every donation is a public endorsement.</p>
 
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
