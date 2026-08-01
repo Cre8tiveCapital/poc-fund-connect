@@ -45,7 +45,7 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
           />
         ) : (
           <div className="flex aspect-[4/3] w-full items-center justify-center bg-gradient-to-br from-warm-1 to-warm-2">
-            <span className="text-4xl font-bold text-muted-foreground/30">{campaign.title[0]}</span>
+            <span className="text-3xl font-bold sm:text-4xl text-muted-foreground/30">{campaign.title[0]}</span>
           </div>
         )}
         {campaign.is_poc_verified && (
@@ -59,8 +59,8 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 text-base font-semibold leading-tight text-card-foreground">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-tight text-card-foreground sm:text-base">
           {campaign.title}
         </h3>
         {campaign.tagline && (

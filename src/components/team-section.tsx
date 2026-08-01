@@ -57,9 +57,9 @@ export function TeamSection({
   if (!allowTeam && !isCreator) return null;
 
   return (
-    <section className="mt-10 rounded-2xl border bg-card p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-card-foreground">
+    <section className="mt-10 rounded-2xl border bg-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold text-card-foreground sm:text-lg">
           <Users className="h-4 w-4 text-primary" /> Team fundraising
         </h2>
         {isCreator && (
@@ -78,12 +78,12 @@ export function TeamSection({
           {isCreator && inviteUrl && (
             <div className="mt-3">
               <p className="text-xs text-muted-foreground">Invite link — share this with people who want to raise with you.</p>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                 <Input readOnly value={inviteUrl} className="text-xs" />
                 <Button
                   size="sm"
                   variant="outline"
-                  className="gap-1"
+                  className="min-h-11 shrink-0 gap-1"
                   onClick={() => {
                     navigator.clipboard.writeText(inviteUrl);
                     toast.success("Invite link copied");
@@ -96,7 +96,7 @@ export function TeamSection({
           )}
 
           {!isCreator && !mine?.member && invite && (
-            <Link to="/join-team/$inviteCode" params={{ inviteCode: invite }} className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
+            <Link to="/join-team/$inviteCode" params={{ inviteCode: invite }} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
               Join the team and raise with your own page →
             </Link>
           )}
@@ -120,18 +120,18 @@ export function TeamSection({
                   key={m.id}
                   to="/team/$memberId"
                   params={{ memberId: m.id }}
-                  className="block rounded-xl border bg-background p-3 transition hover:bg-accent"
+                  className="block rounded-xl border bg-background p-3 transition hover:bg-accent sm:p-4"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
                       {m.avatar_url ? (
-                        <img src={m.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
+                        <img src={m.avatar_url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-9 sm:w-9" />
                       ) : (
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary sm:h-9 sm:w-9">
                           {(m.display_name ?? "?")[0]}
                         </span>
                       )}
-                      <span className="text-sm font-medium text-foreground">{m.display_name}</span>
+                      <span className="truncate text-sm font-medium text-foreground">{m.display_name}</span>
                     </div>
                     <span className="text-sm font-semibold text-primary">
                       ${raised.toLocaleString("en-US")}

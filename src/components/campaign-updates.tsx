@@ -50,8 +50,8 @@ export function CampaignUpdates({ campaignId, isCreator }: { campaignId: string;
 
   return (
     <section className="mt-10">
-      <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
           <Megaphone className="h-4 w-4 text-primary" /> Campaign updates
         </h2>
         {isCreator && (
@@ -62,7 +62,7 @@ export function CampaignUpdates({ campaignId, isCreator }: { campaignId: string;
       </div>
 
       {isCreator && open && (
-        <div className="mt-4 space-y-3 rounded-2xl border bg-card p-5">
+        <div className="mt-4 space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
           <div>
             <Label htmlFor="update-title">Title (optional)</Label>
             <Input id="update-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
@@ -85,7 +85,7 @@ export function CampaignUpdates({ campaignId, isCreator }: { campaignId: string;
           <Button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || body.trim().length < 2}
-            className="gap-2"
+            className="min-h-11 w-full gap-2 sm:w-auto"
           >
             {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             Post update &amp; notify cosigners
@@ -95,7 +95,7 @@ export function CampaignUpdates({ campaignId, isCreator }: { campaignId: string;
 
       <div className="mt-4 space-y-4">
         {updates.map((u) => (
-          <article key={u.id} className="rounded-2xl border bg-card p-5">
+          <article key={u.id} className="rounded-2xl border bg-card p-4 sm:p-5">
             <p className="text-xs text-muted-foreground">
               {new Date(u.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
             </p>

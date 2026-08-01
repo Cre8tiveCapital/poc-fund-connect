@@ -18,7 +18,7 @@ export function FoundingBadge({ size = "sm" }: { size?: "sm" | "md" }) {
               boxShadow: "0 0 0 1px rgba(0,0,0,0.15)",
             }}
           >
-            <Star className="h-3 w-3 fill-current" /> Founding Cosigner
+            <Star className="h-3 w-3 shrink-0 fill-current" /> <span className="whitespace-nowrap">Founding Cosigner</span>
           </span>
         </TooltipTrigger>
         <TooltipContent>Founding Cosigner — here from day one.</TooltipContent>
