@@ -65,7 +65,7 @@ export const createCampaign = createServerFn({ method: "POST" })
       photo: z.string().optional(),
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().optional(),
-      donation_labels: z.array(z.string().trim().min(1).max(60)).max(5).optional(),
+      donation_labels: z.array(z.string().trim().min(1).max(60)).max(7).optional(),
       links: z
         .array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().url().max(500) }))
         .max(10)
@@ -161,7 +161,7 @@ export const updateCampaign = createServerFn({ method: "POST" })
       photo: z.string().nullable().optional(),
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().nullable().optional(),
-      donation_labels: z.array(z.string().trim().min(1).max(60)).max(5).optional(),
+      donation_labels: z.array(z.string().trim().min(1).max(60)).max(7).optional(),
       links: z
         .array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().url().max(500) }))
         .max(10)
