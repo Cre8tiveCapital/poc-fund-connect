@@ -9,101 +9,36 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TrustAndSafetyRouteImport } from './routes/trust-and-safety'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as SupportCosignRouteImport } from './routes/support-cosign'
-import { Route as PutItOnMeRouteImport } from './routes/put-it-on-me'
-import { Route as PocVerificationRouteImport } from './routes/poc-verification'
-import { Route as HelpRouteImport } from './routes/help'
-import { Route as DonationSuccessRouteImport } from './routes/donation-success'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as CreateCampaignRouteImport } from './routes/create-campaign'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BrowseRouteImport } from './routes/browse'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppealRouteImport } from './routes/appeal'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TeamMemberIdRouteImport } from './routes/team.$memberId'
-import { Route as RefCodeRouteImport } from './routes/ref.$code'
-import { Route as JoinTeamInviteCodeRouteImport } from './routes/join-team.$inviteCode'
-import { Route as EmbedCampaignIdRouteImport } from './routes/embed.$campaignId'
-import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
-import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AppealRouteImport } from './routes/appeal'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BrowseRouteImport } from './routes/browse'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CreateCampaignRouteImport } from './routes/create-campaign'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DonationSuccessRouteImport } from './routes/donation-success'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as PocVerificationRouteImport } from './routes/poc-verification'
+import { Route as PutItOnMeRouteImport } from './routes/put-it-on-me'
+import { Route as SupportCosignRouteImport } from './routes/support-cosign'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TrustAndSafetyRouteImport } from './routes/trust-and-safety'
 import { Route as AdminTestSuiteRouteImport } from './routes/admin.test-suite'
-import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
-import { Route as ApiPublicCronSendCommentDigestsRouteImport } from './routes/api/public/cron/send-comment-digests'
+import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
+import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
+import { Route as EmbedCampaignIdRouteImport } from './routes/embed.$campaignId'
+import { Route as JoinTeamInviteCodeRouteImport } from './routes/join-team.$inviteCode'
+import { Route as RefCodeRouteImport } from './routes/ref.$code'
+import { Route as TeamMemberIdRouteImport } from './routes/team.$memberId'
 import { Route as ApiPublicCronProcessPayoutsRouteImport } from './routes/api/public/cron/process-payouts'
+import { Route as ApiPublicCronSendCommentDigestsRouteImport } from './routes/api/public/cron/send-comment-digests'
+import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
-const TrustAndSafetyRoute = TrustAndSafetyRouteImport.update({
-  id: '/trust-and-safety',
-  path: '/trust-and-safety',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SupportCosignRoute = SupportCosignRouteImport.update({
-  id: '/support-cosign',
-  path: '/support-cosign',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PutItOnMeRoute = PutItOnMeRouteImport.update({
-  id: '/put-it-on-me',
-  path: '/put-it-on-me',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PocVerificationRoute = PocVerificationRouteImport.update({
-  id: '/poc-verification',
-  path: '/poc-verification',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HelpRoute = HelpRouteImport.update({
-  id: '/help',
-  path: '/help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DonationSuccessRoute = DonationSuccessRouteImport.update({
-  id: '/donation-success',
-  path: '/donation-success',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CreateCampaignRoute = CreateCampaignRouteImport.update({
-  id: '/create-campaign',
-  path: '/create-campaign',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BrowseRoute = BrowseRouteImport.update({
-  id: '/browse',
-  path: '/browse',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppealRoute = AppealRouteImport.update({
-  id: '/appeal',
-  path: '/appeal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -111,39 +46,74 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeamMemberIdRoute = TeamMemberIdRouteImport.update({
-  id: '/team/$memberId',
-  path: '/team/$memberId',
+const AppealRoute = AppealRouteImport.update({
+  id: '/appeal',
+  path: '/appeal',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RefCodeRoute = RefCodeRouteImport.update({
-  id: '/ref/$code',
-  path: '/ref/$code',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JoinTeamInviteCodeRoute = JoinTeamInviteCodeRouteImport.update({
-  id: '/join-team/$inviteCode',
-  path: '/join-team/$inviteCode',
+const BrowseRoute = BrowseRouteImport.update({
+  id: '/browse',
+  path: '/browse',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EmbedCampaignIdRoute = EmbedCampaignIdRouteImport.update({
-  id: '/embed/$campaignId',
-  path: '/embed/$campaignId',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EditCampaignCampaignIdRoute = EditCampaignCampaignIdRouteImport.update({
-  id: '/edit-campaign/$campaignId',
-  path: '/edit-campaign/$campaignId',
+const CreateCampaignRoute = CreateCampaignRouteImport.update({
+  id: '/create-campaign',
+  path: '/create-campaign',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
-  id: '/campaigns/$campaignId',
-  path: '/campaigns/$campaignId',
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonationSuccessRoute = DonationSuccessRouteImport.update({
+  id: '/donation-success',
+  path: '/donation-success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PocVerificationRoute = PocVerificationRouteImport.update({
+  id: '/poc-verification',
+  path: '/poc-verification',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PutItOnMeRoute = PutItOnMeRouteImport.update({
+  id: '/put-it-on-me',
+  path: '/put-it-on-me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportCosignRoute = SupportCosignRouteImport.update({
+  id: '/support-cosign',
+  path: '/support-cosign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrustAndSafetyRoute = TrustAndSafetyRouteImport.update({
+  id: '/trust-and-safety',
+  path: '/trust-and-safety',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminTestSuiteRoute = AdminTestSuiteRouteImport.update({
@@ -151,23 +121,53 @@ const AdminTestSuiteRoute = AdminTestSuiteRouteImport.update({
   path: '/test-suite',
   getParentRoute: () => AdminRoute,
 } as any)
-const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
-  id: '/api/public/webhooks/stripe',
-  path: '/api/public/webhooks/stripe',
+const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
+  id: '/campaigns/$campaignId',
+  path: '/campaigns/$campaignId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicCronSendCommentDigestsRoute =
-  ApiPublicCronSendCommentDigestsRouteImport.update({
-    id: '/api/public/cron/send-comment-digests',
-    path: '/api/public/cron/send-comment-digests',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const EditCampaignCampaignIdRoute = EditCampaignCampaignIdRouteImport.update({
+  id: '/edit-campaign/$campaignId',
+  path: '/edit-campaign/$campaignId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmbedCampaignIdRoute = EmbedCampaignIdRouteImport.update({
+  id: '/embed/$campaignId',
+  path: '/embed/$campaignId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinTeamInviteCodeRoute = JoinTeamInviteCodeRouteImport.update({
+  id: '/join-team/$inviteCode',
+  path: '/join-team/$inviteCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefCodeRoute = RefCodeRouteImport.update({
+  id: '/ref/$code',
+  path: '/ref/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamMemberIdRoute = TeamMemberIdRouteImport.update({
+  id: '/team/$memberId',
+  path: '/team/$memberId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCronProcessPayoutsRoute =
   ApiPublicCronProcessPayoutsRouteImport.update({
     id: '/api/public/cron/process-payouts',
     path: '/api/public/cron/process-payouts',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronSendCommentDigestsRoute =
+  ApiPublicCronSendCommentDigestsRouteImport.update({
+    id: '/api/public/cron/send-comment-digests',
+    path: '/api/public/cron/send-comment-digests',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
+  id: '/api/public/webhooks/stripe',
+  path: '/api/public/webhooks/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -371,102 +371,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/trust-and-safety': {
-      id: '/trust-and-safety'
-      path: '/trust-and-safety'
-      fullPath: '/trust-and-safety'
-      preLoaderRoute: typeof TrustAndSafetyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support-cosign': {
-      id: '/support-cosign'
-      path: '/support-cosign'
-      fullPath: '/support-cosign'
-      preLoaderRoute: typeof SupportCosignRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/put-it-on-me': {
-      id: '/put-it-on-me'
-      path: '/put-it-on-me'
-      fullPath: '/put-it-on-me'
-      preLoaderRoute: typeof PutItOnMeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/poc-verification': {
-      id: '/poc-verification'
-      path: '/poc-verification'
-      fullPath: '/poc-verification'
-      preLoaderRoute: typeof PocVerificationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help': {
-      id: '/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof HelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/donation-success': {
-      id: '/donation-success'
-      path: '/donation-success'
-      fullPath: '/donation-success'
-      preLoaderRoute: typeof DonationSuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/create-campaign': {
-      id: '/create-campaign'
-      path: '/create-campaign'
-      fullPath: '/create-campaign'
-      preLoaderRoute: typeof CreateCampaignRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/browse': {
-      id: '/browse'
-      path: '/browse'
-      fullPath: '/browse'
-      preLoaderRoute: typeof BrowseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/appeal': {
-      id: '/appeal'
-      path: '/appeal'
-      fullPath: '/appeal'
-      preLoaderRoute: typeof AppealRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -476,53 +385,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/team/$memberId': {
-      id: '/team/$memberId'
-      path: '/team/$memberId'
-      fullPath: '/team/$memberId'
-      preLoaderRoute: typeof TeamMemberIdRouteImport
+    '/appeal': {
+      id: '/appeal'
+      path: '/appeal'
+      fullPath: '/appeal'
+      preLoaderRoute: typeof AppealRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ref/$code': {
-      id: '/ref/$code'
-      path: '/ref/$code'
-      fullPath: '/ref/$code'
-      preLoaderRoute: typeof RefCodeRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/join-team/$inviteCode': {
-      id: '/join-team/$inviteCode'
-      path: '/join-team/$inviteCode'
-      fullPath: '/join-team/$inviteCode'
-      preLoaderRoute: typeof JoinTeamInviteCodeRouteImport
+    '/browse': {
+      id: '/browse'
+      path: '/browse'
+      fullPath: '/browse'
+      preLoaderRoute: typeof BrowseRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/embed/$campaignId': {
-      id: '/embed/$campaignId'
-      path: '/embed/$campaignId'
-      fullPath: '/embed/$campaignId'
-      preLoaderRoute: typeof EmbedCampaignIdRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/edit-campaign/$campaignId': {
-      id: '/edit-campaign/$campaignId'
-      path: '/edit-campaign/$campaignId'
-      fullPath: '/edit-campaign/$campaignId'
-      preLoaderRoute: typeof EditCampaignCampaignIdRouteImport
+    '/create-campaign': {
+      id: '/create-campaign'
+      path: '/create-campaign'
+      fullPath: '/create-campaign'
+      preLoaderRoute: typeof CreateCampaignRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/campaigns/$campaignId': {
-      id: '/campaigns/$campaignId'
-      path: '/campaigns/$campaignId'
-      fullPath: '/campaigns/$campaignId'
-      preLoaderRoute: typeof CampaignsCampaignIdRouteImport
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donation-success': {
+      id: '/donation-success'
+      path: '/donation-success'
+      fullPath: '/donation-success'
+      preLoaderRoute: typeof DonationSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/poc-verification': {
+      id: '/poc-verification'
+      path: '/poc-verification'
+      fullPath: '/poc-verification'
+      preLoaderRoute: typeof PocVerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/put-it-on-me': {
+      id: '/put-it-on-me'
+      path: '/put-it-on-me'
+      fullPath: '/put-it-on-me'
+      preLoaderRoute: typeof PutItOnMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support-cosign': {
+      id: '/support-cosign'
+      path: '/support-cosign'
+      fullPath: '/support-cosign'
+      preLoaderRoute: typeof SupportCosignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trust-and-safety': {
+      id: '/trust-and-safety'
+      path: '/trust-and-safety'
+      fullPath: '/trust-and-safety'
+      preLoaderRoute: typeof TrustAndSafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/test-suite': {
@@ -532,11 +490,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTestSuiteRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/api/public/webhooks/stripe': {
-      id: '/api/public/webhooks/stripe'
-      path: '/api/public/webhooks/stripe'
-      fullPath: '/api/public/webhooks/stripe'
-      preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
+    '/campaigns/$campaignId': {
+      id: '/campaigns/$campaignId'
+      path: '/campaigns/$campaignId'
+      fullPath: '/campaigns/$campaignId'
+      preLoaderRoute: typeof CampaignsCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/edit-campaign/$campaignId': {
+      id: '/edit-campaign/$campaignId'
+      path: '/edit-campaign/$campaignId'
+      fullPath: '/edit-campaign/$campaignId'
+      preLoaderRoute: typeof EditCampaignCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/embed/$campaignId': {
+      id: '/embed/$campaignId'
+      path: '/embed/$campaignId'
+      fullPath: '/embed/$campaignId'
+      preLoaderRoute: typeof EmbedCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join-team/$inviteCode': {
+      id: '/join-team/$inviteCode'
+      path: '/join-team/$inviteCode'
+      fullPath: '/join-team/$inviteCode'
+      preLoaderRoute: typeof JoinTeamInviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ref/$code': {
+      id: '/ref/$code'
+      path: '/ref/$code'
+      fullPath: '/ref/$code'
+      preLoaderRoute: typeof RefCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team/$memberId': {
+      id: '/team/$memberId'
+      path: '/team/$memberId'
+      fullPath: '/team/$memberId'
+      preLoaderRoute: typeof TeamMemberIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/process-payouts': {
+      id: '/api/public/cron/process-payouts'
+      path: '/api/public/cron/process-payouts'
+      fullPath: '/api/public/cron/process-payouts'
+      preLoaderRoute: typeof ApiPublicCronProcessPayoutsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/cron/send-comment-digests': {
@@ -546,11 +546,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronSendCommentDigestsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/cron/process-payouts': {
-      id: '/api/public/cron/process-payouts'
-      path: '/api/public/cron/process-payouts'
-      fullPath: '/api/public/cron/process-payouts'
-      preLoaderRoute: typeof ApiPublicCronProcessPayoutsRouteImport
+    '/api/public/webhooks/stripe': {
+      id: '/api/public/webhooks/stripe'
+      path: '/api/public/webhooks/stripe'
+      fullPath: '/api/public/webhooks/stripe'
+      preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
