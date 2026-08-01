@@ -9,6 +9,11 @@ import {
   adminListNominations, adminApproveGrant, adminRejectNomination,
   adminUpdateSettings, adminSetProfileFlags,
 } from "@/lib/putitonme.functions";
+import {
+  adminModerationQueue, adminModerationDecision,
+  adminListAppeals, adminDecideAppeal,
+} from "@/lib/moderation.functions";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
