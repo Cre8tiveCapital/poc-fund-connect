@@ -122,7 +122,8 @@ export const getCampaignUpdates = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: updates } = await supabaseAdmin
       .from("campaign_updates")
-      .select("id, title, body, image_url, created_at")
+      .select("id, title, body, image_url, created_at, cosign_count")
+
       .eq("campaign_id", data.campaign_id)
       .order("created_at", { ascending: false })
       .limit(50);
