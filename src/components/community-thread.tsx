@@ -52,7 +52,10 @@ type Comment = {
   parent_comment_id: string | null;
   is_pinned: boolean;
   cosign_count: number;
+  verified_viral_at?: string | null;
+  author_is_viral_voice?: boolean;
 };
+
 
 type Node = Comment & { children: Node[] };
 
