@@ -93,9 +93,13 @@ export function Navbar() {
       {mobileOpen && (
         <div className="border-t bg-background px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
-            <Link to="/browse" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
+            <Link to="/browse" onClick={() => setMobileOpen(false)} className="min-h-11 text-sm font-medium">
               Browse
             </Link>
+            <Link to="/spotlight" onClick={() => setMobileOpen(false)} className="min-h-11 text-sm font-medium">
+              Spotlight
+            </Link>
+
             {user && (
               <Link to="/create-campaign" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
                 Start a Campaign
