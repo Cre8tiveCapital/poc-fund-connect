@@ -420,6 +420,16 @@ function ThreadItem({
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
               {isUpdate ? `Update from ${node.author_name}` : node.author_name}
+              {node.verified_viral_at && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+                  <Flame className="h-3 w-3" /> Viral
+                </span>
+              )}
+              {node.author_is_viral_voice && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  <Flame className="h-3 w-3" /> Viral Voice
+                </span>
+              )}
               {node.is_pinned && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2 py-0.5 text-xs font-medium text-gold">
                   <Pin className="h-3 w-3" /> Pinned by Creator
@@ -434,6 +444,7 @@ function ThreadItem({
             {!collapsed && (
               <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{node.body}</p>
             )}
+
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground/70">
               <span>{new Date(node.created_at).toLocaleString()}</span>
               {isAuthenticated && depth < MAX_DEPTH && (
