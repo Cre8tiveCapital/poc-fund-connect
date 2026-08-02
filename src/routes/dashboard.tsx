@@ -106,6 +106,9 @@ function DashboardPage() {
           <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
         </div>
 
+        <NotificationsCard />
+
+
         <div className="grid gap-4 sm:grid-cols-3">
           <Card>
             <CardContent className="pt-6">
