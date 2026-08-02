@@ -438,28 +438,31 @@ export type Database = {
       cosign_events: {
         Row: {
           action: string
-          comment_id: string
+          comment_id: string | null
           created_at: string
           id: string
           ip_address: string | null
+          update_id: string | null
           user_agent: string | null
           user_id: string
         }
         Insert: {
           action: string
-          comment_id: string
+          comment_id?: string | null
           created_at?: string
           id?: string
           ip_address?: string | null
+          update_id?: string | null
           user_agent?: string | null
           user_id: string
         }
         Update: {
           action?: string
-          comment_id?: string
+          comment_id?: string | null
           created_at?: string
           id?: string
           ip_address?: string | null
+          update_id?: string | null
           user_agent?: string | null
           user_id?: string
         }
@@ -469,6 +472,13 @@ export type Database = {
             columns: ["comment_id"]
             isOneToOne: false
             referencedRelation: "campaign_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cosign_events_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_updates"
             referencedColumns: ["id"]
           },
         ]
