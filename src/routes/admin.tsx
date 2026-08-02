@@ -468,7 +468,12 @@ function AdminInner() {
             </CardContent></Card>
           </TabsContent>
 
+          <TabsContent value="viral" className="mt-6">
+            <ViralAdminPanel />
+          </TabsContent>
+
           <TabsContent value="errors" className="mt-6">
+
 
             <Card><CardContent className="pt-6">
               {(data.payoutErrors ?? []).length === 0 ? (
