@@ -14,7 +14,9 @@ import {
   adminListAppeals, adminDecideAppeal,
 } from "@/lib/moderation.functions";
 
+import { ViralAdminPanel } from "@/components/viral-admin-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
