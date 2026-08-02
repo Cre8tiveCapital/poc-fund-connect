@@ -130,7 +130,9 @@ function AdminInner() {
               Moderation{mod?.queue?.length ? ` (${mod.queue.length})` : ""}
             </TabsTrigger>
             <TabsTrigger value="appeals">Appeals</TabsTrigger>
+            <TabsTrigger value="viral">Viral</TabsTrigger>
             <TabsTrigger value="errors">Payout Errors</TabsTrigger>
+
 
           </TabsList>
 
