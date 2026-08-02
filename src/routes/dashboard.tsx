@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useMyCampaigns, useMyProfile } from "@/hooks/use-campaigns";
+import { NotificationsCard } from "@/components/notifications-card";
+
 import { useServerFn } from "@tanstack/react-start";
 import { updateProfile, deleteCampaign } from "@/lib/campaigns.functions";
 import { confirmStripeOnboardingComplete } from "@/lib/stripe-connect.functions";
