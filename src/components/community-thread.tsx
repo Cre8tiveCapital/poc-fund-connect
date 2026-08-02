@@ -93,8 +93,13 @@ function sortThread(nodes: Node[], sort: SortKey): Node[] {
       .map((n) => ({ ...n, children: chrono(n.children) }));
 
   const roots = [...nodes].sort((a, b) => {
+    // Viral comments are featured at the very top of the thread.
+    const av = !!a.verified_viral_at;
+    const bv = !!b.verified_viral_at;
+    if (av !== bv) return av ? -1 : 1;
     if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
     if (sort === "top" && a.cosign_count !== b.cosign_count) return b.cosign_count - a.cosign_count;
+
     const at = new Date(a.created_at).getTime();
     const bt = new Date(b.created_at).getTime();
     return sort === "old" ? at - bt : bt - at;
