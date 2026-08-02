@@ -88,6 +88,7 @@ export type Database = {
           author_name: string
           body: string
           campaign_id: string
+          cosign_count: number
           created_at: string
           donation_id: string | null
           id: string
@@ -97,12 +98,15 @@ export type Database = {
           kind: string
           parent_comment_id: string | null
           updated_at: string
+          verified_viral_at: string | null
+          viral_review_status: string
         }
         Insert: {
           author_id?: string | null
           author_name: string
           body: string
           campaign_id: string
+          cosign_count?: number
           created_at?: string
           donation_id?: string | null
           id?: string
@@ -112,12 +116,15 @@ export type Database = {
           kind?: string
           parent_comment_id?: string | null
           updated_at?: string
+          verified_viral_at?: string | null
+          viral_review_status?: string
         }
         Update: {
           author_id?: string | null
           author_name?: string
           body?: string
           campaign_id?: string
+          cosign_count?: number
           created_at?: string
           donation_id?: string | null
           id?: string
@@ -127,6 +134,8 @@ export type Database = {
           kind?: string
           parent_comment_id?: string | null
           updated_at?: string
+          verified_viral_at?: string | null
+          viral_review_status?: string
         }
         Relationships: [
           {
@@ -422,6 +431,44 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      cosign_events: {
+        Row: {
+          action: string
+          comment_id: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          comment_id: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          comment_id?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cosign_events_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_comments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       donations: {
         Row: {
@@ -735,31 +782,46 @@ export type Database = {
       }
       platform_settings: {
         Row: {
+          cash_rewards_enabled: boolean
           fund_balance: number
           fund_total_contributed: number
           fund_total_granted: number
           id: number
+          like_rate_limit_per_minute: number
           nominations_enabled: boolean
           put_it_on_me_page_enabled: boolean
           updated_at: string
+          viral_like_threshold: number
+          viral_velocity_likes: number
+          viral_velocity_window_minutes: number
         }
         Insert: {
+          cash_rewards_enabled?: boolean
           fund_balance?: number
           fund_total_contributed?: number
           fund_total_granted?: number
           id?: number
+          like_rate_limit_per_minute?: number
           nominations_enabled?: boolean
           put_it_on_me_page_enabled?: boolean
           updated_at?: string
+          viral_like_threshold?: number
+          viral_velocity_likes?: number
+          viral_velocity_window_minutes?: number
         }
         Update: {
+          cash_rewards_enabled?: boolean
           fund_balance?: number
           fund_total_contributed?: number
           fund_total_granted?: number
           id?: number
+          like_rate_limit_per_minute?: number
           nominations_enabled?: boolean
           put_it_on_me_page_enabled?: boolean
           updated_at?: string
+          viral_like_threshold?: number
+          viral_velocity_likes?: number
+          viral_velocity_window_minutes?: number
         }
         Relationships: []
       }
@@ -781,6 +843,7 @@ export type Database = {
           stripe_account_id: string | null
           updated_at: string
           user_id: string
+          viral_voice_at: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -799,6 +862,7 @@ export type Database = {
           stripe_account_id?: string | null
           updated_at?: string
           user_id: string
+          viral_voice_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -817,6 +881,7 @@ export type Database = {
           stripe_account_id?: string | null
           updated_at?: string
           user_id?: string
+          viral_voice_at?: string | null
         }
         Relationships: []
       }
@@ -921,6 +986,120 @@ export type Database = {
         }
         Relationships: []
       }
+      reward_payouts: {
+        Row: {
+          amount: number
+          comment_id: string | null
+          created_at: string
+          id: string
+          pool_id: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          amount?: number
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          pool_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          pool_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_payouts_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_payouts_pool_id_fkey"
+            columns: ["pool_id"]
+            isOneToOne: false
+            referencedRelation: "reward_pools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_pools: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          period_end: string | null
+          period_start: string | null
+          source_type: string
+          updated_at: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          period_end?: string | null
+          period_start?: string | null
+          source_type: string
+          updated_at?: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          period_end?: string | null
+          period_start?: string | null
+          source_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sponsor_contests: {
+        Row: {
+          budget: number
+          created_at: string
+          id: string
+          is_active: boolean
+          official_rules_url: string | null
+          period_end: string | null
+          period_start: string | null
+          sponsor_name: string
+          updated_at: string
+        }
+        Insert: {
+          budget?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          official_rules_url?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          sponsor_name: string
+          updated_at?: string
+        }
+        Update: {
+          budget?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          official_rules_url?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          sponsor_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           avatar_url: string | null
@@ -970,6 +1149,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
