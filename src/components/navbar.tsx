@@ -30,6 +30,10 @@ export function Navbar() {
           <Link to="/browse" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
             Browse
           </Link>
+          <Link to="/spotlight" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+            Spotlight
+          </Link>
+
           {user && (
             <Link to="/create-campaign" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               Start a Campaign
