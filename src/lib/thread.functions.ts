@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, getRequest } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -18,20 +18,25 @@ export const getThread = createServerFn({ method: "GET" })
       .limit(500);
     if (error) throw error;
 
-    const ids = (comments ?? []).map((c) => c.id);
-    let counts: Record<string, number> = {};
-    if (ids.length) {
-      const { data: cosigns } = await supabaseAdmin
-        .from("comment_cosigns")
-        .select("comment_id")
-        .in("comment_id", ids);
-      for (const row of cosigns ?? []) {
-        counts[row.comment_id] = (counts[row.comment_id] ?? 0) + 1;
-      }
+    // "Viral Voice" badge next to the author's name.
+    const authorIds = [...new Set((comments ?? []).map((c) => c.author_id).filter(Boolean))] as string[];
+    const viralVoices = new Set<string>();
+    if (authorIds.length) {
+      const { data: profiles } = await supabaseAdmin
+        .from("profiles")
+        .select("id, viral_voice_at")
+        .in("id", authorIds)
+        .not("viral_voice_at", "is", null);
+      for (const p of profiles ?? []) viralVoices.add(p.id);
     }
 
     return {
-      comments: (comments ?? []).map((c) => ({ ...c, cosign_count: counts[c.id] ?? 0 })),
+      comments: (comments ?? []).map((c) => ({
+        ...c,
+        // cosign_count is a denormalised counter maintained by a DB trigger.
+        cosign_count: c.cosign_count ?? 0,
+        author_is_viral_voice: c.author_id ? viralVoices.has(c.author_id) : false,
+      })),
     };
   });
 
@@ -64,6 +69,38 @@ export const toggleCosign = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Anti-gaming: per-user like rate limit (admin-adjustable).
+    const { data: settings } = await supabaseAdmin
+      .from("platform_settings")
+      .select("like_rate_limit_per_minute")
+      .eq("id", 1)
+      .maybeSingle();
+    const limit = settings?.like_rate_limit_per_minute ?? 20;
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const { count: recent } = await supabaseAdmin
+      .from("cosign_events")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", context.userId)
+      .gte("created_at", since);
+    if ((recent ?? 0) >= limit) {
+      throw new Error("You're cosigning very quickly — take a breather and try again in a minute.");
+    }
+
+    // Fraud-review metadata, using request signals the app already receives.
+    let ip: string | null = null;
+    let ua: string | null = null;
+    try {
+      const req = getRequest();
+      ip =
+        req.headers.get("cf-connecting-ip") ??
+        req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+        null;
+      ua = req.headers.get("user-agent");
+    } catch {
+      /* headers unavailable — logging is best-effort */
+    }
+
     const { data: existing } = await supabaseAdmin
       .from("comment_cosigns")
       .select("id")
@@ -73,14 +110,29 @@ export const toggleCosign = createServerFn({ method: "POST" })
 
     if (existing) {
       await supabaseAdmin.from("comment_cosigns").delete().eq("id", existing.id);
+      await supabaseAdmin.from("cosign_events").insert({
+        comment_id: data.comment_id,
+        user_id: context.userId,
+        action: "uncosign",
+        ip_address: ip,
+        user_agent: ua,
+      });
       return { cosigned: false };
     }
     const { error } = await supabaseAdmin
       .from("comment_cosigns")
       .insert({ comment_id: data.comment_id, user_id: context.userId });
     if (error) throw error;
+    await supabaseAdmin.from("cosign_events").insert({
+      comment_id: data.comment_id,
+      user_id: context.userId,
+      action: "cosign",
+      ip_address: ip,
+      user_agent: ua,
+    });
     return { cosigned: true };
   });
+
 
 async function moderateAndDecide(opts: {
   text: string;
