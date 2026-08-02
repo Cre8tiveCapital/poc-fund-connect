@@ -447,6 +447,17 @@ function ThreadItem({
 
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground/70">
               <span>{new Date(node.created_at).toLocaleString()}</span>
+              {/* CASH REWARDS ARE DISABLED PENDING LEGAL REVIEW OF CHARITABLE SOLICITATION AND
+                  CONTEST LAW COMPLIANCE. DO NOT ENABLE cash_rewards_enabled WITHOUT SIGN-OFF. */}
+              <button
+                type="button"
+                disabled
+                title="Coming soon"
+                aria-disabled="true"
+                className="inline-flex cursor-not-allowed items-center gap-1 opacity-50"
+              >
+                <Coins className="h-3 w-3" /> Tip this comment
+              </button>
               {isAuthenticated && depth < MAX_DEPTH && (
                 <button
                   type="button"
@@ -456,6 +467,7 @@ function ThreadItem({
                   <Reply className="h-3 w-3" /> Reply
                 </button>
               )}
+
               {isCreator && (
                 <button type="button" className="inline-flex items-center gap-1 hover:text-foreground" onClick={doPin}>
                   <Pin className="h-3 w-3" /> {node.is_pinned ? "Unpin" : "Pin"}
