@@ -382,12 +382,15 @@ function ThreadItem({
     <div className={depth > 0 ? "ml-4 border-l-2 border-gold/40 pl-4 sm:ml-6" : ""}>
       <div
         className={`rounded-xl border p-4 ${
-          node.is_pinned
-            ? "border-l-4 border-gold/50 bg-gold/5"
-            : isUpdate
-              ? "border-primary/40 bg-primary/5"
-              : "bg-card"
+          node.verified_viral_at
+            ? "border-l-4 border-primary/60 bg-primary/10"
+            : node.is_pinned
+              ? "border-l-4 border-gold/50 bg-gold/5"
+              : isUpdate
+                ? "border-primary/40 bg-primary/5"
+                : "bg-card"
         }`}
+
       >
         <div className="flex items-start gap-3">
           {isAuthenticated ? (
