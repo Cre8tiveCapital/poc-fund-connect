@@ -122,7 +122,8 @@ export const getCampaignUpdates = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: updates } = await supabaseAdmin
       .from("campaign_updates")
-      .select("id, title, body, image_url, created_at")
+      .select("id, title, body, image_url, created_at, cosign_count")
+
       .eq("campaign_id", data.campaign_id)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -458,4 +459,73 @@ export const getMyTeamMembership = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .maybeSingle();
     return { member: member ?? null };
+  });
+
+// ==================== UPDATE POST REACTIONS (likes) ====================
+// One like per user per update, toggleable. Counts are denormalised onto
+// campaign_updates.cosign_count by a DB trigger (no live table scans).
+
+export const getMyUpdateCosigns = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { campaign_id: string }) => z.object({ campaign_id: uuid }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: updates } = await supabaseAdmin
+      .from("campaign_updates")
+      .select("id")
+      .eq("campaign_id", data.campaign_id);
+    const ids = (updates ?? []).map((u) => u.id);
+    if (!ids.length) return { cosigned: [] as string[] };
+    const { data: rows } = await supabaseAdmin
+      .from("update_cosigns")
+      .select("update_id")
+      .eq("user_id", context.userId)
+      .in("update_id", ids);
+    return { cosigned: (rows ?? []).map((r) => r.update_id) };
+  });
+
+export const toggleUpdateCosign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { update_id: string }) => z.object({ update_id: uuid }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Anti-gaming: same per-minute like budget as thread cosigns.
+    const { data: settings } = await supabaseAdmin
+      .from("platform_settings")
+      .select("like_rate_limit_per_minute")
+      .eq("id", 1)
+      .maybeSingle();
+    const limit = settings?.like_rate_limit_per_minute ?? 20;
+    const { count: recent } = await supabaseAdmin
+      .from("cosign_events")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", context.userId)
+      .gte("created_at", new Date(Date.now() - 60_000).toISOString());
+    if ((recent ?? 0) >= limit) {
+      throw new Error("You're cosigning very quickly — try again in a minute.");
+    }
+
+    const { data: existing } = await supabaseAdmin
+      .from("update_cosigns")
+      .select("id")
+      .eq("update_id", data.update_id)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+
+    if (existing) {
+      await supabaseAdmin.from("update_cosigns").delete().eq("id", existing.id);
+      await supabaseAdmin
+        .from("cosign_events")
+        .insert({ user_id: context.userId, action: "uncosign_update", update_id: data.update_id });
+      return { cosigned: false };
+    }
+    const { error } = await supabaseAdmin
+      .from("update_cosigns")
+      .insert({ update_id: data.update_id, user_id: context.userId });
+    if (error) throw error;
+    await supabaseAdmin
+      .from("cosign_events")
+      .insert({ user_id: context.userId, action: "cosign_update", update_id: data.update_id });
+    return { cosigned: true };
   });

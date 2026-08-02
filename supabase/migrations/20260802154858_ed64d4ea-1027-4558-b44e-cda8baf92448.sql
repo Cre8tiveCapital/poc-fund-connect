@@ -1,0 +1,2 @@
+ALTER TABLE public.cosign_events ALTER COLUMN comment_id DROP NOT NULL;
+ALTER TABLE public.cosign_events ADD COLUMN IF NOT EXISTS update_id uuid REFERENCES public.campaign_updates(id) ON DELETE CASCADE;

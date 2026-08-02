@@ -22,6 +22,7 @@ import { Route as DonationSuccessRouteImport } from './routes/donation-success'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as PocVerificationRouteImport } from './routes/poc-verification'
 import { Route as PutItOnMeRouteImport } from './routes/put-it-on-me'
+import { Route as SpotlightRouteImport } from './routes/spotlight'
 import { Route as SupportCosignRouteImport } from './routes/support-cosign'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrustAndSafetyRouteImport } from './routes/trust-and-safety'
@@ -99,6 +100,11 @@ const PocVerificationRoute = PocVerificationRouteImport.update({
 const PutItOnMeRoute = PutItOnMeRouteImport.update({
   id: '/put-it-on-me',
   path: '/put-it-on-me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpotlightRoute = SpotlightRouteImport.update({
+  id: '/spotlight',
+  path: '/spotlight',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportCosignRoute = SupportCosignRouteImport.update({
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
   '/put-it-on-me': typeof PutItOnMeRoute
+  '/spotlight': typeof SpotlightRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
   '/put-it-on-me': typeof PutItOnMeRoute
+  '/spotlight': typeof SpotlightRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
   '/put-it-on-me': typeof PutItOnMeRoute
+  '/spotlight': typeof SpotlightRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/poc-verification'
     | '/put-it-on-me'
+    | '/spotlight'
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/poc-verification'
     | '/put-it-on-me'
+    | '/spotlight'
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/poc-verification'
     | '/put-it-on-me'
+    | '/spotlight'
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
@@ -355,6 +367,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   PocVerificationRoute: typeof PocVerificationRoute
   PutItOnMeRoute: typeof PutItOnMeRoute
+  SpotlightRoute: typeof SpotlightRoute
   SupportCosignRoute: typeof SupportCosignRoute
   TermsRoute: typeof TermsRoute
   TrustAndSafetyRoute: typeof TrustAndSafetyRoute
@@ -460,6 +473,13 @@ declare module '@tanstack/react-router' {
       path: '/put-it-on-me'
       fullPath: '/put-it-on-me'
       preLoaderRoute: typeof PutItOnMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spotlight': {
+      id: '/spotlight'
+      path: '/spotlight'
+      fullPath: '/spotlight'
+      preLoaderRoute: typeof SpotlightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support-cosign': {
@@ -580,6 +600,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   PocVerificationRoute: PocVerificationRoute,
   PutItOnMeRoute: PutItOnMeRoute,
+  SpotlightRoute: SpotlightRoute,
   SupportCosignRoute: SupportCosignRoute,
   TermsRoute: TermsRoute,
   TrustAndSafetyRoute: TrustAndSafetyRoute,
@@ -596,13 +617,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -14,7 +14,9 @@ import {
   adminListAppeals, adminDecideAppeal,
 } from "@/lib/moderation.functions";
 
+import { ViralAdminPanel } from "@/components/viral-admin-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -130,7 +132,9 @@ function AdminInner() {
               Moderation{mod?.queue?.length ? ` (${mod.queue.length})` : ""}
             </TabsTrigger>
             <TabsTrigger value="appeals">Appeals</TabsTrigger>
+            <TabsTrigger value="viral">Viral</TabsTrigger>
             <TabsTrigger value="errors">Payout Errors</TabsTrigger>
+
 
           </TabsList>
 
@@ -466,7 +470,12 @@ function AdminInner() {
             </CardContent></Card>
           </TabsContent>
 
+          <TabsContent value="viral" className="mt-6">
+            <ViralAdminPanel />
+          </TabsContent>
+
           <TabsContent value="errors" className="mt-6">
+
 
             <Card><CardContent className="pt-6">
               {(data.payoutErrors ?? []).length === 0 ? (

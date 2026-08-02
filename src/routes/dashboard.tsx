@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useMyCampaigns, useMyProfile } from "@/hooks/use-campaigns";
+import { NotificationsCard } from "@/components/notifications-card";
+
 import { useServerFn } from "@tanstack/react-start";
 import { updateProfile, deleteCampaign } from "@/lib/campaigns.functions";
 import { confirmStripeOnboardingComplete } from "@/lib/stripe-connect.functions";
@@ -105,6 +107,9 @@ function DashboardPage() {
           <LayoutDashboard className="h-6 w-6 text-primary" />
           <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
         </div>
+
+        <NotificationsCard />
+
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Card>

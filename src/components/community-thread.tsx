@@ -36,7 +36,10 @@ import {
 
   Reply,
   Pin,
+  Flame,
+  Coins,
 } from "lucide-react";
+
 import { Link } from "@tanstack/react-router";
 
 type Comment = {
@@ -49,7 +52,10 @@ type Comment = {
   parent_comment_id: string | null;
   is_pinned: boolean;
   cosign_count: number;
+  verified_viral_at?: string | null;
+  author_is_viral_voice?: boolean;
 };
+
 
 type Node = Comment & { children: Node[] };
 
@@ -87,8 +93,13 @@ function sortThread(nodes: Node[], sort: SortKey): Node[] {
       .map((n) => ({ ...n, children: chrono(n.children) }));
 
   const roots = [...nodes].sort((a, b) => {
+    // Viral comments are featured at the very top of the thread.
+    const av = !!a.verified_viral_at;
+    const bv = !!b.verified_viral_at;
+    if (av !== bv) return av ? -1 : 1;
     if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
     if (sort === "top" && a.cosign_count !== b.cosign_count) return b.cosign_count - a.cosign_count;
+
     const at = new Date(a.created_at).getTime();
     const bt = new Date(b.created_at).getTime();
     return sort === "old" ? at - bt : bt - at;
@@ -371,12 +382,15 @@ function ThreadItem({
     <div className={depth > 0 ? "ml-4 border-l-2 border-gold/40 pl-4 sm:ml-6" : ""}>
       <div
         className={`rounded-xl border p-4 ${
-          node.is_pinned
-            ? "border-l-4 border-gold/50 bg-gold/5"
-            : isUpdate
-              ? "border-primary/40 bg-primary/5"
-              : "bg-card"
+          node.verified_viral_at
+            ? "border-l-4 border-primary/60 bg-primary/10"
+            : node.is_pinned
+              ? "border-l-4 border-gold/50 bg-gold/5"
+              : isUpdate
+                ? "border-primary/40 bg-primary/5"
+                : "bg-card"
         }`}
+
       >
         <div className="flex items-start gap-3">
           {isAuthenticated ? (
@@ -406,6 +420,16 @@ function ThreadItem({
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
               {isUpdate ? `Update from ${node.author_name}` : node.author_name}
+              {node.verified_viral_at && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
+                  <Flame className="h-3 w-3" /> Viral
+                </span>
+              )}
+              {node.author_is_viral_voice && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  <Flame className="h-3 w-3" /> Viral Voice
+                </span>
+              )}
               {node.is_pinned && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2 py-0.5 text-xs font-medium text-gold">
                   <Pin className="h-3 w-3" /> Pinned by Creator
@@ -420,8 +444,20 @@ function ThreadItem({
             {!collapsed && (
               <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{node.body}</p>
             )}
+
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground/70">
               <span>{new Date(node.created_at).toLocaleString()}</span>
+              {/* CASH REWARDS ARE DISABLED PENDING LEGAL REVIEW OF CHARITABLE SOLICITATION AND
+                  CONTEST LAW COMPLIANCE. DO NOT ENABLE cash_rewards_enabled WITHOUT SIGN-OFF. */}
+              <button
+                type="button"
+                disabled
+                title="Coming soon"
+                aria-disabled="true"
+                className="inline-flex cursor-not-allowed items-center gap-1 opacity-50"
+              >
+                <Coins className="h-3 w-3" /> Tip this comment
+              </button>
               {isAuthenticated && depth < MAX_DEPTH && (
                 <button
                   type="button"
@@ -431,6 +467,7 @@ function ThreadItem({
                   <Reply className="h-3 w-3" /> Reply
                 </button>
               )}
+
               {isCreator && (
                 <button type="button" className="inline-flex items-center gap-1 hover:text-foreground" onClick={doPin}>
                   <Pin className="h-3 w-3" /> {node.is_pinned ? "Unpin" : "Pin"}
