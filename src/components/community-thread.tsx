@@ -36,7 +36,10 @@ import {
 
   Reply,
   Pin,
+  Flame,
+  Coins,
 } from "lucide-react";
+
 import { Link } from "@tanstack/react-router";
 
 type Comment = {
