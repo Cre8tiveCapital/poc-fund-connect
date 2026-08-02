@@ -517,7 +517,7 @@ export const toggleUpdateCosign = createServerFn({ method: "POST" })
       await supabaseAdmin.from("update_cosigns").delete().eq("id", existing.id);
       await supabaseAdmin
         .from("cosign_events")
-        .insert({ user_id: context.userId, action: "uncosign_update" });
+        .insert({ user_id: context.userId, action: "uncosign_update", update_id: data.update_id });
       return { cosigned: false };
     }
     const { error } = await supabaseAdmin
@@ -526,6 +526,6 @@ export const toggleUpdateCosign = createServerFn({ method: "POST" })
     if (error) throw error;
     await supabaseAdmin
       .from("cosign_events")
-      .insert({ user_id: context.userId, action: "cosign_update" });
+      .insert({ user_id: context.userId, action: "cosign_update", update_id: data.update_id });
     return { cosigned: true };
   });
