@@ -210,6 +210,7 @@ export type Database = {
           author_user_id: string
           body: string
           campaign_id: string
+          cosign_count: number
           created_at: string
           id: string
           image_url: string | null
@@ -220,6 +221,7 @@ export type Database = {
           author_user_id: string
           body: string
           campaign_id: string
+          cosign_count?: number
           created_at?: string
           id?: string
           image_url?: string | null
@@ -230,6 +232,7 @@ export type Database = {
           author_user_id?: string
           body?: string
           campaign_id?: string
+          cosign_count?: number
           created_at?: string
           id?: string
           image_url?: string | null
@@ -1146,6 +1149,35 @@ export type Database = {
             columns: ["campaign_id"]
             isOneToOne: false
             referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      update_cosigns: {
+        Row: {
+          created_at: string
+          id: string
+          update_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          update_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          update_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "update_cosigns_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_updates"
             referencedColumns: ["id"]
           },
         ]
