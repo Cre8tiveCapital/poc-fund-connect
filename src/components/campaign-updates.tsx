@@ -1,17 +1,26 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getCampaignUpdates, postCampaignUpdate } from "@/lib/growth.functions";
+import {
+  getCampaignUpdates,
+  postCampaignUpdate,
+  getMyUpdateCosigns,
+  toggleUpdateCosign,
+} from "@/lib/growth.functions";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Megaphone, Loader2 } from "lucide-react";
+import { Megaphone, Loader2, Heart } from "lucide-react";
 import { toast } from "sonner";
 
 export function CampaignUpdates({ campaignId, isCreator }: { campaignId: string; isCreator: boolean }) {
   const fetchUpdates = useServerFn(getCampaignUpdates);
   const postUpdate = useServerFn(postCampaignUpdate);
+  const fetchMyLikes = useServerFn(getMyUpdateCosigns);
+  const toggleLike = useServerFn(toggleUpdateCosign);
+  const { isAuthenticated } = useAuth();
   const qc = useQueryClient();
 
   const { data } = useQuery({
@@ -19,10 +28,32 @@ export function CampaignUpdates({ campaignId, isCreator }: { campaignId: string;
     queryFn: () => fetchUpdates({ data: { campaign_id: campaignId } }),
   });
 
+  const { data: mine } = useQuery({
+    queryKey: ["update-cosigns", campaignId],
+    queryFn: () => fetchMyLikes({ data: { campaign_id: campaignId } }),
+    enabled: isAuthenticated,
+  });
+  const liked = new Set(mine?.cosigned ?? []);
+
+  const like = async (id: string) => {
+    if (!isAuthenticated) {
+      toast.error("Sign in to cosign this update");
+      return;
+    }
+    try {
+      await toggleLike({ data: { update_id: id } });
+      qc.invalidateQueries({ queryKey: ["update-cosigns", campaignId] });
+      qc.invalidateQueries({ queryKey: ["campaign-updates", campaignId] });
+    } catch (e) {
+      toast.error((e as Error).message || "Could not update your cosign");
+    }
+  };
+
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [open, setOpen] = useState(false);
+
 
   const mutation = useMutation({
     mutationFn: () =>
