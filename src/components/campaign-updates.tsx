@@ -137,7 +137,17 @@ export function CampaignUpdates({ campaignId, isCreator }: { campaignId: string;
                 <img src={u.image_url} alt="" className="block h-auto w-full object-contain" loading="lazy" />
               </div>
             )}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3 h-9 gap-1.5 px-2 text-xs"
+              onClick={() => like(u.id)}
+            >
+              <Heart className={`h-4 w-4 ${liked.has(u.id) ? "fill-primary text-primary" : ""}`} />
+              {u.cosign_count ?? 0}
+            </Button>
           </article>
+
         ))}
       </div>
     </section>
