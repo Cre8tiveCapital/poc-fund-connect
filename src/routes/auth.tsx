@@ -11,9 +11,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    reason: search.reason === "inactivity" ? ("inactivity" as const) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { reason?: "inactivity" } =>
+    search.reason === "inactivity" ? { reason: "inactivity" as const } : {},
   head: () => ({
     meta: [
       { title: "Sign In — Cosign" },

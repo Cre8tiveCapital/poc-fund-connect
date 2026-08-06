@@ -5,6 +5,7 @@ import { NotificationsCard } from "@/components/notifications-card";
 
 import { useServerFn } from "@tanstack/react-start";
 import { updateProfile, deleteCampaign } from "@/lib/campaigns.functions";
+import { regenerateCampaignLabels } from "@/lib/moderation.functions";
 import { confirmStripeOnboardingComplete } from "@/lib/stripe-connect.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ import { RippleDashboard } from "@/components/ripple-dashboard";
 import { TopSharers } from "@/components/top-sharers";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2 } from "lucide-react";
+import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2, Sparkles } from "lucide-react";
 
 
 export const Route = createFileRoute("/dashboard")({
@@ -55,6 +56,23 @@ function DashboardPage() {
 
   const profile = profileData?.profile;
   const campaigns = campaignsData?.campaigns ?? [];
+
+  const regenerateLabelsFn = useServerFn(regenerateCampaignLabels);
+  const [regenId, setRegenId] = useState<string | null>(null);
+
+  const handleRegenerateLabels = async (id: string) => {
+    setRegenId(id);
+    try {
+      await regenerateLabelsFn({ data: { campaign_id: id } });
+      toast.success("Donation labels applied to your campaign.");
+      queryClient.invalidateQueries({ queryKey: ["my-campaigns"] });
+      queryClient.invalidateQueries({ queryKey: ["campaign", id] });
+    } catch (err: any) {
+      toast.error(err.message || "Couldn't regenerate labels");
+    } finally {
+      setRegenId(null);
+    }
+  };
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
@@ -201,6 +219,20 @@ function DashboardPage() {
                               <Pencil className="h-3 w-3" /> Edit
                             </Button>
                           </Link>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-1"
+                            disabled={regenId === campaign.id}
+                            onClick={() => handleRegenerateLabels(campaign.id)}
+                          >
+                            {regenId === campaign.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-3 w-3" />
+                            )}
+                            Regenerate Labels
+                          </Button>
                           <Button
                             variant="ghost"
                             size="sm"
