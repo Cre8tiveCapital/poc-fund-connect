@@ -179,21 +179,12 @@ export async function generateLabels(input: {
     const out = await callGateway(
       [
         {
-          role: "system",
-          content: `You write donation button labels for Cosign, where every donation is a public endorsement — a "cosign".
-Generate exactly seven short donation button labels (maximum four words each) for the campaign described by the user.
-The labels must be emotionally resonant, culturally appropriate, celebratory in tone, and escalate in energy from the smallest to the largest amount.
-They map in order to these amounts: $10, $25, $50, $100, $250, $500, $1,000.
-Warm, plainspoken, culturally grounded — never corporate, never charity-pity language. No ending punctuation.`,
-        },
-        {
           role: "user",
-          content: `Campaign title: ${input.title}${input.category ? `\nCategory: ${input.category}` : ""}${
-            input.description ? `\nDescription: ${input.description.slice(0, 1200)}` : ""
-          }`,
+          content: `Generate exactly seven short donation button labels, maximum four words each, for a crowdfunding campaign titled ${input.title}. The labels should be emotionally resonant, culturally appropriate, celebratory in tone, and escalate in energy from the smallest to the largest amount. Return only a JSON array of seven strings with no additional text, no preamble, and no markdown formatting.`,
         },
       ],
       LABEL_TOOL,
+      500,
     );
     const labels: unknown = out && typeof out === "object" ? (out as any).labels : null;
     if (!Array.isArray(labels)) return [];
