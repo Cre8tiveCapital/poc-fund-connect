@@ -56,6 +56,23 @@ function DashboardPage() {
   const profile = profileData?.profile;
   const campaigns = campaignsData?.campaigns ?? [];
 
+  const regenerateLabelsFn = useServerFn(regenerateCampaignLabels);
+  const [regenId, setRegenId] = useState<string | null>(null);
+
+  const handleRegenerateLabels = async (id: string) => {
+    setRegenId(id);
+    try {
+      await regenerateLabelsFn({ data: { campaign_id: id } });
+      toast.success("Donation labels applied to your campaign.");
+      queryClient.invalidateQueries({ queryKey: ["my-campaigns"] });
+      queryClient.invalidateQueries({ queryKey: ["campaign", id] });
+    } catch (err: any) {
+      toast.error(err.message || "Couldn't regenerate labels");
+    } finally {
+      setRegenId(null);
+    }
+  };
+
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
     try {
