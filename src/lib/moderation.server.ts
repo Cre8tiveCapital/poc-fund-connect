@@ -6,11 +6,16 @@ const MODEL = "google/gemini-3.6-flash";
 
 type ChatMessage = { role: "system" | "user"; content: unknown };
 
-async function callGateway(messages: ChatMessage[], schemaTool?: Record<string, unknown>) {
+async function callGateway(
+  messages: ChatMessage[],
+  schemaTool?: Record<string, unknown>,
+  maxTokens?: number,
+) {
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
 
   const body: Record<string, unknown> = { model: MODEL, messages };
+  if (maxTokens) body.max_tokens = maxTokens;
   if (schemaTool) {
     body.tools = [{ type: "function", function: schemaTool }];
     body.tool_choice = { type: "function", function: { name: schemaTool.name } };
