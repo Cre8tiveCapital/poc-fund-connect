@@ -202,6 +202,20 @@ function DashboardPage() {
                             </Button>
                           </Link>
                           <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-1"
+                            disabled={regenId === campaign.id}
+                            onClick={() => handleRegenerateLabels(campaign.id)}
+                          >
+                            {regenId === campaign.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-3 w-3" />
+                            )}
+                            Regenerate Labels
+                          </Button>
+                          <Button
                             variant="ghost"
                             size="sm"
                             className="gap-1 text-destructive hover:text-destructive"
