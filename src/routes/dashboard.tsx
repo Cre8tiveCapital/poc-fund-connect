@@ -20,7 +20,7 @@ import { RippleDashboard } from "@/components/ripple-dashboard";
 import { TopSharers } from "@/components/top-sharers";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2 } from "lucide-react";
+import { LayoutDashboard, PlusCircle, Loader2, TrendingUp, Users, DollarSign, Pencil, Trash2, Sparkles } from "lucide-react";
 
 
 export const Route = createFileRoute("/dashboard")({
