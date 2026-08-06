@@ -654,3 +654,51 @@ export const adminDecideAppeal = createServerFn({ method: "POST" })
 
     return { success: true };
   });
+
+/**
+ * Step 4: regenerate the seven AI donation button labels for an existing
+ * campaign the caller owns. Used by the Creator Dashboard for campaigns that
+ * were published before labels shipped (donation_labels null or empty).
+ */
+export const regenerateCampaignLabels = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { campaign_id: string }) =>
+    z.object({ campaign_id: z.string().uuid() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { generateLabels, moderateText, FALLBACK_LABELS } = await import("@/lib/moderation.server");
+    const { supabase } = context;
+
+    const { data: campaign, error } = await supabase
+      .from("campaigns")
+      .select("id, title, description, category")
+      .eq("id", data.campaign_id)
+      .single();
+    if (error) throw error;
+    if (!campaign) throw new Error("Campaign not found");
+
+    const raw = await generateLabels({
+      title: campaign.title,
+      description: campaign.description ?? undefined,
+      category: campaign.category ?? undefined,
+    });
+    if (raw.length !== 7) {
+      throw new Error("Couldn't generate labels right now. Please try again in a moment.");
+    }
+
+    const checked = await Promise.all(
+      raw.map(async (label, i) => {
+        const res = await moderateText(label, "donation_label");
+        return res.decision === "approved" ? label : FALLBACK_LABELS[i];
+      }),
+    );
+
+    // RLS scopes this update to the caller's own campaign.
+    const { error: updateError } = await supabase
+      .from("campaigns")
+      .update({ donation_labels: checked })
+      .eq("id", data.campaign_id);
+    if (updateError) throw updateError;
+
+    return { labels: checked };
+  });
