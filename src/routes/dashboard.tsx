@@ -5,6 +5,7 @@ import { NotificationsCard } from "@/components/notifications-card";
 
 import { useServerFn } from "@tanstack/react-start";
 import { updateProfile, deleteCampaign } from "@/lib/campaigns.functions";
+import { regenerateCampaignLabels } from "@/lib/moderation.functions";
 import { confirmStripeOnboardingComplete } from "@/lib/stripe-connect.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
