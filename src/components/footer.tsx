@@ -12,7 +12,7 @@ export function Footer() {
               <span>Cosign</span>
             </Link>
             <p className="mt-3 text-sm text-muted-foreground">
-              Built for the community. Every donation is a public cosign of Black and POC-owned campaigns. cosign.me
+              Built for the community. Every donation is a public cosign of Black and POC-owned campaigns. thecosign.app
             </p>
           </div>
           <div>
@@ -41,7 +41,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-10 border-t pt-6 text-center text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} Cosign · cosign.me · Built for the community.
+          &copy; {new Date().getFullYear()} Cosign · thecosign.app · Built for the community.
         </div>
       </div>
     </footer>

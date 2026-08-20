@@ -84,7 +84,7 @@ export function MilestoneCelebration({
     if (line) ctx.fillText(line, 540, y);
     ctx.fillStyle = "#9fb3ad";
     ctx.font = "36px sans-serif";
-    ctx.fillText("cosign.me", 540, 980);
+    ctx.fillText("thecosign.app", 540, 980);
     setGraphic(canvas.toDataURL("image/png"));
   };
 

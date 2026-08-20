@@ -253,7 +253,9 @@ export type Database = {
         Row: {
           allow_team: boolean
           amount_raised: number
+          badge_report_count: number
           category: string
+          community_campaign: boolean
           created_at: string
           creator_id: string
           description: string
@@ -277,7 +279,9 @@ export type Database = {
         Insert: {
           allow_team?: boolean
           amount_raised?: number
+          badge_report_count?: number
           category: string
+          community_campaign?: boolean
           created_at?: string
           creator_id: string
           description: string
@@ -301,7 +305,9 @@ export type Database = {
         Update: {
           allow_team?: boolean
           amount_raised?: number
+          badge_report_count?: number
           category?: string
+          community_campaign?: boolean
           created_at?: string
           creator_id?: string
           description?: string

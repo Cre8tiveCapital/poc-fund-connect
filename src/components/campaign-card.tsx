@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Verified } from "lucide-react";
+import { Verified, Users } from "lucide-react";
 
 interface CampaignCardProps {
   campaign: {
@@ -16,6 +16,8 @@ interface CampaignCardProps {
     photo?: string | null;
     donor_count: number;
     is_poc_verified: boolean;
+    community_campaign?: boolean | null;
+
     creator?: {
       name?: string | null;
       is_poc_verified?: boolean;
@@ -48,12 +50,18 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
             <span className="text-3xl font-bold sm:text-4xl text-muted-foreground/30">{campaign.title[0]}</span>
           </div>
         )}
-        {campaign.is_poc_verified && (
+        {campaign.is_poc_verified ? (
           <Badge className="absolute left-3 top-3 gap-1 border-0 bg-gold/90 text-gold-foreground backdrop-blur-sm">
             <Verified className="h-3 w-3" />
             POC-Owned
           </Badge>
-        )}
+        ) : campaign.community_campaign ? (
+          <Badge className="absolute left-3 top-3 gap-1 border-0 bg-community/90 text-community-foreground backdrop-blur-sm">
+            <Users className="h-3 w-3" />
+            Community Campaign
+          </Badge>
+        ) : null}
+
         <span className="absolute right-3 top-3 rounded-full bg-background/80 px-2.5 py-1 text-xs font-medium backdrop-blur-sm">
           {campaign.category}
         </span>

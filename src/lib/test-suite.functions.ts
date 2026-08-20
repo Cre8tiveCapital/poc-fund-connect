@@ -29,7 +29,7 @@ export const testTriggerDonation = createServerFn({ method: "POST" })
       amount: data.amount,
       tip_amount: data.tip,
       donor_name: "TEST Donor",
-      donor_email: "test@cosign.me",
+      donor_email: "test@thecosign.app",
       is_anonymous: false,
       status: "paid",
       stripe_session_id: `test_${Date.now()}`,
@@ -118,7 +118,7 @@ export const testFileBadgeReport = createServerFn({ method: "POST" })
     if ((count ?? 0) >= 3) {
       try {
         await sendEmail({
-          to: "safety@cosign.me",
+          to: "safety@thecosign.app",
           subject: `[Cosign] Campaign flagged: ${data.campaign_id}`,
           html: `<p>Campaign <code>${data.campaign_id}</code> has received ${count} badge reports and is now flagged for review.</p>`,
         });

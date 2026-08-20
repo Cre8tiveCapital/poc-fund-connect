@@ -13,12 +13,12 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: "Contact — Cosign" },
       { property: "og:description", content: "Get in touch with the Cosign team." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://cosign.me/contact" },
+      { property: "og:url", content: "https://thecosign.app/contact" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Contact — Cosign" },
       { name: "twitter:description", content: "Get in touch with the Cosign team." },
     ],
-    links: [{ rel: "canonical", href: "https://cosign.me/contact" }],
+    links: [{ rel: "canonical", href: "https://thecosign.app/contact" }],
   }),
   component: ContactPage,
 });
@@ -33,13 +33,13 @@ function ContactPage() {
     e.preventDefault();
     if (hp) return; // honeypot
     const body = `From: ${name} <${email}>\n\n${message}`;
-    window.location.href = `mailto:hello@cosign.me?subject=${encodeURIComponent("Contact from " + name)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:hello@thecosign.app?subject=${encodeURIComponent("Contact from " + name)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight text-foreground">Contact</h1>
-      <p className="mt-2 text-muted-foreground">General questions: <a className="text-primary hover:underline" href="mailto:hello@cosign.me">hello@cosign.me</a>. Trust & Safety: <a className="text-primary hover:underline" href="mailto:safety@cosign.me">safety@cosign.me</a>.</p>
+      <p className="mt-2 text-muted-foreground">General questions: <a className="text-primary hover:underline" href="mailto:hello@thecosign.app">hello@thecosign.app</a>. Trust & Safety: <a className="text-primary hover:underline" href="mailto:safety@thecosign.app">safety@thecosign.app</a>.</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <input type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true" />
         <div>

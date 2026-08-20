@@ -25,7 +25,7 @@ export function RippleDashboard() {
     return <Card><CardContent className="pt-6 text-sm text-muted-foreground">Loading Ripple Earnings…</CardContent></Card>;
   }
 
-  const link = data.code ? `${typeof window !== "undefined" ? window.location.origin : "https://cosign.me"}/ref/${data.code}` : "";
+  const link = data.code ? `${typeof window !== "undefined" ? window.location.origin : "https://thecosign.app"}/ref/${data.code}` : "";
   const nextThreshold = 10;
   const progress = Math.min(100, (data.pendingEarnings / nextThreshold) * 100);
 

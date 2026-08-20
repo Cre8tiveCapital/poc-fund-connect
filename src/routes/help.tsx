@@ -9,12 +9,12 @@ export const Route = createFileRoute("/help")({
       { property: "og:title", content: "Help Center — Cosign" },
       { property: "og:description", content: "Common questions about donating, starting a campaign, and getting paid on Cosign." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://cosign.me/help" },
+      { property: "og:url", content: "https://thecosign.app/help" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Help Center — Cosign" },
       { name: "twitter:description", content: "Common questions about Cosign." },
     ],
-    links: [{ rel: "canonical", href: "https://cosign.me/help" }],
+    links: [{ rel: "canonical", href: "https://thecosign.app/help" }],
   }),
   component: HelpPage,
 });
@@ -25,7 +25,7 @@ const faqs = [
   { q: "What fees does Cosign charge?", a: "Cosign relies on optional tips from donors. Stripe processing fees still apply to every donation." },
   { q: "How is a campaign verified as POC-owned?", a: "Creators self-attest at creation time. The community can report the badge, and three or more reports trigger review." },
   { q: "Can I edit or delete my campaign?", a: "Yes. From your dashboard you can edit any field, upload photos, add a video, or delete the campaign entirely." },
-  { q: "How do I report something?", a: "Every campaign, comment, and update has a report button. For urgent issues email safety@cosign.me." },
+  { q: "How do I report something?", a: "Every campaign, comment, and update has a report button. For urgent issues email safety@thecosign.app." },
 ];
 
 function HelpPage() {

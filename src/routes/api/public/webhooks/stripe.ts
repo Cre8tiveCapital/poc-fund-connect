@@ -168,7 +168,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
                     <p>Hi ${creator.name ?? "there"},</p>
                     <p><strong>${donation.is_anonymous ? "An anonymous supporter" : (resolvedName ?? "A supporter")}</strong> donated <strong>$${Number(donation.amount).toFixed(2)}</strong> to <strong>${campaign.title}</strong>.</p>
                     ${donation.message ? `<blockquote style="border-left:3px solid #e2a72b;padding-left:12px;color:#333;">"${donation.message}"</blockquote>` : ""}
-                    <p><a href="https://cosign.me/campaigns/${campaign.id}" style="color:#e2a72b;">View your campaign →</a></p>`,
+                    <p><a href="https://thecosign.app/campaigns/${campaign.id}" style="color:#e2a72b;">View your campaign →</a></p>`,
                 });
               }
             }
@@ -285,7 +285,7 @@ async function recordReferralEarning(args: {
         html: `<h2>Ripple earning 🌊</h2>
           <p>Hi ${prof?.name ?? "there"},</p>
           <p>A donation attributed to your referral (Tier ${tier}) just earned you <strong>$${amount.toFixed(2)}</strong>.</p>
-          <p><a href="https://cosign.me/dashboard?tab=ripple" style="color:#e2a72b;">View your Ripple dashboard →</a></p>`,
+          <p><a href="https://thecosign.app/dashboard?tab=ripple" style="color:#e2a72b;">View your Ripple dashboard →</a></p>`,
       });
     }
   } catch (e) { console.warn("referral notify email failed", e); }

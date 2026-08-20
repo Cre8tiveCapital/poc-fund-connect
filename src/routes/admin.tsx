@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   isAdmin, adminOverview, adminRunPayouts, adminRetryPayoutError,
-  adminSetCampaignStatus, adminRemoveBadge,
+  adminSetCampaignStatus, adminRemoveBadge, adminRestoreBadge, adminDismissBadgeReports,
 } from "@/lib/admin.functions";
 import {
   adminListNominations, adminApproveGrant, adminRejectNomination,
@@ -60,6 +60,8 @@ function AdminInner() {
   const retryFn = useServerFn(adminRetryPayoutError);
   const setStatusFn = useServerFn(adminSetCampaignStatus);
   const removeBadgeFn = useServerFn(adminRemoveBadge);
+  const restoreBadgeFn = useServerFn(adminRestoreBadge);
+  const dismissReportsFn = useServerFn(adminDismissBadgeReports);
   const modQueueFn = useServerFn(adminModerationQueue);
   const modDecideFn = useServerFn(adminModerationDecision);
   const appealsFn = useServerFn(adminListAppeals);
@@ -200,24 +202,58 @@ function AdminInner() {
               ) : (
                 <div className="space-y-2">
                   {reportedCampaigns.map((c: any) => (
-                    <div key={c.id} className="flex items-center justify-between rounded border p-3 text-sm">
-                      <div>
-                        <p className="font-medium">{c.title}</p>
-                        <p className="text-xs text-muted-foreground">{c.report_count} reports · status {c.status}</p>
-                      </div>
-                      <div className="flex gap-2">
-                        {c.is_poc_verified && (
+                    <div key={c.id} className="rounded border p-3 text-sm">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <p className="font-medium">
+                            {c.title}{" "}
+                            <span className="text-xs font-normal text-muted-foreground">
+                              {c.is_poc_verified
+                                ? "· POC-Owned"
+                                : c.community_campaign
+                                  ? "· Community Campaign"
+                                  : c.moderation_status === "badge_removed"
+                                    ? "· badge removed"
+                                    : ""}
+                            </span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {c.report_count} open reports · status {c.status}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {(c.is_poc_verified || c.community_campaign) && (
+                            <Button size="sm" variant="ghost" onClick={async () => {
+                              await removeBadgeFn({ data: { campaign_id: c.id } }); toast.success("Badge removed and creator notified"); inv();
+                            }}>Remove badge</Button>
+                          )}
+                          {c.moderation_status === "badge_removed" && (
+                            <Button size="sm" variant="ghost" onClick={async () => {
+                              await restoreBadgeFn({ data: { campaign_id: c.id, badge: "poc" } }); toast.success("Badge restored"); inv();
+                            }}>Restore POC badge</Button>
+                          )}
                           <Button size="sm" variant="ghost" onClick={async () => {
-                            await removeBadgeFn({ data: { campaign_id: c.id } }); toast.success("Badge removed"); inv();
-                          }}>Remove badge</Button>
-                        )}
-                        <Button size="sm" variant="outline" onClick={async () => {
-                          await setStatusFn({ data: { campaign_id: c.id, status: "suspended" } }); toast.success("Suspended"); inv();
-                        }}>Suspend</Button>
+                            await dismissReportsFn({ data: { campaign_id: c.id } }); toast.success("Reports dismissed"); inv();
+                          }}>Dismiss reports</Button>
+                          <Button size="sm" variant="outline" onClick={async () => {
+                            await setStatusFn({ data: { campaign_id: c.id, status: "suspended" } }); toast.success("Suspended"); inv();
+                          }}>Suspend</Button>
+                        </div>
                       </div>
+                      {c.reports?.length > 0 && (
+                        <ul className="mt-2 space-y-1 border-t pt-2 text-xs text-muted-foreground">
+                          {c.reports.map((r: any) => (
+                            <li key={r.id}>
+                              <span className="font-medium text-foreground">{r.reason}</span>
+                              {r.note ? ` — ${r.note}` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   ))}
                 </div>
+
               )}
             </CardContent></Card>
           </TabsContent>

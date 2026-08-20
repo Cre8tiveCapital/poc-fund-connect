@@ -61,7 +61,7 @@ export const confirmStripeOnboardingComplete = createServerFn({ method: "POST" }
       html: `<h2>Stripe connected ✅</h2>
         <p>Hi ${profile.name ?? "there"},</p>
         <p>Your Stripe account is connected and payouts are enabled. Your Cosign referral earnings will arrive on the 1st of each month for any balance over $10.</p>
-        <p><a href="https://cosign.me/dashboard?tab=ripple" style="color:#e2a72b;">View your Ripple dashboard →</a></p>`,
+        <p><a href="https://thecosign.app/dashboard?tab=ripple" style="color:#e2a72b;">View your Ripple dashboard →</a></p>`,
     });
     return { emailed: true };
   });

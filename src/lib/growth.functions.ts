@@ -185,7 +185,7 @@ export const postCampaignUpdate = createServerFn({ method: "POST" })
           html: `<h2>${data.title ? data.title : "A new update"}</h2>
             <p>${data.body.replace(/</g, "&lt;").slice(0, 1500)}</p>
             ${data.image_url ? `<p><img src="${data.image_url}" alt="" style="max-width:100%;border-radius:12px;" /></p>` : ""}
-            <p><a href="https://cosign.me/campaigns/${data.campaign_id}" style="color:#e2a72b;">See the campaign →</a></p>`,
+            <p><a href="https://thecosign.app/campaigns/${data.campaign_id}" style="color:#e2a72b;">See the campaign →</a></p>`,
         });
       }
     } catch (e) {

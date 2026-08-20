@@ -15,7 +15,7 @@ import { createDonationCheckout } from "@/lib/checkout.functions";
 import { getCampaign } from "@/lib/campaigns.functions";
 import { renderRichText, parseCampaignLinks } from "@/lib/campaign-content";
 
-import { Loader2, ArrowLeft, Verified } from "lucide-react";
+import { Loader2, ArrowLeft, Verified, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/campaigns/$campaignId")({
     }
   },
   head: ({ params, loaderData }) => {
-    const url = `https://cosign.me/campaigns/${params.campaignId}`;
+    const url = `https://thecosign.app/campaigns/${params.campaignId}`;
     if (!loaderData?.campaign) {
       return {
         meta: [
@@ -100,6 +100,7 @@ export const Route = createFileRoute("/campaigns/$campaignId")({
 function CampaignDetailPage() {
   const { campaignId } = Route.useParams();
   const { data, isLoading } = useCampaign(campaignId);
+  const { data: myProfileData } = useMyProfile();
   const checkoutFn = useServerFn(createDonationCheckout);
   const trackClick = useServerFn(trackReferralClick);
   const [refCode, setRefCode] = useState<string | undefined>(undefined);
@@ -238,13 +239,30 @@ function CampaignDetailPage() {
                 <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
                   {campaign.category}
                 </span>
-                {campaign.is_poc_verified && (
-                  <span className="flex items-center gap-1 rounded-full bg-gold/10 px-3 py-1 text-xs font-medium text-gold">
-                    <Verified className="h-3 w-3" /> POC-Verified
+                {campaign.is_poc_verified ? (
+                  <span className="flex items-center gap-1.5 rounded-full bg-gold/15 px-4 py-1.5 text-sm font-semibold text-gold">
+                    <Verified className="h-4 w-4" /> POC-Owned
                   </span>
+                ) : (campaign as any).community_campaign ? (
+                  <span className="flex items-center gap-1.5 rounded-full bg-community/15 px-4 py-1.5 text-sm font-semibold text-community">
+                    <Users className="h-4 w-4" /> Community Campaign
+                  </span>
+                ) : null}
+                {(campaign.is_poc_verified || (campaign as any).community_campaign) && (
+                  <ReportBadgeButton campaignId={campaign.id} isCreator={myProfileData?.profile?.id === campaign.creator_id} />
                 )}
-                {campaign.is_poc_verified && <ReportBadgeButton campaignId={campaign.id} />}
               </div>
+              {campaign.is_poc_verified ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  This campaign is self-verified as Black or POC-owned.
+                </p>
+              ) : (campaign as any).community_campaign ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  This campaign was created by an ally fundraising on behalf of a Black or POC
+                  individual or cause.
+                </p>
+              ) : null}
+
               <h1 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">{campaign.title}</h1>
               {campaign.tagline && (
                 <p className="mt-1.5 text-base font-normal text-muted-foreground">{campaign.tagline}</p>

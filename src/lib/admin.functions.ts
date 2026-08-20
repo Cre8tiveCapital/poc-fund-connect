@@ -40,8 +40,8 @@ export const adminOverview = createServerFn({ method: "GET" })
       supabaseAdmin.from("profiles").select("id, user_id, name, founding_cosigner, founding_cosigner_rate, is_nominator, avatar_url, stripe_account_id, role"),
       supabaseAdmin.from("grants").select("id, amount, approved_at, stripe_transfer_id, campaigns:campaign_id(title)").order("approved_at", { ascending: false }).limit(50),
       supabaseAdmin.from("donations").select("amount, tip_amount, status"),
-      supabaseAdmin.from("campaigns").select("id, title, status, amount_raised, is_poc_verified, creator_id, created_at"),
-      supabaseAdmin.from("badge_reports").select("id, campaign_id, reason, status, created_at"),
+      supabaseAdmin.from("campaigns").select("id, title, status, amount_raised, is_poc_verified, community_campaign, moderation_status, badge_report_count, creator_id, created_at"),
+      supabaseAdmin.from("badge_reports").select("id, campaign_id, reason, note, status, created_at"),
       supabaseAdmin.from("payout_errors").select("id, user_id, kind, amount, error_message, resolved, created_at, context").order("created_at", { ascending: false }).limit(50),
     ]);
 
@@ -83,12 +83,17 @@ export const adminOverview = createServerFn({ method: "GET" })
 
     // Badge report counts per campaign
     const reportCounts = new Map<string, number>();
-    (badgeReports ?? []).forEach((r: any) => {
-      reportCounts.set(r.campaign_id, (reportCounts.get(r.campaign_id) ?? 0) + 1);
-    });
+    const reportDetails = new Map<string, any[]>();
+    (badgeReports ?? [])
+      .filter((r: any) => r.status !== "dismissed")
+      .forEach((r: any) => {
+        reportCounts.set(r.campaign_id, (reportCounts.get(r.campaign_id) ?? 0) + 1);
+        reportDetails.set(r.campaign_id, [...(reportDetails.get(r.campaign_id) ?? []), r]);
+      });
     const campaignsWithReports = (campaigns ?? []).map((c: any) => ({
       ...c,
       report_count: reportCounts.get(c.id) ?? 0,
+      reports: reportDetails.get(c.id) ?? [],
       creator_name: (profiles ?? []).find((p: any) => p.id === c.creator_id)?.name ?? "—",
     }));
 
@@ -238,7 +243,7 @@ export const adminSetCampaignStatus = createServerFn({ method: "POST" })
     return { success: true };
   });
 
-// Remove POC badge
+// Remove a verification badge (POC-Owned or Community Campaign) and notify the creator.
 export const adminRemoveBadge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { campaign_id: string }) =>
@@ -247,8 +252,109 @@ export const adminRemoveBadge = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: campaign, error } = await supabaseAdmin
+      .from("campaigns")
+      .update({
+        is_poc_verified: false,
+        community_campaign: false,
+        moderation_status: "badge_removed",
+      })
+      .eq("id", data.campaign_id)
+      .select("id, title, creator_id")
+      .single();
+    if (error) throw error;
+
+    // Notify the creator at their registered email address.
+    if (campaign) {
+      const { data: profile } = await supabaseAdmin
+        .from("profiles").select("user_id, name").eq("id", campaign.creator_id).single();
+      if (profile?.user_id) {
+        const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(profile.user_id);
+        const email = authUser?.user?.email;
+        if (email) {
+          const { sendEmail } = await import("@/lib/email.server");
+          await sendEmail({
+            to: email,
+            subject: "Your Cosign campaign badge has been reviewed",
+            html: `<p>Hi ${profile.name ?? "there"},</p>
+              <p>After review, the verification badge on your campaign
+              <strong>${campaign.title}</strong> has been removed. Your campaign remains live and
+              can still receive cosigns.</p>
+              <p>If you believe this was a mistake, reply to this message or email
+              <a href="mailto:safety@thecosign.app">safety@thecosign.app</a> to appeal, and a human
+              reviewer will take another look.</p>
+              <p><a href="https://thecosign.app/campaigns/${campaign.id}">View your campaign</a></p>`,
+            reply_to: "safety@thecosign.app",
+          }).catch(() => {});
+        }
+      }
+    }
+
+    await supabaseAdmin.from("audit_log").insert({
+      actor_id: context.userId,
+      event_type: "badge_removed",
+      subject_type: "campaign",
+      subject_id: data.campaign_id,
+      details: {},
+    });
+
+    return { success: true };
+  });
+
+// Dismiss all outstanding badge reports for a campaign without removing the badge.
+export const adminDismissBadgeReports = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { campaign_id: string }) =>
+    z.object({ campaign_id: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
-      .from("campaigns").update({ is_poc_verified: false }).eq("id", data.campaign_id);
+      .from("badge_reports")
+      .update({ status: "dismissed" })
+      .eq("campaign_id", data.campaign_id)
+      .neq("status", "dismissed");
     if (error) throw error;
     return { success: true };
   });
+
+// Restore a badge on a campaign whose badge was previously removed.
+export const adminRestoreBadge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { campaign_id: string; badge: "poc" | "community" }) =>
+    z.object({
+      campaign_id: z.string().uuid(),
+      badge: z.enum(["poc", "community"]),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("campaigns")
+      .update({
+        is_poc_verified: data.badge === "poc",
+        community_campaign: data.badge === "community",
+        moderation_status: "approved",
+      })
+      .eq("id", data.campaign_id);
+    if (error) throw error;
+
+    await supabaseAdmin
+      .from("badge_reports")
+      .update({ status: "dismissed" })
+      .eq("campaign_id", data.campaign_id)
+      .neq("status", "dismissed");
+
+    await supabaseAdmin.from("audit_log").insert({
+      actor_id: context.userId,
+      event_type: "badge_restored",
+      subject_type: "campaign",
+      subject_id: data.campaign_id,
+      details: { badge: data.badge },
+    });
+
+    return { success: true };
+  });
+

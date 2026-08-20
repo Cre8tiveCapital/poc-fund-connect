@@ -3,22 +3,34 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getCampaigns = createServerFn({ method: "GET" })
-  .handler(async () => {
+  .inputValidator((data?: { badge?: "all" | "poc" | "community" }) =>
+    z
+      .object({ badge: z.enum(["all", "poc", "community"]).optional() })
+      .optional()
+      .parse(data ?? {}),
+  )
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
+    // Section 2D — the badge filter is applied in the database query itself,
+    // never client-side over an already-loaded list.
+    let query = supabaseAdmin
       .from("campaigns")
       .select(`
         *,
         creator:profiles!creator_id(id, name, avatar_url, is_poc_verified)
       `)
       .eq("status", "active")
-      .eq("moderation_status", "approved")
+      .eq("moderation_status", "approved");
 
-      .order("created_at", { ascending: false });
+    if (data?.badge === "poc") query = query.eq("is_poc_verified", true);
+    if (data?.badge === "community") query = query.eq("community_campaign", true);
+
+    const { data: rows, error } = await query.order("created_at", { ascending: false });
 
     if (error) throw error;
-    return { campaigns: data ?? [] };
+    return { campaigns: rows ?? [] };
   });
+
 
 export const getCampaign = createServerFn({ method: "GET" })
   .inputValidator((data: { id: string }) => {
@@ -55,6 +67,8 @@ export const createCampaign = createServerFn({ method: "POST" })
     video_url?: string;
     donation_labels?: string[];
     links?: { label: string; url: string }[];
+    poc_verified?: boolean;
+    community_campaign?: boolean;
   }) => {
     return z.object({
       title: z.string().min(1).max(120),
@@ -70,12 +84,24 @@ export const createCampaign = createServerFn({ method: "POST" })
         .array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().url().max(500) }))
         .max(10)
         .optional(),
-    }).parse(data);
+      poc_verified: z.boolean().optional(),
+      community_campaign: z.boolean().optional(),
+    })
+      .refine((d) => !(d.poc_verified && d.community_campaign), {
+        message: "A campaign can be POC-Owned or a Community Campaign, not both.",
+      })
+      .parse(data);
   })
 
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { moderateText } = await import("@/lib/moderation.server");
+
+    // Section 2H — creators must verify their email before publishing.
+    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    if (authUser?.user && !authUser.user.email_confirmed_at) {
+      throw new Error("EMAIL_NOT_VERIFIED");
+    }
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
@@ -114,6 +140,8 @@ export const createCampaign = createServerFn({ method: "POST" })
         gallery: data.gallery ?? [],
         video_url: data.video_url,
         donation_labels: data.donation_labels ?? [],
+        is_poc_verified: data.poc_verified === true,
+        community_campaign: data.community_campaign === true,
         moderation_status: mod.decision === "approved" ? "approved" : "pending",
         creator_id: profile.id,
       })
@@ -136,6 +164,7 @@ export const createCampaign = createServerFn({ method: "POST" })
   });
 
 
+
 export const updateCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: {
@@ -150,6 +179,8 @@ export const updateCampaign = createServerFn({ method: "POST" })
     video_url?: string | null;
     donation_labels?: string[];
     links?: { label: string; url: string }[];
+    poc_verified?: boolean;
+    community_campaign?: boolean;
   }) => {
     return z.object({
       id: z.string().uuid(),
@@ -166,13 +197,41 @@ export const updateCampaign = createServerFn({ method: "POST" })
         .array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().url().max(500) }))
         .max(10)
         .optional(),
-    }).parse(data);
+      poc_verified: z.boolean().optional(),
+      community_campaign: z.boolean().optional(),
+    })
+      .refine((d) => !(d.poc_verified && d.community_campaign), {
+        message: "A campaign can be POC-Owned or a Community Campaign, not both.",
+      })
+      .parse(data);
   })
 
 
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { id, ...updates } = data;
+    const { id, poc_verified, community_campaign, ...rest } = data;
+
+    // Section 2G — verification flags are only writable by the campaign's own
+    // creator. The user-scoped client means RLS rejects any other writer, and we
+    // additionally confirm ownership here before touching the badge fields.
+    const updates: any = { ...rest };
+    if (poc_verified !== undefined || community_campaign !== undefined) {
+      const { data: profile } = await supabase
+        .from("profiles").select("id").eq("user_id", context.userId).single();
+      const { data: owned } = await supabase
+        .from("campaigns").select("id, creator_id, moderation_status").eq("id", id).single();
+      if (!profile || !owned || owned.creator_id !== profile.id) {
+        throw new Error("You can only change verification on your own campaign.");
+      }
+      if (owned.moderation_status === "badge_removed") {
+        throw new Error(
+          "This campaign's badge was removed by our safety team. Contact safety@thecosign.app to appeal.",
+        );
+      }
+      if (poc_verified !== undefined) updates.is_poc_verified = poc_verified;
+      if (community_campaign !== undefined) updates.community_campaign = community_campaign;
+    }
+
     const { data: campaign, error } = await supabase
       .from("campaigns")
       .update(updates)
@@ -181,6 +240,7 @@ export const updateCampaign = createServerFn({ method: "POST" })
       .single();
     if (error) throw error;
     return { campaign };
+
   });
 
 export const deleteCampaign = createServerFn({ method: "POST" })

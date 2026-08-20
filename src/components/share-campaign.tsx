@@ -27,7 +27,7 @@ export function ShareCampaign({
   });
   const code = data?.referral?.code ?? null;
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://cosign.me";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://thecosign.app";
   const url = useMemo(() => {
     const params = new URLSearchParams();
     if (code) params.set("ref", code);

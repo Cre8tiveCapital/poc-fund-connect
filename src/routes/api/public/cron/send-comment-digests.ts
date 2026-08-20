@@ -90,7 +90,7 @@ export const Route = createFileRoute("/api/public/cron/send-comment-digests")({
                 <p>Hi ${escapeHtml(creator.name ?? "there")},</p>
                 <p><strong>${n}</strong> supporter${n === 1 ? " has" : "s have"} posted on <strong>${escapeHtml(campaign.title)}</strong>.</p>
                 ${items}
-                <p><a href="https://cosign.me/campaigns/${campaign.id}" style="color:#e2a72b;">View the full thread →</a></p>`,
+                <p><a href="https://thecosign.app/campaigns/${campaign.id}" style="color:#e2a72b;">View the full thread →</a></p>`,
             });
             sent += 1;
           } catch (e) {
