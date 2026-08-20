@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const SAFETY_INBOX = "safety@cosign.me";
+const SAFETY_INBOX = "safety@thecosign.app";
 
 async function assertAdmin(context: any) {
   const { data: ok } = await context.supabase.rpc("has_role", {
@@ -176,7 +176,7 @@ export const moderateImageUrl = createServerFn({ method: "POST" })
             <p>The photo you uploaded didn't meet our community guidelines, so we removed it before your campaign went live.</p>
             <p><strong>Why:</strong> ${result.reason || "The image was flagged by our automated safety check."}</p>
             <p>You can upload a replacement image any time from your campaign editor. If you believe this was a mistake, you can
-            <a href="https://cosign.me/appeal">submit an appeal</a>.</p>`,
+            <a href="https://thecosign.app/appeal">submit an appeal</a>.</p>`,
         });
       }
     } else if (result.decision === "flagged" && data.campaign_id) {
@@ -458,7 +458,7 @@ export const adminModerationDecision = createServerFn({ method: "POST" })
           html: `<p>Hi${who.name ? ` ${who.name}` : ""},</p>
             <p>A moderator reviewed your submission and removed it from Cosign.</p>
             ${body}
-            <p>If you think we got this wrong, you can <a href="https://cosign.me/appeal">submit an appeal</a>.</p>`,
+            <p>If you think we got this wrong, you can <a href="https://thecosign.app/appeal">submit an appeal</a>.</p>`,
         });
       }
 

@@ -19,12 +19,12 @@ export const Route = createFileRoute("/trust-and-safety")({
       { property: "og:title", content: "Trust & Safety on Cosign" },
       { property: "og:description", content: "Payments, verification, moderation, and reporting on Cosign." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://cosign.me/trust-and-safety" },
+      { property: "og:url", content: "https://thecosign.app/trust-and-safety" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Trust & Safety on Cosign" },
       { name: "twitter:description", content: "Payments, verification, moderation, and reporting." },
     ],
-    links: [{ rel: "canonical", href: "https://cosign.me/trust-and-safety" }],
+    links: [{ rel: "canonical", href: "https://thecosign.app/trust-and-safety" }],
   }),
   component: TrustPage,
 });
@@ -48,7 +48,7 @@ function TrustPage() {
           frank conversation about racism are not violations.
         </p>
         <h2 className="text-2xl font-semibold text-foreground">Refunds & disputes</h2>
-        <p>Because donations are voluntary contributions, they are generally non-refundable. If you believe a campaign is fraudulent, contact us immediately at safety@cosign.me.</p>
+        <p>Because donations are voluntary contributions, they are generally non-refundable. If you believe a campaign is fraudulent, contact us immediately at safety@thecosign.app.</p>
         <h2 className="text-2xl font-semibold text-foreground">Data protection</h2>
         <p>We store the minimum necessary: your email, your campaigns, and Stripe session identifiers. We do not sell your data.</p>
       </div>

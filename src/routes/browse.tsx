@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CampaignCard } from "@/components/campaign-card";
-import { useCampaigns } from "@/hooks/use-campaigns";
+import { useCampaigns, type BadgeFilter } from "@/hooks/use-campaigns";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search } from "lucide-react";
 import { useState, useMemo } from "react";
@@ -15,20 +15,27 @@ export const Route = createFileRoute("/browse")({
       { property: "og:title", content: "Browse Campaigns — Cosign" },
       { property: "og:description", content: "Discover verified Black and POC-owned fundraisers to support." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://cosign.me/browse" },
+      { property: "og:url", content: "https://thecosign.app/browse" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Browse Campaigns — Cosign" },
       { name: "twitter:description", content: "Discover verified Black and POC-owned fundraisers to support." },
     ],
-    links: [{ rel: "canonical", href: "https://cosign.me/browse" }],
+    links: [{ rel: "canonical", href: "https://thecosign.app/browse" }],
   }),
   component: BrowsePage,
 });
 
 const CATEGORIES = ["All", ...PRESET_CATEGORIES, OTHER_CATEGORY];
 
+const BADGE_FILTERS: { value: BadgeFilter; label: string }[] = [
+  { value: "all", label: "All Campaigns" },
+  { value: "poc", label: "POC-Verified Only" },
+  { value: "community", label: "Community Campaigns" },
+];
+
 function BrowsePage() {
-  const { data, isLoading } = useCampaigns();
+  const [badge, setBadge] = useState<BadgeFilter>("all");
+  const { data, isLoading } = useCampaigns(badge);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
 
@@ -69,6 +76,29 @@ function BrowsePage() {
             />
           </div>
         </div>
+
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Verification filter">
+          {BADGE_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              onClick={() => setBadge(f.value)}
+              aria-pressed={badge === f.value}
+              className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
+                badge === f.value
+                  ? f.value === "poc"
+                    ? "border-gold bg-gold text-gold-foreground"
+                    : f.value === "community"
+                      ? "border-community bg-community text-community-foreground"
+                      : "border-foreground bg-foreground text-background"
+                  : "bg-background text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+
 
         <div className="mt-4 flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => (

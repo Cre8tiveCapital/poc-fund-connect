@@ -156,7 +156,7 @@ export const adminApproveGrant = createServerFn({ method: "POST" })
       });
       try {
         await sendEmail({
-          to: "hello@cosign.me",
+          to: "hello@thecosign.app",
           subject: `[Cosign] Grant transfer failed for ${campaign.title}`,
           html: `<p>Grant of <strong>$${data.amount.toFixed(2)}</strong> to <strong>${campaign.title}</strong> failed.</p>
             <p>Creator: ${creator.name ?? creator.user_id}</p><p>Nomination: ${nom.id}</p><p>Error: <code>${msg}</code></p>`,
@@ -213,7 +213,7 @@ export const adminApproveGrant = createServerFn({ method: "POST" })
             <p>The Cosign community just funded a <strong>$${data.amount.toLocaleString()}</strong> grant for <strong>${campaign.title}</strong>.</p>
             <blockquote style="border-left:3px solid #e2a72b;padding-left:12px;">"${nom.statement}"</blockquote>
             <p>The funds are on their way to your connected Stripe account. From the Cosign team — keep going.</p>
-            <p><a href="https://cosign.me/campaigns/${campaign.id}" style="color:#e2a72b;">View your campaign →</a></p>`,
+            <p><a href="https://thecosign.app/campaigns/${campaign.id}" style="color:#e2a72b;">View your campaign →</a></p>`,
         });
       }
       const { data: nomAuth } = await supabaseAdmin.auth.admin.getUserById(nom.nominator_user_id);

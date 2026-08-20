@@ -1,7 +1,7 @@
 // Resend email helper with a branded template wrapper.
 // No-ops if RESEND_API_KEY isn't set so dev builds don't break.
 
-const FROM_DEFAULT = "Cosign <hello@cosign.me>";
+const FROM_DEFAULT = "Cosign <hello@thecosign.app>";
 
 function wrapHtml(inner: string, opts?: { transactional?: boolean }): string {
   const transactional = opts?.transactional ?? true;
@@ -14,10 +14,10 @@ function wrapHtml(inner: string, opts?: { transactional?: boolean }): string {
           </td></tr>
           <tr><td style="padding:28px 32px;font-size:15px;line-height:1.55;color:#1a1a1a;">${inner}</td></tr>
           <tr><td style="padding:20px 32px;border-top:1px solid #eaeaea;font-size:12px;color:#777;">
-            <a href="https://cosign.me" style="color:#777;text-decoration:none;">cosign.me</a>
+            <a href="https://thecosign.app" style="color:#777;text-decoration:none;">thecosign.app</a>
             &middot; ${transactional
               ? "You're receiving this as a transactional message about your Cosign account and it cannot be unsubscribed from."
-              : `<a href="https://cosign.me/unsubscribe" style="color:#777;">Unsubscribe</a>`}
+              : `<a href="https://thecosign.app/unsubscribe" style="color:#777;">Unsubscribe</a>`}
           </td></tr>
         </table>
       </td></tr>

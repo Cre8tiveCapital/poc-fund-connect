@@ -13,18 +13,19 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Flag, Loader2 } from "lucide-react";
 
-const REASONS = [
-  "Not a POC-owned business",
-  "Misleading representation",
-  "Fraudulent claim",
-  "Other",
-];
+const REASONS = ["Misrepresentation", "Spam", "Other"];
 
-export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
+export function ReportBadgeButton({
+  campaignId,
+  isCreator,
+}: {
+  campaignId: string;
+  isCreator?: boolean;
+}) {
   const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState(REASONS[0]);
@@ -32,7 +33,8 @@ export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
   const [submitting, setSubmitting] = useState(false);
   const reportFn = useServerFn(reportBadge);
 
-  if (!isAuthenticated) return null;
+  // Only signed-in users who are not the campaign creator can report a badge.
+  if (!isAuthenticated || isCreator) return null;
 
   const submit = async () => {
     setSubmitting(true);
@@ -40,7 +42,10 @@ export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
       await reportFn({
         data: { campaign_id: campaignId, reason, note: note || undefined },
       });
-      toast.success("Thanks — our safety team will review this badge.");
+      // Never surface the running report total to the reporter.
+      toast.success(
+        "Your report has been received. Our team reviews all reports within 48 hours.",
+      );
       setOpen(false);
       setNote("");
     } catch (err: any) {
@@ -57,14 +62,14 @@ export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
           type="button"
           className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
         >
-          <Flag className="h-3 w-3" /> Report badge
+          <Flag className="h-3 w-3" /> Report Badge
         </button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Report POC-Verified badge</DialogTitle>
+          <DialogTitle>Report this badge</DialogTitle>
           <DialogDescription>
-            Help us keep the POC-Verified badge trustworthy. Reports go to our safety team.
+            Help us keep verification badges trustworthy. Reports go to our safety team.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -82,13 +87,15 @@ export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
             </select>
           </div>
           <div>
-            <Label htmlFor="br-note">Additional context (optional)</Label>
-            <Input
+            <Label htmlFor="br-note">Notes (optional)</Label>
+            <Textarea
               id="br-note"
+              rows={4}
               value={note}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={(e) => setNote(e.target.value.slice(0, 500))}
               maxLength={500}
             />
+            <p className="mt-1 text-xs text-muted-foreground">{note.length}/500</p>
           </div>
         </div>
         <DialogFooter>
@@ -96,7 +103,7 @@ export function ReportBadgeButton({ campaignId }: { campaignId: string }) {
             Cancel
           </Button>
           <Button onClick={submit} disabled={submitting}>
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit report"}
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Report"}
           </Button>
         </DialogFooter>
       </DialogContent>

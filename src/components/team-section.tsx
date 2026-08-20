@@ -40,7 +40,7 @@ export function TeamSection({
   });
 
   const members = data?.members ?? [];
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://cosign.me";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://thecosign.app";
   const inviteUrl = invite ? `${origin}/join-team/${invite}` : null;
 
   const enable = async (next: boolean) => {

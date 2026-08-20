@@ -8,12 +8,12 @@ export const Route = createFileRoute("/terms")({
       { property: "og:title", content: "Terms of Service — Cosign" },
       { property: "og:description", content: "The terms governing use of Cosign." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://cosign.me/terms" },
+      { property: "og:url", content: "https://thecosign.app/terms" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Terms of Service — Cosign" },
       { name: "twitter:description", content: "The terms governing use of Cosign." },
     ],
-    links: [{ rel: "canonical", href: "https://cosign.me/terms" }],
+    links: [{ rel: "canonical", href: "https://thecosign.app/terms" }],
   }),
   component: TermsPage,
 });
@@ -35,7 +35,7 @@ function TermsPage() {
         <h2 className="text-2xl font-semibold text-foreground">Changes to these terms</h2>
         <p>We may update these terms at any time. Continued use of the platform after changes are posted constitutes your acceptance of the updated terms. We'll notify registered users of significant changes by email.</p>
         <h2 className="text-2xl font-semibold text-foreground">Contact</h2>
-        <p>Questions? Email <a className="text-primary hover:underline" href="mailto:legal@cosign.me">legal@cosign.me</a>.</p>
+        <p>Questions? Email <a className="text-primary hover:underline" href="mailto:legal@thecosign.app">legal@thecosign.app</a>.</p>
       </div>
     </div>
   );

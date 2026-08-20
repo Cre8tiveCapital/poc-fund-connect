@@ -393,7 +393,7 @@ export const reportBadge = createServerFn({ method: "POST" })
     z
       .object({
         campaign_id: z.string().uuid(),
-        reason: z.string().min(1).max(80),
+        reason: z.enum(["Misrepresentation", "Spam", "Other"]),
         note: z.string().max(500).optional(),
       })
       .parse(data),
@@ -413,5 +413,44 @@ export const reportBadge = createServerFn({ method: "POST" })
       note: data.note,
     });
     if (error) throw error;
+
+    // Server-side escalation: three or more open reports alert Trust & Safety.
+    // badge_report_count itself is maintained atomically by a database trigger.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: reports } = await supabaseAdmin
+      .from("badge_reports")
+      .select("reason, note, created_at, status")
+      .eq("campaign_id", data.campaign_id);
+    const open = (reports ?? []).filter((r: any) => r.status !== "dismissed");
+
+    if (open.length >= 3) {
+      const { data: campaign } = await supabaseAdmin
+        .from("campaigns")
+        .select("id, title, creator_id")
+        .eq("id", data.campaign_id)
+        .single();
+      if (campaign) {
+        const { sendEmail } = await import("@/lib/email.server");
+        const rows = open
+          .map(
+            (r: any) =>
+              `<li><strong>${r.reason}</strong>${r.note ? ` — ${String(r.note).slice(0, 500)}` : ""}</li>`,
+          )
+          .join("");
+        await sendEmail({
+          to: "safety@thecosign.app",
+          subject: `Badge Report Alert: Campaign ${campaign.title} has received 3 or more reports`,
+          html: `<p>A campaign badge has reached the report threshold.</p>
+            <p><strong>Campaign ID:</strong> ${campaign.id}<br/>
+            <strong>Title:</strong> ${campaign.title}<br/>
+            <strong>Creator ID:</strong> ${campaign.creator_id}<br/>
+            <strong>Total open reports:</strong> ${open.length}</p>
+            <p><strong>Reasons and notes:</strong></p><ul>${rows}</ul>
+            <p><a href="https://thecosign.app/admin">Open the admin panel</a></p>`,
+        }).catch(() => {});
+      }
+    }
+
     return { success: true };
   });
+

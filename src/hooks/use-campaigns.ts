@@ -3,13 +3,16 @@ import { getCampaigns, getCampaign, getMyCampaigns, getMyProfile } from "@/lib/c
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 
-export function useCampaigns() {
+export type BadgeFilter = "all" | "poc" | "community";
+
+export function useCampaigns(badge: BadgeFilter = "all") {
   const fetchCampaigns = useServerFn(getCampaigns);
   return useQuery({
-    queryKey: ["campaigns"],
-    queryFn: () => fetchCampaigns(),
+    queryKey: ["campaigns", badge],
+    queryFn: () => fetchCampaigns({ data: { badge } }),
   });
 }
+
 
 export function useCampaign(id: string) {
   const fetchCampaign = useServerFn(getCampaign);

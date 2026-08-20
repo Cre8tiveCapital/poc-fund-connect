@@ -66,7 +66,7 @@ export const Route = createFileRoute("/api/public/cron/process-payouts")({
                   html: `<h2>Your earnings are ready to pay out</h2>
                     <p>Hi ${profile?.name ?? "there"},</p>
                     <p>You've accumulated <strong>$${v.total.toFixed(2)}</strong> in referral earnings, but we can't send them until you connect a Stripe account to receive payouts.</p>
-                    <p><a href="https://cosign.me/dashboard?tab=ripple" style="display:inline-block;background:#e2a72b;color:#111;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Connect Stripe</a></p>
+                    <p><a href="https://thecosign.app/dashboard?tab=ripple" style="display:inline-block;background:#e2a72b;color:#111;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Connect Stripe</a></p>
                     <p style="color:#777;font-size:13px;">Payouts run on the 1st of each month for balances over $10.</p>`,
                 });
               } catch (e) {
@@ -137,7 +137,7 @@ export const Route = createFileRoute("/api/public/cron/process-payouts")({
             });
             try {
               await sendEmail({
-                to: "hello@cosign.me",
+                to: "hello@thecosign.app",
                 subject: `[Cosign] Payout failed for user ${uid}`,
                 html: `<p>Referral payout failed for user <code>${uid}</code>.</p>
                   <p>Amount: <strong>$${v.total.toFixed(2)}</strong></p>

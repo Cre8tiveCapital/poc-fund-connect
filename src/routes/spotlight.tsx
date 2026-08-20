@@ -19,7 +19,7 @@ export const Route = createFileRoute("/spotlight")({
         content: "Viral messages of support from across every Cosign campaign.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://cosign.me/spotlight" },
+      { property: "og:url", content: "https://thecosign.app/spotlight" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Community Spotlight — Cosign" },
       {
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/spotlight")({
         content: "Viral messages of support from across every Cosign campaign.",
       },
     ],
-    links: [{ rel: "canonical", href: "https://cosign.me/spotlight" }],
+    links: [{ rel: "canonical", href: "https://thecosign.app/spotlight" }],
   }),
   component: SpotlightPage,
 });

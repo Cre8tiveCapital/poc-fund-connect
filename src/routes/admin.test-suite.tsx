@@ -146,7 +146,7 @@ function Inner() {
               disabled={!chosenCampaign || busy === "reports"}
               onClick={() => run("reports", () => reportFn({ data: { campaign_id: chosenCampaign, count: 3 } }))}
             >{busy === "reports" ? "…" : "File 3 reports"}</Button>
-            <p className="mt-2 text-xs text-muted-foreground">Fires safety@cosign.me alert when total ≥ 3.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Fires safety@thecosign.app alert when total ≥ 3.</p>
           </CardContent>
         </Card>
 
