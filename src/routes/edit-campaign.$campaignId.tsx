@@ -327,8 +327,15 @@ function EditCampaignPage() {
             />
           </div>
 
+          <BadgeSelect
+            value={badgeChoice}
+            onChange={setBadgeChoice}
+            locked={(data?.campaign as any)?.moderation_status === "badge_removed"}
+          />
+
           <div className="space-y-3">
             <Label>Additional Links (optional)</Label>
+
             {links.length > 0 && (
               <div className="space-y-3">
                 {links.map((link, i) => (
