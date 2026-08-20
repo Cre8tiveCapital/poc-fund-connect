@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   isAdmin, adminOverview, adminRunPayouts, adminRetryPayoutError,
-  adminSetCampaignStatus, adminRemoveBadge,
+  adminSetCampaignStatus, adminRemoveBadge, adminRestoreBadge, adminDismissBadgeReports,
 } from "@/lib/admin.functions";
 import {
   adminListNominations, adminApproveGrant, adminRejectNomination,
@@ -60,6 +60,8 @@ function AdminInner() {
   const retryFn = useServerFn(adminRetryPayoutError);
   const setStatusFn = useServerFn(adminSetCampaignStatus);
   const removeBadgeFn = useServerFn(adminRemoveBadge);
+  const restoreBadgeFn = useServerFn(adminRestoreBadge);
+  const dismissReportsFn = useServerFn(adminDismissBadgeReports);
   const modQueueFn = useServerFn(adminModerationQueue);
   const modDecideFn = useServerFn(adminModerationDecision);
   const appealsFn = useServerFn(adminListAppeals);
