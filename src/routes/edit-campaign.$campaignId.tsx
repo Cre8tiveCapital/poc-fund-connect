@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, Plus, Save, Upload, X } from "lucide-react";
+import { BadgeSelect, type BadgeChoice } from "@/components/badge-select";
 import { PRESET_CATEGORIES, parseCampaignLinks } from "@/lib/campaign-content";
 
 
@@ -62,6 +63,7 @@ function EditCampaignPage() {
   const [videoUrl, setVideoUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [badgeChoice, setBadgeChoice] = useState<BadgeChoice>("none");
 
   useEffect(() => {
     const c = data?.campaign;
@@ -76,6 +78,7 @@ function EditCampaignPage() {
     const g = Array.isArray(c.gallery) ? (c.gallery as string[]) : [];
     setGallery(g);
     setVideoUrl(c.video_url ?? "");
+    setBadgeChoice(c.is_poc_verified ? "poc" : (c as any).community_campaign ? "community" : "none");
   }, [data]);
 
 
@@ -163,6 +166,8 @@ function EditCampaignPage() {
           gallery,
           links: cleanLinks,
           video_url: videoUrl || null,
+          poc_verified: badgeChoice === "poc",
+          community_campaign: badgeChoice === "community",
         },
       });
 
