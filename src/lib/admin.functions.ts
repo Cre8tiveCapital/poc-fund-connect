@@ -40,8 +40,8 @@ export const adminOverview = createServerFn({ method: "GET" })
       supabaseAdmin.from("profiles").select("id, user_id, name, founding_cosigner, founding_cosigner_rate, is_nominator, avatar_url, stripe_account_id, role"),
       supabaseAdmin.from("grants").select("id, amount, approved_at, stripe_transfer_id, campaigns:campaign_id(title)").order("approved_at", { ascending: false }).limit(50),
       supabaseAdmin.from("donations").select("amount, tip_amount, status"),
-      supabaseAdmin.from("campaigns").select("id, title, status, amount_raised, is_poc_verified, creator_id, created_at"),
-      supabaseAdmin.from("badge_reports").select("id, campaign_id, reason, status, created_at"),
+      supabaseAdmin.from("campaigns").select("id, title, status, amount_raised, is_poc_verified, community_campaign, moderation_status, badge_report_count, creator_id, created_at"),
+      supabaseAdmin.from("badge_reports").select("id, campaign_id, reason, note, status, created_at"),
       supabaseAdmin.from("payout_errors").select("id, user_id, kind, amount, error_message, resolved, created_at, context").order("created_at", { ascending: false }).limit(50),
     ]);
 
@@ -83,12 +83,17 @@ export const adminOverview = createServerFn({ method: "GET" })
 
     // Badge report counts per campaign
     const reportCounts = new Map<string, number>();
-    (badgeReports ?? []).forEach((r: any) => {
-      reportCounts.set(r.campaign_id, (reportCounts.get(r.campaign_id) ?? 0) + 1);
-    });
+    const reportDetails = new Map<string, any[]>();
+    (badgeReports ?? [])
+      .filter((r: any) => r.status !== "dismissed")
+      .forEach((r: any) => {
+        reportCounts.set(r.campaign_id, (reportCounts.get(r.campaign_id) ?? 0) + 1);
+        reportDetails.set(r.campaign_id, [...(reportDetails.get(r.campaign_id) ?? []), r]);
+      });
     const campaignsWithReports = (campaigns ?? []).map((c: any) => ({
       ...c,
       report_count: reportCounts.get(c.id) ?? 0,
+      reports: reportDetails.get(c.id) ?? [],
       creator_name: (profiles ?? []).find((p: any) => p.id === c.creator_id)?.name ?? "—",
     }));
 
