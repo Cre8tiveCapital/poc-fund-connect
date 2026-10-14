@@ -122,7 +122,7 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
       // Card unlocks Apple Pay / Google Pay wallets automatically.
       // PayPal is added explicitly. Stripe Link is intentionally omitted
       // so saved bank accounts from other sites don't appear.
-      payment_method_types: ["card", "paypal"],
+      payment_method_types: ["card"],
       line_items,
       customer_email: data.donor_email,
       success_url: `${origin}/donation-success?session_id={CHECKOUT_SESSION_ID}`,
@@ -170,7 +170,7 @@ export const createPlatformCheckout = createServerFn({ method: "POST" })
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      payment_method_types: ["card", "paypal"],
+      payment_method_types: ["card"],
       customer_email: data.donor_email,
       line_items: [
         {

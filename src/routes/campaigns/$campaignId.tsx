@@ -80,7 +80,7 @@ export const Route = createFileRoute("/campaigns/$campaignId")({
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="text-center">
         <h1 className="text-2xl font-bold text-foreground">Something went wrong</h1>
-        <p className="mt-2 text-muted-foreground">{error.message}</p>
+        <p className="mt-2 text-muted-foreground">{(error as Error)?.message}</p>
         <Link to="/browse" className="mt-4 inline-block text-primary hover:underline">Back to browse</Link>
       </div>
     </div>
