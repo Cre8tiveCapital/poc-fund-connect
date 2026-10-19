@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Verified, Heart, Users, Calendar, Target, Pencil } from "lucide-react";
 import { useMemo, useState } from "react";
+import { donationAmountSchema, DONATION_AMOUNT_ERROR, MIN_DONATION_AMOUNT, MAX_DONATION_AMOUNT } from "@/lib/donation-validation";
 
 interface DonationSectionProps {
   campaign: {
@@ -69,6 +70,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
 
 
   const donationAmount = Math.max(0, Number(amount) || 0);
+  const validAmount = donationAmountSchema.safeParse(donationAmount).success;
 
   const tipAmount = useMemo(() => {
     if (!tipEnabled) return 0;
@@ -80,7 +82,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (donationAmount < 1) return;
+    if (!validAmount) return;
     setLoading(true);
     try {
       await onCheckout({
@@ -189,13 +191,18 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
             <Input
               id="custom-amount"
               type="number"
-              min="1"
+              min={MIN_DONATION_AMOUNT}
+              max={MAX_DONATION_AMOUNT}
+              step="0.01"
+              aria-invalid={!validAmount}
+              aria-describedby={!validAmount ? "donation-amount-error" : undefined}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="pl-7"
               required
             />
           </div>
+          {!validAmount && <p id="donation-amount-error" role="alert" className="mt-2 text-sm text-destructive">{DONATION_AMOUNT_ERROR}</p>}
         </div>
 
         {/* Platform tip */}
@@ -294,7 +301,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
           </div>
         </div>
 
-        <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || donationAmount < 1}>
+        <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || !validAmount}>
           <Heart className="h-4 w-4" />
           {loading
             ? "Redirecting to checkout..."

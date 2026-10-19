@@ -1,20 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-
-const checkoutInput = z.object({
-  return_origin: z.string().url().max(255),
-  campaign_id: z.string().uuid(),
-  amount: z.number().min(1).max(1000000),
-  tip_amount: z.number().min(0).max(1000000),
-  donor_name: z.string().min(1).max(100),
-  donor_email: z.string().email().max(255),
-  message: z.string().max(500).optional(),
-  is_anonymous: z.boolean().optional(),
-  show_amount: z.boolean().optional(),
-  team_member_id: z.string().uuid().optional(),
-  ref_code: z.string().min(3).max(32).optional(),
-});
+import { checkoutInput, platformInput } from "@/lib/donation-validation";
 
 
 export const createDonationCheckout = createServerFn({ method: "POST" })
@@ -149,13 +136,6 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
     if (!session.url) throw new Error("Stripe did not return a checkout URL");
     return { url: session.url };
   });
-
-const platformInput = z.object({
-  return_origin: z.string().url().max(255),
-  amount: z.number().min(1).max(1000000),
-  donor_name: z.string().min(1).max(100),
-  donor_email: z.string().email().max(255),
-});
 
 export const createPlatformCheckout = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof platformInput>) => platformInput.parse(d))
