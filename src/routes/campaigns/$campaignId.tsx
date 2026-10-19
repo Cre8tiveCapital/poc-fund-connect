@@ -136,6 +136,7 @@ function CampaignDetailPage() {
     try {
       const { url } = await checkoutFn({
         data: {
+          return_origin: window.location.origin,
           campaign_id: campaignId,
           ref_code: refCode,
           team_member_id: teamMemberId,
@@ -147,7 +148,7 @@ function CampaignDetailPage() {
       const inIframe = window.top && window.top !== window.self;
       if (inIframe) {
         try {
-          window.top!.location.href = url;
+          if (window.top) window.top.location.href = url;
         } catch {
           const win = window.open(url, "_blank", "noopener,noreferrer");
           if (!win) {

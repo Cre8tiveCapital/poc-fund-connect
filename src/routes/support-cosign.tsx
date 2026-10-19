@@ -46,10 +46,10 @@ function SupportCosignPage() {
     if (!amt || amt < 1) return;
     setLoading(true);
     try {
-      const { url } = await checkout({ data: { amount: amt, donor_name: name, donor_email: email } });
+      const { url } = await checkout({ data: { return_origin: window.location.origin, amount: amt, donor_name: name, donor_email: email } });
       const inIframe = window.top && window.top !== window.self;
       if (inIframe) {
-        try { window.top!.location.href = url; }
+        try { if (window.top) window.top.location.href = url; }
         catch { window.open(url, "_blank", "noopener,noreferrer"); }
       } else {
         window.location.href = url;

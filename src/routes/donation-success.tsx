@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCheckoutResult } from "@/lib/checkout.functions";
 import { CheckCircle2, Heart, Loader2 } from "lucide-react";
+import { useEffect } from "react";
 import { z } from "zod";
 
 const search = z.object({ session_id: z.string().optional() });
@@ -11,7 +12,12 @@ export const Route = createFileRoute("/donation-success")({
   validateSearch: (s) => search.parse(s),
   head: () => ({
     meta: [
-      { title: "Thank you — Cosign" },
+      { title: "Donation confirmation — Cosign" },
+      { name: "description", content: "Check your Cosign donation confirmation and receipt." },
+      { property: "og:title", content: "Donation confirmation — Cosign" },
+      { property: "og:description", content: "Your Cosign donation confirmation and receipt." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -21,14 +27,24 @@ export const Route = createFileRoute("/donation-success")({
 function SuccessPage() {
   const { session_id } = Route.useSearch();
   const fetchResult = useServerFn(getCheckoutResult);
+  const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["checkout-result", session_id],
-    queryFn: () => fetchResult({ data: { session_id: session_id! } }),
+    queryFn: () => {
+      if (!session_id) throw new Error("Missing checkout session");
+      return fetchResult({ data: { session_id } });
+    },
     enabled: !!session_id,
     refetchInterval: (q) =>
       q.state.data?.donation?.status === "paid" ? false : 1500,
   });
+
+  useEffect(() => {
+    if (data?.donation?.status === "paid") void queryClient.invalidateQueries({ predicate: q => q.queryKey[0] !== "checkout-result" });
+  }, [data?.donation?.status, queryClient]);
+
+  if (isError) return <div className="mx-auto max-w-xl px-4 py-20 text-center"><h1 className="text-2xl font-bold">Payment confirmation unavailable</h1><p className="mt-3 text-muted-foreground">Do not pay again. Please refresh to check your receipt.</p></div>;
 
   if (!session_id) {
     return (
