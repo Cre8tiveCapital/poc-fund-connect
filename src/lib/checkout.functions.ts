@@ -1,12 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { checkoutInput, platformInput } from "@/lib/donation-validation";
+import { calculatePaymentAmounts, checkoutInput, platformInput } from "@/lib/donation-validation";
 
 
 export const createDonationCheckout = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof checkoutInput>) => checkoutInput.parse(d))
   .handler(async ({ data }) => {
+    // Only the donor's choices are inputs. Browser tip/total/cents fields are stripped.
+    const payment = calculatePaymentAmounts(data.amount, data.tip_percent);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const Stripe = (await import("stripe")).default;
 
@@ -50,8 +52,8 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
       .from("donations")
       .insert({
         campaign_id: data.campaign_id,
-        amount: data.amount,
-        tip_amount: data.tip_amount,
+        amount: payment.amount,
+        tip_amount: payment.tipAmount,
         donor_name: data.donor_name,
         donor_email: data.donor_email,
         message: data.message,
@@ -81,7 +83,7 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
         quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: Math.round(data.amount * 100),
+          unit_amount: payment.donationCents,
           product_data: {
             name: `Donation: ${campaign.title}`,
             description: "100% goes to the campaign creator",
@@ -90,12 +92,12 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
       },
     ];
 
-    if (data.tip_amount > 0) {
+    if (payment.tipCents > 0) {
       line_items.push({
         quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: Math.round(data.tip_amount * 100),
+          unit_amount: payment.tipCents,
           product_data: {
             name: "Platform tip (Cosign)",
             description: "Supports the platform that makes this possible",
@@ -117,8 +119,10 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
       metadata: {
         donation_id: pending.id,
         campaign_id: data.campaign_id,
-        donation_amount_cents: String(Math.round(data.amount * 100)),
-        tip_amount_cents: String(Math.round(data.tip_amount * 100)),
+        donation_amount_cents: String(payment.donationCents),
+        tip_amount_cents: String(payment.tipCents),
+        tip_percent: String(data.tip_percent),
+        total_amount_cents: String(payment.totalCents),
         referral_code: (() => {
           const cookie = getRequestHeader("cookie") ?? "";
           const m = cookie.match(/(?:^|;\s*)cosign_ref=([a-z0-9]+)/i);
@@ -140,6 +144,7 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
 export const createPlatformCheckout = createServerFn({ method: "POST" })
   .inputValidator((d: z.infer<typeof platformInput>) => platformInput.parse(d))
   .handler(async ({ data }) => {
+    const payment = calculatePaymentAmounts(data.amount, 0);
     const Stripe = (await import("stripe")).default;
     const secret = process.env.STRIPE_SECRET_KEY;
     if (!secret) throw new Error("Stripe is not configured");
@@ -157,7 +162,7 @@ export const createPlatformCheckout = createServerFn({ method: "POST" })
           quantity: 1,
           price_data: {
             currency: "usd",
-            unit_amount: Math.round(data.amount * 100),
+            unit_amount: payment.donationCents,
             product_data: {
               name: "Support Cosign",
               description: "Keeps the platform free for creators and donors.",

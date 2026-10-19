@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Verified, Heart, Users, Calendar, Target, Pencil } from "lucide-react";
 import { useMemo, useState } from "react";
-import { donationAmountSchema, DONATION_AMOUNT_ERROR, MIN_DONATION_AMOUNT, MAX_DONATION_AMOUNT } from "@/lib/donation-validation";
+import { calculatePaymentAmounts, tipPercentSchema, donationAmountSchema, DONATION_AMOUNT_ERROR, MIN_DONATION_AMOUNT, MAX_DONATION_AMOUNT } from "@/lib/donation-validation";
 
 interface DonationSectionProps {
   campaign: {
@@ -29,7 +29,7 @@ interface DonationSectionProps {
 
   onCheckout: (data: {
     amount: number;
-    tip_amount: number;
+    tip_percent: number;
     donor_name: string;
     donor_email: string;
     message?: string;
@@ -72,22 +72,24 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   const donationAmount = Math.max(0, Number(amount) || 0);
   const validAmount = donationAmountSchema.safeParse(donationAmount).success;
 
-  const tipAmount = useMemo(() => {
-    if (!tipEnabled) return 0;
-    return Math.round(donationAmount * (tipPercent / 100) * 100) / 100;
-  }, [tipEnabled, tipPercent, donationAmount]);
-  const total = donationAmount + tipAmount;
+  const selectedTipPercent = tipEnabled ? tipPercent : 0;
+  const validTip = tipPercentSchema.safeParse(selectedTipPercent).success;
+  const preview = validAmount && validTip
+    ? calculatePaymentAmounts(donationAmount, selectedTipPercent)
+    : null;
+  const tipAmount = preview?.tipAmount ?? 0;
+  const total = preview ? preview.totalCents / 100 : donationAmount;
 
   const progress = fundingProgress(Number(campaign.amount_raised), Number(campaign.goal_amount));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validAmount) return;
+    if (!validAmount || !validTip) return;
     setLoading(true);
     try {
       await onCheckout({
         amount: donationAmount,
-        tip_amount: tipAmount,
+        tip_percent: selectedTipPercent,
         donor_name: donorName,
         donor_email: donorEmail,
         message: message || undefined,
@@ -233,7 +235,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
                           max={100}
                           step="0.5"
                           value={tipPercent}
-                          onChange={(e) => setTipPercent(Math.max(0, Number(e.target.value) || 0))}
+                          onChange={(e) => setTipPercent(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
                           onBlur={() => setEditingTip(false)}
                           autoFocus
                           className="h-8 w-20 pr-6"
@@ -301,7 +303,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
           </div>
         </div>
 
-        <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || !validAmount}>
+        <Button type="submit" className="mt-4 w-full gap-2" disabled={loading || !validAmount || !validTip}>
           <Heart className="h-4 w-4" />
           {loading
             ? "Redirecting to checkout..."

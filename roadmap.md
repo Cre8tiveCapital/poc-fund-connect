@@ -2,3 +2,5 @@
 - [x] Share verified, idempotent confirmation between Stripe callbacks and the receipt page.
 - [x] Verify existing real test payments and campaign totals ($60, two donors).
 - [x] Enforce inclusive donation boundaries on forms and checkout; boundary tests pass and campaign/support forms block invalid amounts, without changing existing payments.
+- [ ] Calculate donation cents, percentage tips and totals on the server for every checkout.
+- [ ] Verify tampered browser-calculated amounts cannot change Stripe's charge.

@@ -1,5 +1,6 @@
 # Architecture rules
 - Donation forms and checkout validators share a browser-safe validation module so every payment entry point enforces the same donation boundaries before creating records or Stripe sessions.
+- Checkout accepts donor-selected amounts and tip percentages, strips client-calculated monetary fields, and independently derives integer-cent donation, tip and total values through the shared calculation module; records, Stripe line items and metadata use only those results to prevent charge tampering.
 - Campaign funding displays share a precise percentage formatter; progress bars expose actual values and a minimum visible fill for positive funding, so small donations never appear unfunded.
 - Checkout return URLs use a validated browser-origin value rather than proxy request headers, so preview payments return to the originating site.
 - Verified Stripe sessions share one server-only confirmation helper; donation status and campaign totals finalize atomically through a service-role-only RPC to avoid duplicate credits.
