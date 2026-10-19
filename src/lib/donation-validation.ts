@@ -8,11 +8,26 @@ export const donationAmountSchema = z.number().finite()
   .min(MIN_DONATION_AMOUNT, DONATION_AMOUNT_ERROR)
   .max(MAX_DONATION_AMOUNT, DONATION_AMOUNT_ERROR);
 
+export const tipPercentSchema = z.number().finite().min(0).max(100);
+
+/** Browser previews may use this, but checkout must independently calculate it. */
+export function calculatePaymentAmounts(amount: number, tipPercent: number) {
+  const donationCents = Math.round((donationAmountSchema.parse(amount) + Number.EPSILON) * 100);
+  const tipCents = Math.round(donationCents * tipPercentSchema.parse(tipPercent) / 100);
+  return {
+    donationCents,
+    tipCents,
+    totalCents: donationCents + tipCents,
+    amount: donationCents / 100,
+    tipAmount: tipCents / 100,
+  };
+}
+
 export const checkoutInput = z.object({
   return_origin: z.string().url().max(255),
   campaign_id: z.string().uuid(),
   amount: donationAmountSchema,
-  tip_amount: z.number().min(0).max(1000000),
+  tip_percent: tipPercentSchema,
   donor_name: z.string().min(1).max(100),
   donor_email: z.string().email().max(255),
   message: z.string().max(500).optional(),

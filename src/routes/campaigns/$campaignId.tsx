@@ -126,7 +126,7 @@ function CampaignDetailPage() {
 
   const handleCheckout = async (donationData: {
     amount: number;
-    tip_amount: number;
+    tip_percent: number;
     donor_name: string;
     donor_email: string;
     message?: string;
