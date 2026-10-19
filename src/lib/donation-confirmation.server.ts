@@ -10,12 +10,15 @@ export async function finalizeDonationSession(session: Stripe.Checkout.Session) 
 
         const { data: donation } = await supabaseAdmin
           .from("donations")
-          .select("id, campaign_id, amount, status, message, is_anonymous, donor_name, donor_email, team_member_id, campaign_referral_id")
+          .select("id, campaign_id, amount, tip_amount, status, message, is_anonymous, donor_name, donor_email, team_member_id, campaign_referral_id")
           .eq("id", donationId)
           .single();
 
         if (!donation || donation.status === "paid") {
           return;
+        }
+        if (session.currency !== "usd" || session.amount_total !== Math.round((Number(donation.amount) + Number(donation.tip_amount)) * 100)) {
+          throw new Error("Payment amount does not match donation");
         }
 
         const resolvedName = session.customer_details?.name ?? donation.donor_name;
@@ -23,7 +26,7 @@ export async function finalizeDonationSession(session: Stripe.Checkout.Session) 
 
         const { data: finalized, error: finalizeError } = await supabaseAdmin.rpc("finalize_stripe_donation", {
           _donation_id: donationId, _session_id: session.id,
-          _name: resolvedName ?? null, _email: resolvedEmail,
+          _name: resolvedName ?? "Supporter", _email: resolvedEmail ?? "",
         });
         if (finalizeError) throw new Error("Could not confirm donation");
         if (!finalized) return;
