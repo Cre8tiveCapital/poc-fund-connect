@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Progress } from "@/components/ui/progress";
+import { fundingProgress } from "@/lib/funding-progress";
 import { Badge } from "@/components/ui/badge";
 import { Verified, Users } from "lucide-react";
 
@@ -26,10 +27,7 @@ interface CampaignCardProps {
 }
 
 export function CampaignCard({ campaign }: CampaignCardProps) {
-  const percent = Math.min(
-    Math.round((Number(campaign.amount_raised) / Number(campaign.goal_amount)) * 100),
-    100
-  );
+  const progress = fundingProgress(Number(campaign.amount_raised), Number(campaign.goal_amount));
 
   return (
     <Link
@@ -82,7 +80,7 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
         </p>
 
         <div className="mt-4 space-y-2">
-          <Progress value={percent} className="h-1.5" />
+          <Progress value={progress.value} className="h-1.5" />
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-primary">${Number(campaign.amount_raised).toLocaleString()}</span>
             <span className="text-muted-foreground">of ${Number(campaign.goal_amount).toLocaleString()}</span>
@@ -90,7 +88,7 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
         </div>
 
         <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{percent}% funded</span>
+          <span>{progress.label}% funded</span>
           <span>{campaign.donor_count} donor{campaign.donor_count !== 1 ? "s" : ""}</span>
         </div>
       </div>
