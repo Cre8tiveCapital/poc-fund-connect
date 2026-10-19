@@ -88,12 +88,12 @@ function TeamMemberPage() {
   }) => {
     try {
       const { url } = await checkoutFn({
-        data: { campaign_id: campaign.id, team_member_id: memberId, ...donationData },
+        data: { return_origin: window.location.origin, campaign_id: campaign.id, team_member_id: memberId, ...donationData },
       });
       const inIframe = window.top && window.top !== window.self;
       if (inIframe) {
         try {
-          window.top!.location.href = url;
+          if (window.top) window.top.location.href = url;
         } catch {
           window.open(url, "_blank", "noopener,noreferrer");
         }

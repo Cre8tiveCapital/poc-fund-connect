@@ -1255,6 +1255,15 @@ export type Database = {
     }
     Functions: {
       decrement_fund_balance: { Args: { _amount: number }; Returns: boolean }
+      finalize_stripe_donation: {
+        Args: {
+          _donation_id: string
+          _email: string
+          _name: string
+          _session_id: string
+        }
+        Returns: boolean
+      }
       generate_referral_code: { Args: never; Returns: string }
       has_role: {
         Args: {

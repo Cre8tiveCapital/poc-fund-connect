@@ -1,0 +1,3 @@
+- [x] Correct checkout return addresses in campaign, team and platform payments.
+- [x] Share verified, idempotent confirmation between Stripe callbacks and the receipt page.
+- [x] Verify existing real test payments and campaign totals ($60, two donors).

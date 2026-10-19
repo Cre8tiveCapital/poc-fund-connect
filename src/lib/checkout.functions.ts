@@ -3,6 +3,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 const checkoutInput = z.object({
+  return_origin: z.string().url().max(255),
   campaign_id: z.string().uuid(),
   amount: z.number().min(1).max(1000000),
   tip_amount: z.number().min(0).max(1000000),
@@ -78,9 +79,8 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
     if (pErr || !pending) throw new Error("Could not create donation");
 
 
-    const origin =
-      getRequestHeader("origin") ||
-      `https://${getRequestHeader("host") ?? "localhost"}`;
+    const { checkoutReturnOrigin } = await import("@/lib/checkout-origin");
+    const origin = checkoutReturnOrigin(data.return_origin);
 
     const line_items: Array<{
       quantity: number;
@@ -151,6 +151,7 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
   });
 
 const platformInput = z.object({
+  return_origin: z.string().url().max(255),
   amount: z.number().min(1).max(1000000),
   donor_name: z.string().min(1).max(100),
   donor_email: z.string().email().max(255),
@@ -164,9 +165,8 @@ export const createPlatformCheckout = createServerFn({ method: "POST" })
     if (!secret) throw new Error("Stripe is not configured");
     const stripe = new Stripe(secret);
 
-    const origin =
-      getRequestHeader("origin") ||
-      `https://${getRequestHeader("host") ?? "localhost"}`;
+    const { checkoutReturnOrigin } = await import("@/lib/checkout-origin");
+    const origin = checkoutReturnOrigin(data.return_origin);
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
@@ -199,14 +199,20 @@ export const createPlatformCheckout = createServerFn({ method: "POST" })
 
 export const getCheckoutResult = createServerFn({ method: "GET" })
   .inputValidator((d: { session_id: string }) =>
-    z.object({ session_id: z.string().min(1) }).parse(d),
+    z.object({ session_id: z.string().regex(/^cs_(test_|live_)?[A-Za-z0-9]+$/).max(255) }).parse(d),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const Stripe = (await import("stripe")).default;
+    const secret = process.env.STRIPE_SECRET_KEY;
+    if (!secret) throw new Error("Stripe is not configured");
+    const session = await new Stripe(secret).checkout.sessions.retrieve(data.session_id);
+    const { finalizeDonationSession } = await import("@/lib/donation-confirmation.server");
+    await finalizeDonationSession(session);
     const { data: donation } = await supabaseAdmin
       .from("donations")
       .select(
-        "id, amount, tip_amount, donor_name, donor_email, is_anonymous, status, campaign:campaigns(id, title)",
+        "id, amount, tip_amount, is_anonymous, status, campaign:campaigns(id, title)",
       )
       .eq("stripe_session_id", data.session_id)
       .maybeSingle();
