@@ -8,6 +8,13 @@
       "when": 1792001819424,
       "tag": "0000_restore_profiles_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792371177512,
+      "tag": "0001_finalize_stripe_donation_once",
+      "breakpoints": true
     }
   ]
 }
