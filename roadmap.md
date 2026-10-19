@@ -1,3 +1,4 @@
 - [x] Correct checkout return addresses in campaign, team and platform payments.
 - [x] Share verified, idempotent confirmation between Stripe callbacks and the receipt page.
 - [x] Verify existing real test payments and campaign totals ($60, two donors).
+- [x] Enforce inclusive donation boundaries on forms and checkout; boundary tests pass and campaign/support forms block invalid amounts, without changing existing payments.
