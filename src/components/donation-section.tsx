@@ -1,4 +1,5 @@
 import { Progress } from "@/components/ui/progress";
+import { fundingProgress } from "@/lib/funding-progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,10 +76,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   }, [tipEnabled, tipPercent, donationAmount]);
   const total = donationAmount + tipAmount;
 
-  const percent = Math.min(
-    Math.round((Number(campaign.amount_raised) / Number(campaign.goal_amount)) * 100),
-    100,
-  );
+  const progress = fundingProgress(Number(campaign.amount_raised), Number(campaign.goal_amount));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,11 +131,11 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
             <p className="text-sm text-muted-foreground">of ${Number(campaign.goal_amount).toLocaleString("en-US")} goal</p>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold text-foreground">{percent}%</p>
+            <p className="text-2xl font-bold text-foreground">{progress.label}%</p>
             <p className="text-sm text-muted-foreground">funded</p>
           </div>
         </div>
-        <Progress value={percent} className="h-2" />
+        <Progress value={progress.value} className="h-2" />
         <div className="mt-4 flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
             <Users className="h-4 w-4" />
