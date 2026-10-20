@@ -5,3 +5,4 @@
 - [x] Calculate donation cents, percentage tips and totals on the server for every checkout; shared calculation tests pass.
 - [x] Intercept the real donation submission and inject false tip, total and cent amounts; Stripe test checkout still shows US$52.50 for $50 plus 5%. Two unpaid test checkouts were created, with no payments submitted.
 - [x] Run ten concurrent simulated donations against the shared community fund: ten overlapping requests credited $0.25 each from $2.50 tips, balance and lifetime contributions rose from $0.55 to $3.05, and all ten contribution rows were read back. Isolated cancelled test campaign and its records retained; no Stripe payments or emails sent. This verifies the atomic fund RPC, not full Stripe confirmation, whose separate best-effort fund step remains unverified.
+- [ ] Complete an actual Stripe test checkout on an isolated campaign; verify paid donation, campaign total and 10% tip fund credit through the app confirmation flow.
