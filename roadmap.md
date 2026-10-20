@@ -4,3 +4,4 @@
 - [x] Enforce inclusive donation boundaries on forms and checkout; boundary tests pass and campaign/support forms block invalid amounts, without changing existing payments.
 - [x] Calculate donation cents, percentage tips and totals on the server for every checkout; shared calculation tests pass.
 - [x] Intercept the real donation submission and inject false tip, total and cent amounts; Stripe test checkout still shows US$52.50 for $50 plus 5%. Two unpaid test checkouts were created, with no payments submitted.
+- [ ] Run ten concurrent simulated donations against the shared community fund; verify each 10% tip contribution and before/after balance, distinguishing simulation from Stripe confirmation.
