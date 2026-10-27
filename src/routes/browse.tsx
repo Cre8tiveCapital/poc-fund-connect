@@ -94,6 +94,17 @@ function BrowsePage() {
               className="pl-9"
             />
           </div>
+          <label className="sr-only" htmlFor="campaign-sort">Sort campaigns</label>
+          <select
+            id="campaign-sort"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortOption)}
+            className="min-h-11 rounded-full border border-input bg-background px-4 text-sm font-medium text-foreground"
+          >
+            {SORT_OPTIONS.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
+            ))}
+          </select>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Verification filter">
