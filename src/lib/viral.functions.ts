@@ -160,7 +160,7 @@ export const decideViralReview = createServerFn({ method: "POST" })
       const { data: profile } = await supabaseAdmin
         .from("profiles")
         .select("id, user_id, viral_voice_at")
-        .eq("id", comment.author_id)
+        .eq("user_id", comment.author_id)
         .maybeSingle();
       if (profile) {
         if (!profile.viral_voice_at) {

@@ -26,10 +26,10 @@ export const getThread = createServerFn({ method: "GET" })
     if (authorIds.length) {
       const { data: profiles } = await supabaseAdmin
         .from("profiles")
-        .select("id, viral_voice_at")
-        .in("id", authorIds)
+        .select("user_id, viral_voice_at")
+        .in("user_id", authorIds)
         .not("viral_voice_at", "is", null);
-      for (const p of profiles ?? []) viralVoices.add(p.id);
+      for (const p of profiles ?? []) viralVoices.add(p.user_id);
     }
 
     return {
@@ -230,7 +230,7 @@ export const postSupporterMessage = createServerFn({ method: "POST" })
       .from("campaign_comments")
       .insert({
         campaign_id: data.campaign_id,
-        author_id: profile.id,
+        author_id: context.userId,
         author_name: profile.name ?? "Supporter",
         body: data.body,
         kind: "supporter_message",
@@ -298,7 +298,7 @@ export const postCreatorUpdate = createServerFn({ method: "POST" })
       .from("campaign_comments")
       .insert({
         campaign_id: data.campaign_id,
-        author_id: profile.id,
+        author_id: context.userId,
         author_name: profile.name ?? "Creator",
         body: data.body,
         kind: "creator_update",
