@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CampaignCard } from "@/components/campaign-card";
 import { useCampaigns, type BadgeFilter } from "@/hooks/use-campaigns";
 import { Input } from "@/components/ui/input";
-import { Loader2, Search } from "lucide-react";
+import { ChevronDown, Loader2, Search } from "lucide-react";
 import { useState, useMemo } from "react";
 import { PRESET_CATEGORIES, OTHER_CATEGORY, isOtherCategory } from "@/lib/campaign-content";
 
@@ -94,17 +94,20 @@ function BrowsePage() {
               className="pl-9"
             />
           </div>
-          <label className="sr-only" htmlFor="campaign-sort">Sort campaigns</label>
-          <select
-            id="campaign-sort"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortOption)}
-            className="min-h-11 rounded-full border border-input bg-background px-4 text-sm font-medium text-foreground"
-          >
-            {SORT_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
-          </select>
+          <div className="relative">
+            <label className="sr-only" htmlFor="campaign-sort">Sort campaigns</label>
+            <select
+              id="campaign-sort"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortOption)}
+              className="min-h-11 appearance-none rounded-full border border-input bg-background py-2 pl-4 pr-10 text-sm font-medium text-foreground"
+            >
+              {SORT_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value}>{s.label}</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          </div>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Verification filter">
