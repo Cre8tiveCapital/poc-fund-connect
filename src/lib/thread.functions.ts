@@ -379,7 +379,7 @@ export const reportComment = createServerFn({ method: "POST" })
     if (!profile) throw new Error("Profile not found");
     const { error } = await supabase.from("comment_reports").insert({
       comment_id: data.comment_id,
-      reporter_id: profile.id,
+      reporter_id: context.userId,
       reason: data.reason,
       note: data.note,
     });
@@ -408,7 +408,7 @@ export const reportBadge = createServerFn({ method: "POST" })
     if (!profile) throw new Error("Profile not found");
     const { error } = await supabase.from("badge_reports").insert({
       campaign_id: data.campaign_id,
-      reporter_id: profile.id,
+      reporter_id: context.userId,
       reason: data.reason,
       note: data.note,
     });
@@ -437,7 +437,7 @@ export const reportBadge = createServerFn({ method: "POST" })
               `<li><strong>${r.reason}</strong>${r.note ? ` — ${String(r.note).slice(0, 500)}` : ""}</li>`,
           )
           .join("");
-        await sendEmail({
+        const result = await sendEmail({
           to: "safety@thecosign.app",
           subject: `Badge Report Alert: Campaign ${campaign.title} has received 3 or more reports`,
           html: `<p>A campaign badge has reached the report threshold.</p>
@@ -447,7 +447,15 @@ export const reportBadge = createServerFn({ method: "POST" })
             <strong>Total open reports:</strong> ${open.length}</p>
             <p><strong>Reasons and notes:</strong></p><ul>${rows}</ul>
             <p><a href="https://thecosign.app/admin">Open the admin panel</a></p>`,
-        }).catch(() => {});
+        }).catch((e) => ({ sent: false, reason: String(e?.message ?? e) }));
+        // Record every safety-alert attempt so escalation is auditable even if delivery fails.
+        await supabaseAdmin.from("audit_log").insert({
+          event_type: "badge_report_safety_alert",
+          subject_type: "campaign",
+          subject_id: campaign.id,
+          actor_id: context.userId,
+          details: { open_reports: open.length, ...result },
+        });
       }
     }
 
