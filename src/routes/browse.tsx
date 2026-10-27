@@ -33,11 +33,20 @@ const BADGE_FILTERS: { value: BadgeFilter; label: string }[] = [
   { value: "community", label: "Community Campaigns" },
 ];
 
+type SortOption = "most-cosigned" | "newest" | "oldest";
+
+const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: "most-cosigned", label: "Most Cosigned" },
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+];
+
 function BrowsePage() {
   const [badge, setBadge] = useState<BadgeFilter>("all");
   const { data, isLoading } = useCampaigns(badge);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [sort, setSort] = useState<SortOption>("newest");
 
   const campaigns = useMemo(() => {
     let list = data?.campaigns ?? [];
@@ -55,8 +64,18 @@ function BrowsePage() {
     } else if (category !== "All") {
       list = list.filter((c) => c.category.toLowerCase() === category.toLowerCase());
     }
+    list = [...list].sort((a, b) => {
+      if (sort === "most-cosigned") {
+        const byCosigns = Number(b.donor_count ?? 0) - Number(a.donor_count ?? 0);
+        if (byCosigns !== 0) return byCosigns;
+        return Number(b.amount_raised ?? 0) - Number(a.amount_raised ?? 0);
+      }
+      const aTime = new Date(a.created_at).getTime();
+      const bTime = new Date(b.created_at).getTime();
+      return sort === "oldest" ? aTime - bTime : bTime - aTime;
+    });
     return list;
-  }, [data, search, category]);
+  }, [data, search, category, sort]);
 
 
   return (
@@ -75,6 +94,17 @@ function BrowsePage() {
               className="pl-9"
             />
           </div>
+          <label className="sr-only" htmlFor="campaign-sort">Sort campaigns</label>
+          <select
+            id="campaign-sort"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortOption)}
+            className="min-h-11 rounded-full border border-input bg-background px-4 text-sm font-medium text-foreground"
+          >
+            {SORT_OPTIONS.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
+            ))}
+          </select>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Verification filter">
