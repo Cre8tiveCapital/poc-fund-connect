@@ -1,0 +1,1 @@
+COMMENT ON COLUMN public.profiles.email IS 'DEPRECATED: unused and must stay empty; emails live only in auth accounts for privacy.';
