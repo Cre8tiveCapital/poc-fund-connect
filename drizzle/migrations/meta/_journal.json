@@ -29,6 +29,13 @@
       "when": 1793114309196,
       "tag": "0003_hide_comment_on_first_report",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793116268986,
+      "tag": "0004_add_profiles_email",
+      "breakpoints": true
     }
   ]
 }
