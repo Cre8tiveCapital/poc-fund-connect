@@ -29,6 +29,7 @@ function AuthPage() {
   const { reason } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -74,9 +75,14 @@ function AuthPage() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    const name = displayName.trim();
+    if (name.length < 2 || name.includes("@")) {
+      toast.error("Please enter a display name (at least 2 characters, not an email address)");
+      return;
+    }
     setLoading(true);
     try {
-      await signUpWithEmail(email, password);
+      await signUpWithEmail(email, password, name);
       toast.success("Check your email to confirm your account");
     } catch (err: any) {
       toast.error(err.message || "Sign up failed");
@@ -157,6 +163,10 @@ function AuthPage() {
           </TabsContent>
           <TabsContent value="signup">
             <form onSubmit={handleSignUp} className="space-y-4">
+              <div>
+                <Label htmlFor="signup-name">Display name</Label>
+                <Input id="signup-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required minLength={2} maxLength={60} placeholder="How your name appears publicly" autoComplete="nickname" />
+              </div>
               <div>
                 <Label htmlFor="signup-email">Email</Label>
                 <Input id="signup-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

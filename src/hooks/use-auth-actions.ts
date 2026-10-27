@@ -11,11 +11,14 @@ export function useAuthActions() {
     navigate({ to: "/" });
   };
 
-  const signUpWithEmail = async (email: string, password: string) => {
+  const signUpWithEmail = async (email: string, password: string, displayName: string) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: typeof window !== "undefined" ? window.location.origin : "" },
+      options: {
+        emailRedirectTo: typeof window !== "undefined" ? window.location.origin : "",
+        data: { display_name: displayName.trim(), name: displayName.trim() },
+      },
     });
     if (error) throw error;
   };

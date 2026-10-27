@@ -43,6 +43,13 @@
       "when": 1793116356396,
       "tag": "0005_deprecate_profiles_email",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793116503668,
+      "tag": "0006_signup_display_name_never_email",
+      "breakpoints": true
     }
   ]
 }
