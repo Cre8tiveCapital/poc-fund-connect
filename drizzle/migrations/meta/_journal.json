@@ -15,6 +15,13 @@
       "when": 1792371177512,
       "tag": "0001_finalize_stripe_donation_once",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793113060523,
+      "tag": "0002_fix_has_role_security_definer",
+      "breakpoints": true
     }
   ]
 }
