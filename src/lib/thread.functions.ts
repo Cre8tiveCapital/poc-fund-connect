@@ -230,7 +230,7 @@ export const postSupporterMessage = createServerFn({ method: "POST" })
       .from("campaign_comments")
       .insert({
         campaign_id: data.campaign_id,
-        author_id: profile.id,
+        author_id: context.userId,
         author_name: profile.name ?? "Supporter",
         body: data.body,
         kind: "supporter_message",
@@ -298,7 +298,7 @@ export const postCreatorUpdate = createServerFn({ method: "POST" })
       .from("campaign_comments")
       .insert({
         campaign_id: data.campaign_id,
-        author_id: profile.id,
+        author_id: context.userId,
         author_name: profile.name ?? "Creator",
         body: data.body,
         kind: "creator_update",
