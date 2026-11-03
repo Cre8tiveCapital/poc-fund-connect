@@ -50,6 +50,13 @@
       "when": 1793116503668,
       "tag": "0006_signup_display_name_never_email",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793730114398,
+      "tag": "0007_single_pinned_comment_per_campaign",
+      "breakpoints": true
     }
   ]
 }
