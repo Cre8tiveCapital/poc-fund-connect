@@ -45,10 +45,18 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
-function withSecurityHeaders(response: Response): Response {
+// Embeddable campaign widgets (/embed/*) must load inside other websites' iframes;
+// every other page keeps SAMEORIGIN clickjacking protection.
+function withSecurityHeaders(response: Response, request?: Request): Response {
   const headers = new Headers(response.headers);
+  const isEmbed = request ? new URL(request.url).pathname.startsWith("/embed/") : false;
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (isEmbed && k === "X-Frame-Options") continue;
     if (!headers.has(k)) headers.set(k, v);
+  }
+  if (isEmbed) {
+    headers.delete("X-Frame-Options");
+    headers.set("Content-Security-Policy", "frame-ancestors *");
   }
   return new Response(response.body, {
     status: response.status,
@@ -62,7 +70,7 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response));
+      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response), request);
     } catch (error) {
       console.error(error);
       return withSecurityHeaders(new Response(renderErrorPage(), {
