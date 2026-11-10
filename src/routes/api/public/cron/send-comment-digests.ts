@@ -15,7 +15,7 @@ export const Route = createFileRoute("/api/public/cron/send-comment-digests")({
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { sendEmail } = await import("@/lib/email.server");
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
 
         const cutoffIso = new Date(Date.now() - 15 * 60 * 1000).toISOString();
 
@@ -29,6 +29,7 @@ export const Route = createFileRoute("/api/public/cron/send-comment-digests")({
 
         let sent = 0;
         let skipped = 0;
+        let failed = 0;
 
         for (const row of due) {
           const { data: campaign } = await supabaseAdmin
@@ -71,36 +72,31 @@ export const Route = createFileRoute("/api/public/cron/send-comment-digests")({
             .order("created_at", { ascending: true })
             .limit(10);
 
-          const items = (recent ?? [])
-            .map(
-              (c) =>
-                `<div style="border-left:3px solid #e2a72b;padding:8px 12px;margin:8px 0;background:#faf7f2;border-radius:4px;">
-                  <div style="font-weight:600;">${escapeHtml(c.author_name)}</div>
-                  <div style="color:#333;">${escapeHtml(c.body)}</div>
-                </div>`,
-            )
-            .join("");
-
           const n = row.pending_count;
           try {
-            await sendEmail({
-              to: email,
-              subject: `${n} new message${n === 1 ? "" : "s"} on ${campaign.title}`,
-              html: `<h2>You have new messages of support</h2>
-                <p>Hi ${escapeHtml(creator.name ?? "there")},</p>
-                <p><strong>${n}</strong> supporter${n === 1 ? " has" : "s have"} posted on <strong>${escapeHtml(campaign.title)}</strong>.</p>
-                ${items}
-                <p><a href="https://thecosign.app/campaigns/${campaign.id}" style="color:#e2a72b;">View the full thread →</a></p>`,
+            const result = await sendTemplateEmail("comment-digest", DIGEST_TEST_RECIPIENT ?? email, {
+              templateData: {
+                creatorName: creator.name,
+                campaignId: campaign.id,
+                campaignTitle: campaign.title,
+                count: n,
+                comments: (recent ?? []).map((c) => ({ authorName: c.author_name, body: c.body })),
+              },
+              idempotencyKey: `comment-digest-${campaign.id}-${row.first_pending_at}`,
             });
-            sent += 1;
+            if (result.sent) sent += 1;
+            else skipped += 1;
           } catch (e) {
+            // Keep the batch queued so the next run retries it.
             console.warn("[comment-digest] send failed", campaign.id, e);
+            failed += 1;
+            continue;
           }
 
           await clear(supabaseAdmin, row.campaign_id);
         }
 
-        return Response.json({ sent, skipped });
+        return Response.json({ sent, skipped, failed });
       },
     },
   },
@@ -117,10 +113,5 @@ async function clear(admin: any, campaignId: string) {
     .eq("campaign_id", campaignId);
 }
 
-function escapeHtml(s: string) {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+// TEMPORARY test override: route digests to this inbox instead of the creator. Set to null to restore.
+const DIGEST_TEST_RECIPIENT: string | null = null;
