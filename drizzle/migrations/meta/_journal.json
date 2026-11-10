@@ -57,6 +57,20 @@
       "when": 1793730114398,
       "tag": "0007_single_pinned_comment_per_campaign",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794336458267,
+      "tag": "0008_viral_mark_once_and_accurate_count",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794336510777,
+      "tag": "0009_viral_lock_no_key_update",
+      "breakpoints": true
     }
   ]
 }
