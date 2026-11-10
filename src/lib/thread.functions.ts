@@ -406,12 +406,12 @@ export const reportBadge = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .single();
     if (!profile) throw new Error("Profile not found");
-    const { error } = await supabase.from("badge_reports").insert({
+    const { data: newReport, error } = await supabase.from("badge_reports").insert({
       campaign_id: data.campaign_id,
       reporter_id: context.userId,
       reason: data.reason,
       note: data.note,
-    });
+    }).select("id").single();
     if (error) throw error;
 
     // Server-side escalation: three or more open reports alert Trust & Safety.
@@ -433,7 +433,7 @@ export const reportBadge = createServerFn({ method: "POST" })
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
         const result: Record<string, unknown> = await sendTemplateEmail(
           "badge-report-alert",
-          "safety@thecosign.app",
+          "samantha2@cre8tivecapital.com",
           {
             templateData: {
               campaignId: campaign.id,
@@ -442,7 +442,7 @@ export const reportBadge = createServerFn({ method: "POST" })
               openReports: open.length,
               reports: open.map((r: any) => ({ reason: r.reason, note: r.note })),
             },
-            idempotencyKey: `badge-report-alert-${campaign.id}-${open.length}`,
+            idempotencyKey: `badge-report-alert-${newReport.id}`,
           },
         ).catch((e: any) => ({ sent: false, reason: String(e?.code ?? e?.message ?? e) }));
         // Record every safety-alert attempt so escalation is auditable even if delivery fails.
