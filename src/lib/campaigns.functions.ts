@@ -323,12 +323,21 @@ export const updateProfile = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
       .from("profiles")
       .update(data)
-      .eq("user_id", context.userId);
+      .eq("user_id", context.userId)
+      .select("id");
 
     if (error) throw error;
+    if (!updated?.length) {
+      // Some older accounts never got a profile row; create it for the caller.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: insertError } = await supabaseAdmin
+        .from("profiles")
+        .insert({ user_id: context.userId, role: "donor", ...data, name: data.name ?? "Supporter" });
+      if (insertError) throw insertError;
+    }
     return { success: true };
   });
 

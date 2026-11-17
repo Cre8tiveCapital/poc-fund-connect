@@ -78,6 +78,13 @@
       "when": 1794934716428,
       "tag": "0010_tighten_public_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794934907822,
+      "tag": "0011_fix_profiles_policy_recursion",
+      "breakpoints": true
     }
   ]
 }

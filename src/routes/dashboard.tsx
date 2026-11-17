@@ -89,6 +89,12 @@ function DashboardPage() {
   const [name, setName] = useState(profile?.name ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (profile) {
+      setName(profile.name ?? "");
+      setBio(profile.bio ?? "");
+    }
+  }, [profile?.id]);
 
   const totalRaised = campaigns.reduce((sum, c) => sum + Number(c.amount_raised), 0);
   const totalDonors = campaigns.reduce((sum, c) => sum + (c.donor_count ?? 0), 0);
