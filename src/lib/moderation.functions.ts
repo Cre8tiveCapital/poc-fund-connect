@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const SAFETY_INBOX = "safety@thecosign.app";
+const SAFETY_INBOX = "admin@thecosign.app";
 
 async function assertAdmin(context: any) {
   const { data: ok } = await context.supabase.rpc("has_role", {

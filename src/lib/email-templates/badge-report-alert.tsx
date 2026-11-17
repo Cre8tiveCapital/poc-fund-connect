@@ -41,7 +41,7 @@ export const template = {
   subject: (d: Record<string, any>) =>
     `Badge Report Alert: Campaign ${d.campaignTitle ?? ''} has received 3 or more reports`,
   displayName: 'Badge report safety alert',
-  to: 'safety@thecosign.app',
+  to: 'admin@thecosign.app',
   previewData: {
     campaignId: '00000000-0000-0000-0000-000000000000',
     campaignTitle: 'Community Garden Fund',
