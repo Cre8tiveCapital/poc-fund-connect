@@ -71,6 +71,13 @@
       "when": 1794336510777,
       "tag": "0009_viral_lock_no_key_update",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794934716428,
+      "tag": "0010_tighten_public_read_policies",
+      "breakpoints": true
     }
   ]
 }

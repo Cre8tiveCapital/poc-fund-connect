@@ -294,8 +294,9 @@ export const getMyCampaign = createServerFn({ method: "GET" })
 export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase } = context;
-    const { data, error } = await supabase
+    // Contact/payout columns are hidden from the authenticated role; read the caller's own row server-side.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("profiles")
       .select("*")
       .eq("user_id", context.userId)
