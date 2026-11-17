@@ -433,7 +433,7 @@ export const reportBadge = createServerFn({ method: "POST" })
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
         const result: Record<string, unknown> = await sendTemplateEmail(
           "badge-report-alert",
-          "samantha2@cre8tivecapital.com",
+          "safety@thecosign.app",
           {
             templateData: {
               campaignId: campaign.id,
