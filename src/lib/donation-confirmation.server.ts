@@ -5,6 +5,7 @@ export async function finalizeDonationSession(session: Stripe.Checkout.Session) 
   if (session.payment_status !== "paid") return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { sendEmail } = await import("@/lib/email.server");
+  const { sendDonorReceipt } = await import("@/lib/donor-receipt.server");
         const donationId = session.metadata?.donation_id;
         if (!donationId) return;
 
@@ -88,17 +89,14 @@ export async function finalizeDonationSession(session: Stripe.Checkout.Session) 
         const tipAmount = tipCents / 100;
         if (resolvedEmail) {
           try {
-            await sendEmail({
-              to: resolvedEmail,
-              subject: `Thank you for your donation to ${campaign?.title ?? "Cosign"}`,
-              html: `<h2>Thank you, ${resolvedName ?? "friend"}!</h2>
-                <p>Your donation has been processed successfully.</p>
-                <table style="width:100%;border:1px solid #eee;border-radius:8px;margin:12px 0;">
-                  <tr><td style="padding:8px;">Donation</td><td style="padding:8px;text-align:right;font-weight:600;">$${Number(donation.amount).toFixed(2)}</td></tr>
-                  <tr><td style="padding:8px;">Platform tip</td><td style="padding:8px;text-align:right;">$${tipAmount.toFixed(2)}</td></tr>
-                  <tr style="border-top:1px solid #eee;"><td style="padding:8px;font-weight:700;">Total charged</td><td style="padding:8px;text-align:right;font-weight:700;">$${(Number(donation.amount) + tipAmount).toFixed(2)}</td></tr>
-                </table>
-                <p>100% of your donation goes directly to <strong>${campaign?.title ?? "the creator"}</strong>. Your tip keeps Cosign free for creators and donors.</p>`,
+            await sendDonorReceipt({
+              donationId: donation.id,
+              email: resolvedEmail,
+              donorName: resolvedName ?? undefined,
+              campaignTitle: campaign?.title,
+              campaignId: donation.campaign_id,
+              donationAmount: Number(donation.amount),
+              tipAmount: Number(donation.tip_amount),
             });
           } catch (e) { console.warn("donor receipt email failed", e); }
         }

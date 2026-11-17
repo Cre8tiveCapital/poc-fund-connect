@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { template as badgeReportAlert } from './badge-report-alert'
 import { template as commentDigest } from './comment-digest'
+import { template as donationReceipt } from './donation-receipt'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -22,4 +23,5 @@ export interface TemplateEntry {
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'badge-report-alert': badgeReportAlert,
   'comment-digest': commentDigest,
+  'donation-receipt': donationReceipt,
 }
