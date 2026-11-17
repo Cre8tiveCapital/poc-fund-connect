@@ -14,3 +14,4 @@
 - [ ] Automatic timer for comment batch emails — blocked: app must be published so the timer can reach it.
 - [x] Set up all six Cosign authentication email templates with noreply@thecosign.app as the visible sender; sender test and all six authenticated previews pass. Domain is active; managed activation is still setting up and the current emails require publishing for live delivery.
 - [x] Viral race test: 40 simultaneous cosigns across the 2,000 mark mark the comment viral exactly once with one notification; cosign counts stay exact under load. Test accounts removed.
+- [x] Route rapid cosign bursts to admin review independently of featuring; 499 stays unreviewed, 500 recent cosigns appear in the signed-in admin queue without featuring, 501 keeps exactly one review event, and 500 older than five minutes do not trigger review. All isolated test accounts, campaign and comments removed.
