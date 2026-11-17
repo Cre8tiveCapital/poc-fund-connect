@@ -150,15 +150,32 @@ class VelocityReviewTest(unittest.TestCase):
                 storage_key = keys[0] if keys else 'sb-' + project_ref + '-auth-token'
                 await page.evaluate('([k,v]) => localStorage.setItem(k,v)', [storage_key, json.dumps(session)])
                 await page.goto('http://localhost:8080/admin')
-                await page.get_by_role('tab', name='Viral', exact=True).click(timeout=30000)
-                panel = page.get_by_role('tabpanel')
                 body = 'Isolated velocity regression ' + self.comment
-                await panel.get_by_text(body, exact=True).wait_for()
-                self.assertEqual(await panel.get_by_text(body, exact=True).count(), 1)
-                self.assertEqual(await panel.get_by_text('Isolated velocity regression ' + self.old_comment, exact=True).count(), 0)
-                screenshot = Path('/tmp/browser/velocity-review-fixed/admin-queue.png')
-                screenshot.parent.mkdir(parents=True, exist_ok=True)
-                await panel.screenshot(path=str(screenshot))
+                for width in [1280, 390]:
+                    await page.set_viewport_size({'width': width, 'height': 1800 if width == 1280 else 844})
+                    for theme in ['light', 'dark']:
+                        await page.goto('http://localhost:8080/admin')
+                        await page.get_by_role('tab', name='Viral', exact=True).click(timeout=30000)
+                        await page.evaluate("theme => document.documentElement.classList.toggle('dark', theme === 'dark')", theme)
+                        panel = page.get_by_role('tabpanel')
+                        await panel.get_by_text(body, exact=True).wait_for()
+                        self.assertEqual(await panel.get_by_text(body, exact=True).count(), 1)
+                        self.assertEqual(await panel.get_by_text('Isolated velocity regression ' + self.old_comment, exact=True).count(), 0)
+                        screenshot = Path(f'/tmp/browser/velocity-review-fixed/queue-{width}-{theme}.png')
+                        screenshot.parent.mkdir(parents=True, exist_ok=True)
+                        await panel.screenshot(path=str(screenshot))
+                # Go one step past review: rejection removes this isolated comment from the queue
+                # without featuring it. Restore pending state for the next duplicate-review test.
+                item = panel.get_by_text(body, exact=True).locator('..')
+                await item.get_by_role('button', name='Reject', exact=True).click()
+                await panel.get_by_text(body, exact=True).wait_for(state='detached')
+                row = await asyncio.to_thread(self.row, self.comment)
+                self.assertEqual(row['viral_review_status'], 'rejected')
+                self.assertIsNone(row['verified_viral_at'])
+                self.assertFalse(row['is_pinned'])
+                await panel.screenshot(path='/tmp/browser/velocity-review-fixed/after-reject.png')
+                await asyncio.to_thread(self.call, 'PATCH', '/rest/v1/campaign_comments?id=eq.' + self.comment,
+                                        {'viral_review_status': 'pending_review'})
             finally:
                 await browser.close()
 

@@ -88,10 +88,6 @@ export function ViralAdminPanel() {
       <Card>
         <CardHeader><CardTitle className="text-base">Velocity review queue</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">
-            Comments that crossed the viral threshold with abnormal cosign velocity. They are not
-            featured until approved here.
-          </p>
           {(q?.comments ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground">Nothing awaiting review.</p>
           ) : (

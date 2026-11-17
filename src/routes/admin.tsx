@@ -27,7 +27,15 @@ import { toast } from "sonner";
 import { Loader2, FlaskConical, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Cosign" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [
+    { title: "Admin — Cosign" },
+    { name: "description", content: "Cosign administration, campaign moderation and rapid-cosign review." },
+    { property: "og:title", content: "Admin — Cosign" },
+    { property: "og:description", content: "Cosign administration, campaign moderation and rapid-cosign review." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: AdminPage,
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center">
@@ -123,7 +131,7 @@ function AdminInner() {
         </div>
 
         <Tabs defaultValue="analytics" className="mt-6">
-          <TabsList className="flex flex-wrap">
+          <TabsList className="flex h-auto flex-wrap gap-1">
             <TabsTrigger value="analytics">Referrals</TabsTrigger>
             <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
             <TabsTrigger value="reports">Badge Reports</TabsTrigger>
