@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { attachReferrerForNewAccount, readRequestReferral } from "@/lib/referral-attribution.server";
 
 // ============ Public: resolve code to referrer for cookie landing ============
 export const resolveReferralCode = createServerFn({ method: "GET" })
@@ -17,52 +18,15 @@ export const resolveReferralCode = createServerFn({ method: "GET" })
     return { valid: !!row };
   });
 
-// ============ Attach a referrer to a newly signed-in user ============
+// ============ Attach a referrer to a newly created account ============
+// Takes no input: the referrer comes only from the signed referral cookie.
 export const attachReferrer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { code: string }) =>
-    z.object({ code: z.string().min(3).max(32) }).parse(d),
-  )
-  .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { userId } = context;
-
-    // Find referrer by code
-    const { data: rc } = await supabaseAdmin
-      .from("referral_codes")
-      .select("user_id")
-      .eq("code", data.code)
-      .maybeSingle();
-    if (!rc || rc.user_id === userId) return { attached: false };
-
-    // Insert tier 1
-    const { error: e1 } = await supabaseAdmin
-      .from("referrals")
-      .insert({
-        referrer_user_id: rc.user_id,
-        referred_user_id: userId,
-        referral_code: data.code,
-        tier: 1,
-      });
-    // Ignore unique violation (already attached)
-    if (e1 && !String(e1.message).includes("duplicate")) throw e1;
-
-    // Look up tier 2 (the referrer's own referrer)
-    const { data: parent } = await supabaseAdmin
-      .from("referrals")
-      .select("referrer_user_id, referral_code")
-      .eq("referred_user_id", rc.user_id)
-      .eq("tier", 1)
-      .maybeSingle();
-    if (parent && parent.referrer_user_id !== userId) {
-      await supabaseAdmin.from("referrals").insert({
-        referrer_user_id: parent.referrer_user_id,
-        referred_user_id: userId,
-        referral_code: parent.referral_code,
-        tier: 2,
-      });
-    }
-    return { attached: true };
+  .handler(async ({ context }) => {
+    const referral = await readRequestReferral();
+    if (!referral) return { attached: false };
+    const result = await attachReferrerForNewAccount(context.userId, referral);
+    return { attached: result.attached };
   });
 
 // ============ Get my referral overview ============

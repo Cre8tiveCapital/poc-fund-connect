@@ -26,7 +26,7 @@ import { Route as SpotlightRouteImport } from './routes/spotlight'
 import { Route as SupportCosignRouteImport } from './routes/support-cosign'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrustAndSafetyRouteImport } from './routes/trust-and-safety'
-import { Route as AdminTestSuiteRouteImport } from './routes/admin.test-suite'
+import { Route as AdminTestSuiteRouteImport } from './routes/admin_.test-suite'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns/$campaignId'
 import { Route as EditCampaignCampaignIdRouteImport } from './routes/edit-campaign.$campaignId'
 import { Route as EmbedCampaignIdRouteImport } from './routes/embed.$campaignId'
@@ -126,9 +126,9 @@ const TrustAndSafetyRoute = TrustAndSafetyRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminTestSuiteRoute = AdminTestSuiteRouteImport.update({
-  id: '/test-suite',
-  path: '/test-suite',
-  getParentRoute: () => AdminRoute,
+  id: '/admin_/test-suite',
+  path: '/admin/test-suite',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
   id: '/campaigns/$campaignId',
@@ -197,7 +197,7 @@ const LovableEmailTransactionalPreviewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
@@ -229,7 +229,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
@@ -262,7 +262,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminRoute
   '/appeal': typeof AppealRoute
   '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
@@ -277,7 +277,7 @@ export interface FileRoutesById {
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
   '/trust-and-safety': typeof TrustAndSafetyRoute
-  '/admin/test-suite': typeof AdminTestSuiteRoute
+  '/admin_/test-suite': typeof AdminTestSuiteRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/edit-campaign/$campaignId': typeof EditCampaignCampaignIdRoute
   '/embed/$campaignId': typeof EmbedCampaignIdRoute
@@ -375,7 +375,7 @@ export interface FileRouteTypes {
     | '/support-cosign'
     | '/terms'
     | '/trust-and-safety'
-    | '/admin/test-suite'
+    | '/admin_/test-suite'
     | '/campaigns/$campaignId'
     | '/edit-campaign/$campaignId'
     | '/embed/$campaignId'
@@ -393,7 +393,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRouteWithChildren
+  AdminRoute: typeof AdminRoute
   AppealRoute: typeof AppealRoute
   AuthRoute: typeof AuthRoute
   BrowseRoute: typeof BrowseRoute
@@ -408,6 +408,7 @@ export interface RootRouteChildren {
   SupportCosignRoute: typeof SupportCosignRoute
   TermsRoute: typeof TermsRoute
   TrustAndSafetyRoute: typeof TrustAndSafetyRoute
+  AdminTestSuiteRoute: typeof AdminTestSuiteRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   EditCampaignCampaignIdRoute: typeof EditCampaignCampaignIdRoute
   EmbedCampaignIdRoute: typeof EmbedCampaignIdRoute
@@ -543,12 +544,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrustAndSafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/test-suite': {
-      id: '/admin/test-suite'
-      path: '/test-suite'
+    '/admin_/test-suite': {
+      id: '/admin_/test-suite'
+      path: '/admin/test-suite'
       fullPath: '/admin/test-suite'
       preLoaderRoute: typeof AdminTestSuiteRouteImport
-      parentRoute: typeof AdminRoute
+      parentRoute: typeof rootRouteImport
     }
     '/campaigns/$campaignId': {
       id: '/campaigns/$campaignId'
@@ -637,20 +638,10 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AdminRouteChildren {
-  AdminTestSuiteRoute: typeof AdminTestSuiteRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminTestSuiteRoute: AdminTestSuiteRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRouteWithChildren,
+  AdminRoute: AdminRoute,
   AppealRoute: AppealRoute,
   AuthRoute: AuthRoute,
   BrowseRoute: BrowseRoute,
@@ -665,6 +656,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportCosignRoute: SupportCosignRoute,
   TermsRoute: TermsRoute,
   TrustAndSafetyRoute: TrustAndSafetyRoute,
+  AdminTestSuiteRoute: AdminTestSuiteRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   EditCampaignCampaignIdRoute: EditCampaignCampaignIdRoute,
   EmbedCampaignIdRoute: EmbedCampaignIdRoute,

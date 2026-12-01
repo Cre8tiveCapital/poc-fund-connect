@@ -15,6 +15,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Toaster } from "@/components/ui/sonner";
 import { InactivityGuard } from "@/components/inactivity-guard";
+import { useReferralAttach } from "@/hooks/use-referral-attach";
 
 
 function NotFoundComponent() {
@@ -126,6 +127,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useReferralAttach();
   const { queryClient } = Route.useRouteContext();
 
   return (

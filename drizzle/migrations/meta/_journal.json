@@ -92,6 +92,20 @@
       "when": 1794938006144,
       "tag": "0012_review_rapid_cosigns_before_viral_threshold",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796091500502,
+      "tag": "0013_referral_earnings_one_per_donation_tier",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796146743525,
+      "tag": "0014_referral_payout_batches",
+      "breakpoints": true
     }
   ]
 }

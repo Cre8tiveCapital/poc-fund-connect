@@ -17,7 +17,7 @@ import { Loader2, FlaskConical } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/test-suite")({
+export const Route = createFileRoute("/admin_/test-suite")({
   head: () => ({ meta: [{ title: "Admin · Test Suite — Cosign" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: TestSuitePage,
   notFoundComponent: () => (
@@ -118,7 +118,7 @@ function Inner() {
             <Button disabled={busy === "payouts"} onClick={() => run("payouts", () => payoutsFn())}>
               {busy === "payouts" ? "…" : "Process payouts"}
             </Button>
-            <p className="mt-2 text-xs text-muted-foreground">Runs real Stripe transfers for any users with ≥ $10 unpaid + connected Stripe account.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Runs the same payout as the monthly schedule: Stripe transfers for anyone with ≥ $10 unpaid and a connected Stripe account. Test earnings are only paid with a Stripe test key.</p>
           </CardContent>
         </Card>
 

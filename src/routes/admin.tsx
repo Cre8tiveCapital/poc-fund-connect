@@ -537,12 +537,12 @@ function AdminInner() {
                           <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">Resolved</span>
                         ) : (
                           <Button size="sm" onClick={async () => {
-                            try { await retryFn({ data: { id: e.id } }); toast.success("Retry sent"); inv(); }
+                            try { const r = await retryFn({ data: { id: e.id } }); toast.success(r.message); inv(); }
                             catch (err: any) { toast.error(err.message); }
                           }}>Retry</Button>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-destructive">{e.error_message}</p>
+                      <p className="mt-1 text-xs text-destructive">{e.stripe_error_code ? `[${e.stripe_error_code}] ` : ""}{e.error_message}</p>
                     </div>
                   ))}
                 </div>

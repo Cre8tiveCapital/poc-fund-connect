@@ -11,7 +11,7 @@ export async function finalizeDonationSession(session: Stripe.Checkout.Session) 
 
         const { data: donation } = await supabaseAdmin
           .from("donations")
-          .select("id, campaign_id, amount, tip_amount, status, message, is_anonymous, donor_name, donor_email, team_member_id, campaign_referral_id")
+          .select("id, campaign_id, amount, tip_amount, status, message, is_anonymous, donor_name, donor_email, team_member_id, campaign_referral_id, donor_id")
           .eq("id", donationId)
           .single();
 
@@ -137,56 +137,71 @@ export async function finalizeDonationSession(session: Stripe.Checkout.Session) 
             console.error("[fund] increment failed", e);
           }
 
-          // Referral attribution
-          const refCode = (session.metadata?.referral_code ?? "").trim();
-          let referrerUserId: string | null = null;
-
-          if (refCode) {
-            const { data: rc } = await supabaseAdmin
-              .from("referral_codes").select("user_id").eq("code", refCode).maybeSingle();
-            if (rc) referrerUserId = rc.user_id;
-          }
-
-          if (!referrerUserId && referralOwnerUserId) {
-            referrerUserId = referralOwnerUserId;
-          }
-
-          if (!referrerUserId && resolvedEmail) {
-            try {
-              const { data: users } = await supabaseAdmin.auth.admin.listUsers();
-              const donorUid = users?.users?.find((u) => u.email === resolvedEmail)?.id;
-              if (donorUid) {
-                const { data: r1 } = await supabaseAdmin
-                  .from("referrals").select("referrer_user_id")
-                  .eq("referred_user_id", donorUid).eq("tier", 1).maybeSingle();
-                if (r1) referrerUserId = r1.referrer_user_id;
+          // Referral attribution. Never allowed to fail the donation itself.
+          try {
+            const { isSamePerson } = await import("@/lib/referral-cookie");
+            const donorEmails = [resolvedEmail, donation.donor_email];
+            const donorUserIds: Array<string | null> = [donation.donor_id ?? null];
+            for (const email of new Set(donorEmails.filter((e): e is string => !!e).map((e) => e.trim().toLowerCase()))) {
+              const { data: uid, error: lookupError } = await supabaseAdmin.rpc("user_id_by_email", { _email: email });
+              if (lookupError) console.warn("[referral] donor lookup failed", lookupError);
+              else if (uid) donorUserIds.push(uid);
+            }
+            const emailCache = new Map<string, string | null>();
+            const isDonor = async (userId: string) => {
+              if (!emailCache.has(userId)) {
+                const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
+                emailCache.set(userId, data?.user?.email ?? null);
               }
-            } catch (e) {
-              console.warn("[referral] donor lookup failed", e);
-            }
-          }
+              return isSamePerson(
+                { userId, email: emailCache.get(userId) ?? null },
+                { userIds: donorUserIds, emails: donorEmails },
+              );
+            };
 
-          if (referrerUserId) {
-            await recordReferralEarning({
-              supabaseAdmin, sendEmail,
-              referrerUserId,
-              donation,
-              tipAmount,
-              tier: 1,
-            });
-            const { data: r2 } = await supabaseAdmin
-              .from("referrals").select("referrer_user_id")
-              .eq("referred_user_id", referrerUserId).eq("tier", 1).maybeSingle();
-            if (r2?.referrer_user_id) {
-              await recordReferralEarning({
-                supabaseAdmin, sendEmail,
-                referrerUserId: r2.referrer_user_id,
-                donation,
-                tipAmount,
-                tier: 2,
-                halfRate: true,
-              });
+            // Candidates in priority order; a donor's own link is skipped (self-referral).
+            const candidates: string[] = [];
+            const refCode = (session.metadata?.referral_code ?? "").trim();
+            if (refCode) {
+              const { data: rc } = await supabaseAdmin
+                .from("referral_codes").select("user_id").eq("code", refCode).maybeSingle();
+              if (rc) candidates.push(rc.user_id);
             }
+            if (referralOwnerUserId) candidates.push(referralOwnerUserId);
+            const windowStart = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+            for (const donorUid of donorUserIds) {
+              if (!donorUid) continue;
+              // The donor's own referrer counts only within 30 days of the referral.
+              const { data: r1 } = await supabaseAdmin
+                .from("referrals").select("referrer_user_id")
+                .eq("referred_user_id", donorUid).eq("tier", 1)
+                .gte("created_at", windowStart).maybeSingle();
+              if (r1) candidates.push(r1.referrer_user_id);
+            }
+
+            let referrerUserId: string | null = null;
+            for (const candidate of candidates) {
+              if (await isDonor(candidate)) continue;
+              referrerUserId = candidate;
+              break;
+            }
+
+            if (referrerUserId) {
+              await recordReferralEarning({
+                supabaseAdmin, sendEmail, referrerUserId, donation, tipAmount, tier: 1,
+              });
+              const { data: r2 } = await supabaseAdmin
+                .from("referrals").select("referrer_user_id")
+                .eq("referred_user_id", referrerUserId).eq("tier", 1).maybeSingle();
+              const second = r2?.referrer_user_id;
+              if (second && second !== referrerUserId && !(await isDonor(second))) {
+                await recordReferralEarning({
+                  supabaseAdmin, sendEmail, referrerUserId: second, donation, tipAmount, tier: 2, halfRate: true,
+                });
+              }
+            }
+          } catch (e) {
+            console.error("[referral] attribution failed", e);
           }
         }
 
@@ -208,7 +223,7 @@ async function recordReferralEarning(args: {
   const amount = +(tipAmount * rate).toFixed(2);
   if (amount <= 0) return;
 
-  await supabaseAdmin.from("referral_earnings").insert({
+  const { error: insertError } = await supabaseAdmin.from("referral_earnings").insert({
     referrer_user_id: referrerUserId,
     donation_id: donation.id,
     tip_amount: tipAmount,
@@ -217,6 +232,19 @@ async function recordReferralEarning(args: {
     earning_amount: amount,
     tier,
   });
+  if (insertError) {
+    // A unique violation is a replayed confirmation: the earning already exists.
+    if (insertError.code === "23505") return;
+    console.error("[referral] earning insert failed", insertError);
+    await supabaseAdmin.from("payout_errors").insert({
+      user_id: referrerUserId,
+      kind: "referral_earning_insert",
+      amount,
+      error_message: String(insertError.message ?? insertError),
+      context: { donation_id: donation.id, tier, error_code: insertError.code ?? null },
+    });
+    return;
+  }
 
   // Immediate notify email (batching would require queue infra — noted as future work)
   try {

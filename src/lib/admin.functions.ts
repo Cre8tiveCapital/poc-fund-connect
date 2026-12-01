@@ -22,6 +22,7 @@ export const adminOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { overviewEarningsQuery } = await import("@/lib/referral-payouts.server");
 
     const [
       { data: earn },
@@ -34,7 +35,8 @@ export const adminOverview = createServerFn({ method: "GET" })
       { data: badgeReports },
       { data: payoutErrs },
     ] = await Promise.all([
-      supabaseAdmin.from("referral_earnings").select("referrer_user_id, tier, earning_amount, donation_amount, paid_out, created_at"),
+      // Test earnings never count in Platform Overview totals.
+      overviewEarningsQuery(supabaseAdmin),
       supabaseAdmin.from("platform_settings").select("*").eq("id", 1).maybeSingle(),
       supabaseAdmin.from("referral_codes").select("id", { count: "exact", head: true }),
       supabaseAdmin.from("profiles").select("id, user_id, name, founding_cosigner, founding_cosigner_rate, is_nominator, avatar_url, stripe_account_id, role"),
@@ -42,7 +44,7 @@ export const adminOverview = createServerFn({ method: "GET" })
       supabaseAdmin.from("donations").select("amount, tip_amount, status"),
       supabaseAdmin.from("campaigns").select("id, title, status, amount_raised, is_poc_verified, community_campaign, moderation_status, badge_report_count, creator_id, created_at"),
       supabaseAdmin.from("badge_reports").select("id, campaign_id, reason, note, status, created_at"),
-      supabaseAdmin.from("payout_errors").select("id, user_id, kind, amount, error_message, resolved, created_at, context").order("created_at", { ascending: false }).limit(50),
+      supabaseAdmin.from("payout_errors").select("id, user_id, kind, amount, error_message, stripe_error_code, payout_batch_id, resolved, created_at, context").order("created_at", { ascending: false }).limit(50),
     ]);
 
     const list: any[] = earn ?? [];
@@ -116,73 +118,13 @@ export const adminOverview = createServerFn({ method: "GET" })
     };
   });
 
-// Admin trigger for the monthly payout (same logic path as the cron)
+// Admin trigger for the monthly payout: same shared helper as the scheduled route.
 export const adminRunPayouts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context);
-    // Delegate to the cron endpoint logic by calling it directly. We can't call
-    // the route from a server fn, so we duplicate the core loop here.
-    const stripeKey = process.env.STRIPE_SECRET_KEY;
-    if (!stripeKey) throw new Error("Stripe not configured");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sendEmail } = await import("@/lib/email.server");
-    const Stripe = (await import("stripe")).default;
-    const stripe = new Stripe(stripeKey);
-
-    const { data: rows } = await supabaseAdmin
-      .from("referral_earnings")
-      .select("id, referrer_user_id, earning_amount, tier, created_at")
-      .eq("paid_out", false);
-    if (!rows || rows.length === 0) return { processed: 0, skippedNoStripe: 0, failed: 0 };
-
-    const byUser = new Map<string, { total: number; ids: string[]; events: typeof rows }>();
-    rows.forEach((r) => {
-      const cur = byUser.get(r.referrer_user_id) ?? { total: 0, ids: [], events: [] };
-      cur.total += Number(r.earning_amount);
-      cur.ids.push(r.id);
-      cur.events.push(r);
-      byUser.set(r.referrer_user_id, cur);
-    });
-
-    let processed = 0, skippedNoStripe = 0, failed = 0;
-    for (const [uid, v] of byUser) {
-      if (v.total < 10) continue;
-      const { data: profile } = await supabaseAdmin
-        .from("profiles").select("stripe_account_id, name").eq("user_id", uid).maybeSingle();
-      const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(uid);
-      const email = authUser?.user?.email ?? null;
-      if (!profile?.stripe_account_id) { skippedNoStripe += 1; continue; }
-      try {
-        const transfer = await stripe.transfers.create({
-          amount: Math.round(v.total * 100),
-          currency: "usd",
-          destination: profile.stripe_account_id,
-          description: `Cosign referral payout (admin-run)`,
-          metadata: { cosign_user_id: uid, kind: "referral_payout" },
-        });
-        await supabaseAdmin.from("referral_earnings")
-          .update({ paid_out: true, payout_date: new Date().toISOString(), stripe_transfer_id: transfer.id })
-          .in("id", v.ids);
-        processed += 1;
-        if (email) {
-          try {
-            await sendEmail({
-              to: email,
-              subject: "Your Cosign referral earnings have been paid",
-              html: `<p>Hi ${profile?.name ?? "there"},</p><p>Your payout of <strong>$${v.total.toFixed(2)}</strong> was sent to your connected Stripe account.</p>`,
-            });
-          } catch { /* noop */ }
-        }
-      } catch (err) {
-        failed += 1;
-        const msg = err instanceof Error ? err.message : String(err);
-        await supabaseAdmin.from("payout_errors").insert({
-          user_id: uid, kind: "referral_payout", amount: v.total, error_message: msg, context: { earning_ids: v.ids },
-        });
-      }
-    }
-    return { processed, skippedNoStripe, failed };
+    const { buildPayoutDeps, runReferralPayouts } = await import("@/lib/referral-payouts.server");
+    return runReferralPayouts(await buildPayoutDeps());
   });
 
 // Retry a specific failed payout
@@ -192,15 +134,25 @@ export const adminRetryPayoutError = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const stripeKey = process.env.STRIPE_SECRET_KEY;
-    if (!stripeKey) throw new Error("Stripe not configured");
-    const Stripe = (await import("stripe")).default;
-    const stripe = new Stripe(stripeKey);
 
     const { data: err } = await supabaseAdmin
       .from("payout_errors").select("*").eq("id", data.id).single();
     if (!err) throw new Error("Not found");
     if (err.resolved) throw new Error("Already resolved");
+
+    // Referral payouts never re-send blindly: same batch id, Stripe checked first.
+    if (err.kind === "referral_payout") {
+      const { buildPayoutDeps, retryReferralPayoutError } = await import("@/lib/referral-payouts.server");
+      return retryReferralPayoutError(await buildPayoutDeps(), err.id);
+    }
+    if (err.kind === "referral_payout_skipped") {
+      throw new Error("Nothing to retry: this referrer has no connected Stripe account. Their earnings stay unpaid until they connect one.");
+    }
+
+    const stripeKey = process.env["STRIPE_SECRET_KEY"];
+    if (!stripeKey) throw new Error("Stripe not configured");
+    const Stripe = (await import("stripe")).default;
+    const stripe = new Stripe(stripeKey);
     if (!err.user_id) throw new Error("No user on this error record");
     const { data: profile } = await supabaseAdmin
       .from("profiles").select("stripe_account_id").eq("user_id", err.user_id).maybeSingle();
@@ -214,15 +166,9 @@ export const adminRetryPayoutError = createServerFn({ method: "POST" })
       metadata: { retry_of: err.id, cosign_user_id: err.user_id },
     });
 
-    const ctx = (err.context ?? {}) as { earning_ids?: string[] };
-    if (err.kind === "referral_payout" && Array.isArray(ctx.earning_ids)) {
-      await supabaseAdmin.from("referral_earnings")
-        .update({ paid_out: true, payout_date: new Date().toISOString(), stripe_transfer_id: transfer.id })
-        .in("id", ctx.earning_ids);
-    }
     await supabaseAdmin.from("payout_errors")
       .update({ resolved: true }).eq("id", err.id);
-    return { transfer_id: transfer.id };
+    return { outcome: "paid", transfer_id: transfer.id as string | null, message: "Transfer sent." };
   });
 
 // Suspend campaign (admin moderation)

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
+import { readRequestReferral } from "@/lib/referral-attribution.server";
 import { z } from "zod";
 import { calculatePaymentAmounts, checkoutInput, platformInput } from "@/lib/donation-validation";
 
@@ -123,11 +123,8 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
         tip_amount_cents: String(payment.tipCents),
         tip_percent: String(data.tip_percent),
         total_amount_cents: String(payment.totalCents),
-        referral_code: (() => {
-          const cookie = getRequestHeader("cookie") ?? "";
-          const m = cookie.match(/(?:^|;\s*)cosign_ref=([a-z0-9]+)/i);
-          return m ? m[1].slice(0, 32) : "";
-        })(),
+        // Signed cookie: ignored when forged or captured more than 30 days ago.
+        referral_code: (await readRequestReferral())?.code ?? "",
       },
     });
 

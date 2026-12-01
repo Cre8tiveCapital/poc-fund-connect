@@ -67,6 +67,7 @@ export const testTriggerDonation = createServerFn({ method: "POST" })
             earning_percentage: 0.10,
             earning_amount: +(data.tip * 0.10).toFixed(2),
             tier: 1,
+            is_test: true,
           });
         }
       }
@@ -90,6 +91,7 @@ export const testAddReferralEarning = createServerFn({ method: "POST" })
       earning_percentage: 0.10,
       earning_amount: data.amount,
       tier: 1,
+      is_test: true,
     });
     return { ok: true };
   });

@@ -757,7 +757,9 @@ export type Database = {
           error_message: string
           id: string
           kind: string
+          payout_batch_id: string | null
           resolved: boolean
+          stripe_error_code: string | null
           user_id: string | null
         }
         ComputedFields: never
@@ -768,7 +770,9 @@ export type Database = {
           error_message: string
           id?: string
           kind: string
+          payout_batch_id?: string | null
           resolved?: boolean
+          stripe_error_code?: string | null
           user_id?: string | null
         }
         Update: {
@@ -778,7 +782,9 @@ export type Database = {
           error_message?: string
           id?: string
           kind?: string
+          payout_batch_id?: string | null
           resolved?: boolean
+          stripe_error_code?: string | null
           user_id?: string | null
         }
         Relationships: []
@@ -956,7 +962,9 @@ export type Database = {
           earning_amount: number
           earning_percentage: number
           id: string
+          is_test: boolean
           paid_out: boolean
+          payout_batch_id: string | null
           payout_date: string | null
           referrer_user_id: string
           stripe_transfer_id: string | null
@@ -971,7 +979,9 @@ export type Database = {
           earning_amount: number
           earning_percentage: number
           id?: string
+          is_test?: boolean
           paid_out?: boolean
+          payout_batch_id?: string | null
           payout_date?: string | null
           referrer_user_id: string
           stripe_transfer_id?: string | null
@@ -985,7 +995,9 @@ export type Database = {
           earning_amount?: number
           earning_percentage?: number
           id?: string
+          is_test?: boolean
           paid_out?: boolean
+          payout_batch_id?: string | null
           payout_date?: string | null
           referrer_user_id?: string
           stripe_transfer_id?: string | null
@@ -1000,7 +1012,69 @@ export type Database = {
             referencedRelation: "donations"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "referral_earnings_payout_batch_id_fkey"
+            columns: ["payout_batch_id"]
+            isOneToOne: false
+            referencedRelation: "referral_payout_batches"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      referral_payout_batches: {
+        Row: {
+          amount_cents: number
+          attempt: number
+          completed_at: string | null
+          created_at: string
+          destination: string
+          earning_ids: string[]
+          id: string
+          is_test: boolean
+          last_error: string | null
+          locked_until: string | null
+          referrer_user_id: string
+          row_count: number
+          status: string
+          stripe_transfer_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          attempt?: number
+          completed_at?: string | null
+          created_at?: string
+          destination: string
+          earning_ids: string[]
+          id?: string
+          is_test?: boolean
+          last_error?: string | null
+          locked_until?: string | null
+          referrer_user_id: string
+          row_count: number
+          status?: string
+          stripe_transfer_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          attempt?: number
+          completed_at?: string | null
+          created_at?: string
+          destination?: string
+          earning_ids?: string[]
+          id?: string
+          is_test?: boolean
+          last_error?: string | null
+          locked_until?: string | null
+          referrer_user_id?: string
+          row_count?: number
+          status?: string
+          stripe_transfer_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       referrals: {
         Row: {
@@ -1286,6 +1360,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_referral_payout_batches: {
+        Args: { _include_test: boolean }
+        Returns: number
+      }
       decrement_fund_balance: { Args: { _amount: number }; Returns: boolean }
       finalize_stripe_donation: {
         Args: {
@@ -1295,6 +1373,10 @@ export type Database = {
           _session_id: string
         }
         Returns: boolean
+      }
+      finish_referral_payout_batch: {
+        Args: { _batch_id: string; _transfer_id: string }
+        Returns: number
       }
       generate_referral_code: {
         Args: Record<PropertyKey, never>
@@ -1308,6 +1390,57 @@ export type Database = {
         Returns: boolean
       }
       increment_fund_balance: { Args: { _amount: number }; Returns: undefined }
+      lease_referral_payout_batch: {
+        Args: { _batch_id: string; _seconds: number }
+        Returns: {
+          amount_cents: number
+          attempt: number
+          completed_at: string | null
+          created_at: string
+          destination: string
+          earning_ids: string[]
+          id: string
+          is_test: boolean
+          last_error: string | null
+          locked_until: string | null
+          referrer_user_id: string
+          row_count: number
+          status: string
+          stripe_transfer_id: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "referral_payout_batches"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      reclaim_referral_payout_batch: {
+        Args: { _batch_id: string }
+        Returns: boolean
+      }
+      referral_payout_batch_totals: {
+        Args: { _batch_id: string }
+        Returns: {
+          amount_cents: number
+          row_count: number
+        }[]
+      }
+      referral_payout_skipped_no_stripe: {
+        Args: { _include_test: boolean }
+        Returns: {
+          amount_cents: number
+          is_test: boolean
+          referrer_user_id: string
+          row_count: number
+        }[]
+      }
+      release_referral_payout_batch: {
+        Args: { _batch_id: string; _reason: string }
+        Returns: number
+      }
+      user_id_by_email: { Args: { _email: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "moderator"
@@ -1442,3 +1575,4 @@ export const Constants = {
     },
   },
 } as const
+
