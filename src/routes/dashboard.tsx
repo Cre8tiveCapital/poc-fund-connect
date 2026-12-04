@@ -63,12 +63,14 @@ function DashboardPage() {
   const handleRegenerateLabels = async (id: string) => {
     setRegenId(id);
     try {
-      await regenerateLabelsFn({ data: { campaign_id: id } });
+      const res = await regenerateLabelsFn({ data: { campaign_id: id } });
+      // No labels means generation failed: stay quiet, the campaign keeps plain amounts.
+      if (!res.labels.length) return;
       toast.success("Donation labels applied to your campaign.");
       queryClient.invalidateQueries({ queryKey: ["my-campaigns"] });
       queryClient.invalidateQueries({ queryKey: ["campaign", id] });
-    } catch (err: any) {
-      toast.error(err.message || "Couldn't regenerate labels");
+    } catch {
+      // Failures are logged on the server; the creator never sees an error here.
     } finally {
       setRegenId(null);
     }

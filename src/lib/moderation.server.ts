@@ -6,13 +6,30 @@ const MODEL = "google/gemini-3.6-flash";
 
 type ChatMessage = { role: "system" | "user"; content: unknown };
 
+/** A gateway failure with a short machine-readable type for server logs. */
+class GatewayError extends Error {
+  constructor(
+    message: string,
+    readonly failure: string,
+  ) {
+    super(message);
+    this.name = "GatewayError";
+  }
+}
+
+const isTimeout = (err: unknown) => {
+  const name = (err as { name?: string } | null)?.name;
+  return name === "TimeoutError" || name === "AbortError";
+};
+
 async function callGateway(
   messages: ChatMessage[],
   schemaTool?: Record<string, unknown>,
   maxTokens?: number,
+  timeoutMs?: number,
 ) {
   const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
+  if (!apiKey) throw new GatewayError("Missing LOVABLE_API_KEY", "missing_api_key");
 
   const body: Record<string, unknown> = { model: MODEL, messages };
   if (maxTokens) body.max_tokens = maxTokens;
@@ -21,23 +38,40 @@ async function callGateway(
     body.tool_choice = { type: "function", function: { name: schemaTool.name } };
   }
 
-  const res = await fetch(GATEWAY, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (res.status === 429) throw new Error("AI rate limit reached. Please try again shortly.");
-  if (res.status === 402) throw new Error("AI credits exhausted. Add credits in Settings → Plans & credits.");
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`AI request failed [${res.status}]: ${text.slice(0, 400)}`);
+  let res: Response;
+  try {
+    res = await fetch(GATEWAY, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(body),
+      ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
+    });
+  } catch (err: any) {
+    throw isTimeout(err)
+      ? new GatewayError(`AI request timed out after ${timeoutMs}ms`, "timeout")
+      : new GatewayError(err?.message ?? "AI request could not be sent", "network_error");
   }
 
-  const json: any = await res.json();
+  if (res.status === 429)
+    throw new GatewayError("AI rate limit reached. Please try again shortly.", "http_429");
+  if (res.status === 402)
+    throw new GatewayError("AI credits exhausted. Add credits in Settings → Plans & credits.", "http_402");
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new GatewayError(`AI request failed [${res.status}]: ${text.slice(0, 400)}`, `http_${res.status}`);
+  }
+
+  let json: any;
+  try {
+    json = await res.json();
+  } catch (err: any) {
+    throw isTimeout(err)
+      ? new GatewayError(`AI request timed out after ${timeoutMs}ms`, "timeout")
+      : new GatewayError(err?.message ?? "AI response was not valid JSON", "invalid_json");
+  }
   const choice = json?.choices?.[0]?.message;
   const toolArgs = choice?.tool_calls?.[0]?.function?.arguments;
   if (toolArgs) {
@@ -165,10 +199,49 @@ const LABEL_TOOL = {
   },
 };
 
+/** Label generation gives up after this long and the campaign shows plain amounts. */
+export const LABEL_TIMEOUT_MS = 10_000;
+export const MAX_LABEL_WORDS = 4;
+
+export type LabelFailure = "not_an_array" | "wrong_count" | "blank_label";
+
+/**
+ * Turn whatever the model returned into either seven usable labels or none.
+ * A label over four words is swapped for the neutral fallback in its position;
+ * anything other than exactly seven non-empty strings yields no labels at all,
+ * so the donation form shows plain amounts. Partial sets are never padded.
+ */
+export function normalizeLabels(raw: unknown): {
+  labels: string[];
+  failure?: LabelFailure;
+  replaced: number[];
+} {
+  if (!Array.isArray(raw)) return { labels: [], failure: "not_an_array", replaced: [] };
+  if (raw.length !== PRESET_AMOUNTS.length) return { labels: [], failure: "wrong_count", replaced: [] };
+  const replaced: number[] = [];
+  const labels: string[] = [];
+  for (const [i, item] of raw.entries()) {
+    const text = typeof item === "string" ? item.trim().replace(/[.!]+$/, "").trim() : "";
+    if (!text) return { labels: [], failure: "blank_label", replaced: [] };
+    if (text.split(/\s+/).length > MAX_LABEL_WORDS) {
+      replaced.push(i);
+      labels.push(FALLBACK_LABELS[i] ?? "With Love");
+    } else {
+      labels.push(text);
+    }
+  }
+  return { labels, replaced };
+}
+
+/** One line per failure, with its type, in the server logs only. */
+export function logLabelFailure(failure: string, detail?: string) {
+  console.warn(`[labels] generation failed type=${failure}${detail ? ` detail=${detail.slice(0, 300)}` : ""}`);
+}
+
 /**
  * Generate exactly seven donation button labels, one per preset amount,
  * escalating in energy from smallest ($10) to largest ($1,000).
- * Never throws — falls back to the neutral label set.
+ * Never throws — any failure returns no labels, so plain amounts are shown.
  */
 export async function generateLabels(input: {
   title: string;
@@ -176,6 +249,10 @@ export async function generateLabels(input: {
   category?: string;
 }): Promise<string[]> {
   try {
+    // Failure simulation: only the exact value "true" has any effect.
+    if (process.env["LABEL_GEN_FORCE_FAIL"] === "true") {
+      throw new GatewayError("LABEL_GEN_FORCE_FAIL is on", "forced_failure");
+    }
     const out = await callGateway(
       [
         {
@@ -185,23 +262,25 @@ export async function generateLabels(input: {
       ],
       LABEL_TOOL,
       500,
+      LABEL_TIMEOUT_MS,
     );
-    const labels: unknown = out && typeof out === "object" ? (out as any).labels : null;
-    if (!Array.isArray(labels)) return [];
-    const cleaned = labels
-      .map((l) => String(l).trim().replace(/[.!]+$/, ""))
-      .filter(Boolean)
-      .slice(0, 7);
-    // Partial results are padded so the seven positions always line up with the amounts.
-    return cleaned.length === 7
-      ? cleaned
-      : cleaned.length === 0
-        ? []
-        : Array.from({ length: 7 }, (_, i) => cleaned[i] ?? FALLBACK_LABELS[i]);
+    if (!out || typeof out !== "object") {
+      logLabelFailure("invalid_json", typeof out === "string" ? out : "empty or unparseable response");
+      return [];
+    }
+    const result = normalizeLabels((out as { labels?: unknown }).labels);
+    if (result.failure) {
+      logLabelFailure(result.failure, JSON.stringify((out as { labels?: unknown }).labels ?? null));
+      return [];
+    }
+    if (result.replaced.length) {
+      console.warn(
+        `[labels] replaced over-length labels type=label_too_long positions=${result.replaced.join(",")}`,
+      );
+    }
+    return result.labels;
   } catch (err: any) {
-    // Section 1: never surface an error to the creator — fall back to amounts only.
-    console.warn("[labels] generation failed:", err?.message);
+    logLabelFailure(err instanceof GatewayError ? err.failure : "unexpected_error", err?.message);
     return [];
   }
 }
-

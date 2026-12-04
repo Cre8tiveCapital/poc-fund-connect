@@ -13,3 +13,4 @@
 - Before any payout send, retry or release, Stripe is queried for an existing transfer for the batch; claimed rows are never released on a timer, because Stripe idempotency keys expire after 24 hours.
 - Payout amounts are integer cents computed in SQL and must equal the claimed rows' sum; test earnings (is_test) are payable only with a Stripe test-mode key and are excluded from overview totals.
 - A page that must not render inside the admin page uses the non-nested file form (admin_.name.tsx), because admin.tsx renders no Outlet.
+- Donation label generation never throws or pads: normalizeLabels in src/lib/moderation.server.ts is the single gate (over-length labels swapped singly, otherwise exactly seven non-empty labels or none), failures log a typed "[labels]" line, and callers treat an empty list as "show plain amounts" without surfacing an error.

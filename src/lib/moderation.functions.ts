@@ -666,25 +666,29 @@ export const regenerateCampaignLabels = createServerFn({ method: "POST" })
     z.object({ campaign_id: z.string().uuid() }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    const { generateLabels, moderateText, FALLBACK_LABELS } = await import("@/lib/moderation.server");
+    const { generateLabels, moderateText, logLabelFailure, FALLBACK_LABELS } = await import(
+      "@/lib/moderation.server"
+    );
     const { supabase } = context;
 
+    // Every failure here is logged and returned as "no labels": the creator
+    // never sees an error and the campaign keeps the labels it already has.
     const { data: campaign, error } = await supabase
       .from("campaigns")
       .select("id, title, description, category")
       .eq("id", data.campaign_id)
       .single();
-    if (error) throw error;
-    if (!campaign) throw new Error("Campaign not found");
+    if (error || !campaign) {
+      logLabelFailure("campaign_lookup_failed", error?.message ?? "campaign not found");
+      return { labels: [] as string[] };
+    }
 
     const raw = await generateLabels({
       title: campaign.title,
       description: campaign.description ?? undefined,
       category: campaign.category ?? undefined,
     });
-    if (raw.length !== 7) {
-      throw new Error("Couldn't generate labels right now. Please try again in a moment.");
-    }
+    if (raw.length !== 7) return { labels: [] as string[] };
 
     const checked = await Promise.all(
       raw.map(async (label, i) => {
@@ -698,7 +702,10 @@ export const regenerateCampaignLabels = createServerFn({ method: "POST" })
       .from("campaigns")
       .update({ donation_labels: checked })
       .eq("id", data.campaign_id);
-    if (updateError) throw updateError;
+    if (updateError) {
+      logLabelFailure("save_failed", updateError.message);
+      return { labels: [] as string[] };
+    }
 
     return { labels: checked };
   });
