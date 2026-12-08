@@ -23,6 +23,13 @@ export function useAuthActions() {
     if (error) throw error;
   };
 
+  const sendPasswordReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) throw error;
+  };
+
   const signInWithGoogle = async () => {
     await lovable.auth.signInWithOAuth("google", {
       redirect_uri: typeof window !== "undefined" ? window.location.origin : "",
@@ -40,5 +47,5 @@ export function useAuthActions() {
     navigate({ to: "/" });
   };
 
-  return { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut };
+  return { signInWithEmail, signUpWithEmail, sendPasswordReset, signInWithGoogle, signInWithApple, signOut };
 }

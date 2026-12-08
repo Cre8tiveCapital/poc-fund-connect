@@ -22,6 +22,7 @@ import { Route as DonationSuccessRouteImport } from './routes/donation-success'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as PocVerificationRouteImport } from './routes/poc-verification'
 import { Route as PutItOnMeRouteImport } from './routes/put-it-on-me'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SpotlightRouteImport } from './routes/spotlight'
 import { Route as SupportCosignRouteImport } from './routes/support-cosign'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -103,6 +104,11 @@ const PocVerificationRoute = PocVerificationRouteImport.update({
 const PutItOnMeRoute = PutItOnMeRouteImport.update({
   id: '/put-it-on-me',
   path: '/put-it-on-me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SpotlightRoute = SpotlightRouteImport.update({
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
   '/put-it-on-me': typeof PutItOnMeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/spotlight': typeof SpotlightRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
   '/put-it-on-me': typeof PutItOnMeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/spotlight': typeof SpotlightRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/poc-verification': typeof PocVerificationRoute
   '/put-it-on-me': typeof PutItOnMeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/spotlight': typeof SpotlightRoute
   '/support-cosign': typeof SupportCosignRoute
   '/terms': typeof TermsRoute
@@ -307,6 +316,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/poc-verification'
     | '/put-it-on-me'
+    | '/reset-password'
     | '/spotlight'
     | '/support-cosign'
     | '/terms'
@@ -339,6 +349,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/poc-verification'
     | '/put-it-on-me'
+    | '/reset-password'
     | '/spotlight'
     | '/support-cosign'
     | '/terms'
@@ -371,6 +382,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/poc-verification'
     | '/put-it-on-me'
+    | '/reset-password'
     | '/spotlight'
     | '/support-cosign'
     | '/terms'
@@ -404,6 +416,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   PocVerificationRoute: typeof PocVerificationRoute
   PutItOnMeRoute: typeof PutItOnMeRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SpotlightRoute: typeof SpotlightRoute
   SupportCosignRoute: typeof SupportCosignRoute
   TermsRoute: typeof TermsRoute
@@ -514,6 +527,13 @@ declare module '@tanstack/react-router' {
       path: '/put-it-on-me'
       fullPath: '/put-it-on-me'
       preLoaderRoute: typeof PutItOnMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/spotlight': {
@@ -652,6 +672,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   PocVerificationRoute: PocVerificationRoute,
   PutItOnMeRoute: PutItOnMeRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SpotlightRoute: SpotlightRoute,
   SupportCosignRoute: SupportCosignRoute,
   TermsRoute: TermsRoute,

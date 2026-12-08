@@ -24,7 +24,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple } = useAuthActions();
+  const { signInWithEmail, signUpWithEmail, sendPasswordReset, signInWithGoogle, signInWithApple } = useAuthActions();
   const { user } = useAuth();
   const { reason } = Route.useSearch();
   const [email, setEmail] = useState("");
@@ -68,6 +68,23 @@ function AuthPage() {
       toast.success("Signed in successfully");
     } catch (err: any) {
       toast.error(err.message || "Sign in failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const address = email.trim();
+    if (!address) {
+      toast.error("Enter your email above first, then choose Forgot password");
+      return;
+    }
+    setLoading(true);
+    try {
+      await sendPasswordReset(address);
+      toast.success("If that email has an account, a reset link is on its way");
+    } catch (err: any) {
+      toast.error(err.message || "Could not send the reset email");
     } finally {
       setLoading(false);
     }
@@ -153,7 +170,17 @@ function AuthPage() {
                 <Input id="signin-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
               <div>
-                <Label htmlFor="signin-password">Password</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="signin-password">Password</Label>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    disabled={loading}
+                    className="min-h-11 text-sm font-medium text-primary underline-offset-4 hover:underline disabled:opacity-50"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <Input id="signin-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
