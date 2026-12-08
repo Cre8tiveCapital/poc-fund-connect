@@ -123,10 +123,10 @@ function AdminInner() {
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-5">
-          <Stat label="Donations" value={`$${Number(data.totalDonations ?? 0).toLocaleString()}`} />
-          <Stat label="Tips" value={`$${Number(data.totalTips ?? 0).toLocaleString()}`} />
-          <Stat label="Fund Balance" value={`$${Number(data.settings?.fund_balance ?? 0).toLocaleString()}`} />
-          <Stat label="Grants Awarded" value={`$${Number(data.settings?.fund_total_granted ?? 0).toLocaleString()}`} />
+          <Stat label="Donations" value={money(data.totalDonations ?? 0)} />
+          <Stat label="Tips" value={money(data.totalTips ?? 0)} />
+          <Stat label="Fund Balance" value={money(data.settings?.fund_balance ?? 0)} />
+          <Stat label="Grants Awarded" value={money(data.settings?.fund_total_granted ?? 0)} />
           <Stat label="Payouts Sent" value={`$${data.paidOut.toFixed(2)}`} />
         </div>
 
@@ -179,7 +179,7 @@ function AdminInner() {
                     <div className="flex-1 min-w-0">
                       <p className="truncate font-medium">{c.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        by {c.creator_name} · ${Number(c.amount_raised).toLocaleString()} raised · reports: {c.report_count} · {c.is_poc_verified ? "POC ✓" : "no POC"}
+                        by {c.creator_name} · {money(c.amount_raised)} raised · reports: {c.report_count} · {c.is_poc_verified ? "POC ✓" : "no POC"}
                       </p>
                     </div>
                     <span className="rounded bg-muted px-2 py-0.5 text-xs">{c.status}</span>
@@ -293,9 +293,9 @@ function AdminInner() {
 
           <TabsContent value="fund" className="mt-6 space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
-              <Stat label="Fund Balance" value={`$${Number(data.settings?.fund_balance ?? 0).toLocaleString()}`} />
-              <Stat label="Total Contributed" value={`$${Number(data.settings?.fund_total_contributed ?? 0).toLocaleString()}`} />
-              <Stat label="Total Granted" value={`$${Number(data.settings?.fund_total_granted ?? 0).toLocaleString()}`} />
+              <Stat label="Fund Balance" value={money(data.settings?.fund_balance ?? 0)} />
+              <Stat label="Total Contributed" value={money(data.settings?.fund_total_contributed ?? 0)} />
+              <Stat label="Total Granted" value={money(data.settings?.fund_total_granted ?? 0)} />
             </div>
             <Card><CardContent className="space-y-3 pt-6">
               <div className="flex items-center justify-between">
@@ -328,7 +328,7 @@ function AdminInner() {
             <Card><CardHeader><CardTitle className="text-base">Grant History</CardTitle></CardHeader><CardContent>
               <List rows={data.grants.map((g: any) => ({
                 label: `${g.campaigns?.title ?? "Campaign"} — ${new Date(g.approved_at).toLocaleDateString()}${g.stripe_transfer_id ? " ✓" : ""}`,
-                value: `$${Number(g.amount).toLocaleString()}`,
+                value: money(g.amount),
               }))} />
             </CardContent></Card>
           </TabsContent>
@@ -555,6 +555,10 @@ function AdminInner() {
   );
 }
 
+/** Dollar amounts always show cents, so a total reads exactly as it is stored. */
+function money(value: unknown) {
+  return `$${Number(value ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
 function Stat({ label, value }: { label: string; value: string }) {
   return <Card><CardContent className="pt-6"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></CardContent></Card>;
 }
