@@ -22,7 +22,8 @@ export const getCampaigns = createServerFn({ method: "GET" })
         creator:profiles!creator_id(id, name, avatar_url, is_poc_verified)
       `)
       .eq("status", "active")
-      .eq("moderation_status", "approved");
+      // A campaign whose badge was removed after review stays live, just without the badge.
+      .in("moderation_status", ["approved", "badge_removed"]);
 
     if (data?.badge === "poc") query = query.eq("is_poc_verified", true);
     if (data?.badge === "community") query = query.eq("community_campaign", true);
