@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { createCampaign } from "@/lib/campaigns.functions";
 import { setTeamMode } from "@/lib/growth.functions";
-import { generateDonationLabels, moderateImageUrl, validateCustomLabels } from "@/lib/moderation.functions";
+import { generateDonationLabels, moderateImageUrl } from "@/lib/moderation.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -59,7 +59,8 @@ function CreateCampaignPage() {
   const generateLabelsFn = useServerFn(generateDonationLabels);
   const moderateImageFn = useServerFn(moderateImageUrl);
 
-  const validateLabelsFn = useServerFn(validateCustomLabels);
+  /** Proof from the server that the previewed AI labels are its own. */
+  const [labelProof, setLabelProof] = useState<{ signature: string | null; title: string } | null>(null);
   const [labels, setLabels] = useState<string[]>([]);
   const [customLabels, setCustomLabels] = useState<string[]>(Array(7).fill(""));
   const [labelErrors, setLabelErrors] = useState<(string | null)[]>(Array(7).fill(null));
@@ -99,10 +100,12 @@ function CreateCampaignPage() {
       if (!res.labels.length) {
         // Fall back to amounts only — never show the creator an error here.
         setLabels([]);
+        setLabelProof(null);
         setLabelsUnavailable(true);
         return;
       }
       setLabels(res.labels);
+      setLabelProof({ signature: res.signature, title: res.signed_title });
       setLabelsUnavailable(false);
       if (!silent) toast.success("Labels generated");
     } catch {
@@ -115,10 +118,10 @@ function CreateCampaignPage() {
 
   const handleGenerateLabels = () => runGenerate(false);
 
-  /** Merge creator overrides on top of the AI labels. */
-  const effectiveLabels = labels.length
-    ? labels.map((l, i) => (customLabels[i]?.trim() ? customLabels[i].trim() : l))
-    : [];
+  /** Creator-written labels, sent apart from the AI labels and never merged into them. */
+  const customLabelEntries = customLabels
+    .map((l, i) => ({ position: i, text: l.trim() }))
+    .filter((l) => l.text.length > 0);
 
 
 
@@ -185,31 +188,7 @@ function CreateCampaignPage() {
     }
     setLoading(true);
     try {
-      // Section 2: creator overrides are moderated before the campaign saves.
-      const overrides = customLabels
-        .map((l, i) => ({ index: i, text: l.trim() }))
-        .filter((l) => l.text.length > 0);
-      if (overrides.length) {
-        const check = await validateLabelsFn({
-          data: { labels: overrides.map((o) => o.text) },
-        });
-        const nextErrors: (string | null)[] = Array(7).fill(null);
-        let blocked = false;
-        check.results.forEach((r, i) => {
-          if (r.decision === "rejected") {
-            nextErrors[overrides[i].index] = r.reason || "This label breaks our community rules.";
-            blocked = true;
-          }
-        });
-
-        setLabelErrors(nextErrors);
-        if (blocked) {
-          toast.error("One of your custom labels can't be used — see the note below it.");
-          setLoading(false);
-          return;
-        }
-      }
-
+      // Custom labels are checked by the server as part of the save.
       const result = await createCampaignFn({
         data: {
           title,
@@ -219,11 +198,24 @@ function CreateCampaignPage() {
           category: resolvedCategory,
           photo: photo || undefined,
           links: cleanLinks.length ? cleanLinks : undefined,
-          donation_labels: effectiveLabels.length ? effectiveLabels : undefined,
+          donation_labels: labels.length ? labels : undefined,
+          labels_signature: labels.length ? labelProof?.signature : undefined,
+          labels_title: labels.length ? labelProof?.title : undefined,
+          custom_labels: customLabelEntries.length ? customLabelEntries : undefined,
           poc_verified: badgeChoice === "poc",
           community_campaign: badgeChoice === "community",
         },
       });
+      if (result.label_errors.length) {
+        const nextErrors: (string | null)[] = Array(7).fill(null);
+        for (const e of result.label_errors) nextErrors[e.position] = e.message;
+        setLabelErrors(nextErrors);
+        toast.error("One of your custom labels can't be used — see the note below it.");
+        return;
+      }
+      for (const n of result.label_notices) {
+        toast.error(`Label for $${PRESET_AMOUNTS[n.position]}: ${n.message}`, { duration: 10000 });
+      }
       if (allowTeam && result.campaign?.id) {
         try {
           await setTeamModeFn({ data: { campaign_id: result.campaign.id, allow_team: true } });

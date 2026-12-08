@@ -124,6 +124,9 @@ export async function moderateText(text: string, kind: string): Promise<Moderati
         { role: "user", content: `Content type: ${kind}\n\n---\n${text.slice(0, 6000)}\n---` },
       ],
       MODERATION_TOOL,
+      undefined,
+      // Donation label checks give up after ten seconds; other checks are unchanged.
+      kind === "donation_label" ? LABEL_TIMEOUT_MS : undefined,
     );
     if (!out || typeof out !== "object") throw new Error("no structured result");
     return {
@@ -172,19 +175,10 @@ export async function moderateImage(imageUrl: string): Promise<ModerationResult>
   }
 }
 
-/** The seven preset donation amounts, smallest to largest. */
-export const PRESET_AMOUNTS = [10, 25, 50, 100, 250, 500, 1000] as const;
-
-/** Neutral fallbacks used when a generated label fails moderation, or the AI call fails. */
-export const FALLBACK_LABELS = [
-  "With Love",
-  "Community First",
-  "In Solidarity",
-  "Together We Rise",
-  "For the Culture",
-  "Unstoppable",
-  "All In",
-];
+// Preset amounts and the neutral label list live in label-display.ts (browser-safe)
+// so the donation form and label generation can never drift apart.
+import { PRESET_AMOUNTS, FALLBACK_LABELS } from "./label-display";
+export { PRESET_AMOUNTS, FALLBACK_LABELS };
 
 const LABEL_TOOL = {
   name: "record_labels",

@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { withPublicLabels, type PendingLabel } from "@/lib/label-display";
+import type { Json } from "@/integrations/supabase/types";
 
 export const getCampaigns = createServerFn({ method: "GET" })
   .inputValidator((data?: { badge?: "all" | "poc" | "community" }) =>
@@ -28,7 +30,8 @@ export const getCampaigns = createServerFn({ method: "GET" })
     const { data: rows, error } = await query.order("created_at", { ascending: false });
 
     if (error) throw error;
-    return { campaigns: rows ?? [] };
+    // Public payload: custom labels that are not approved never leave the server.
+    return { campaigns: (rows ?? []).map(withPublicLabels) };
   });
 
 
@@ -51,7 +54,8 @@ export const getCampaign = createServerFn({ method: "GET" })
 
     if (error) throw error;
     if (!campaign) throw new Error("Campaign not found");
-    return { campaign };
+    // Public payload: custom labels that are not approved never leave the server.
+    return { campaign: withPublicLabels(campaign) };
   });
 
 export const createCampaign = createServerFn({ method: "POST" })
@@ -66,6 +70,9 @@ export const createCampaign = createServerFn({ method: "POST" })
     gallery?: string[];
     video_url?: string;
     donation_labels?: string[];
+    labels_signature?: string | null;
+    labels_title?: string;
+    custom_labels?: { position: number; text: string }[];
     links?: { label: string; url: string }[];
     poc_verified?: boolean;
     community_campaign?: boolean;
@@ -80,6 +87,12 @@ export const createCampaign = createServerFn({ method: "POST" })
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().optional(),
       donation_labels: z.array(z.string().trim().min(1).max(60)).max(7).optional(),
+      labels_signature: z.string().max(200).nullable().optional(),
+      labels_title: z.string().max(120).optional(),
+      custom_labels: z
+        .array(z.object({ position: z.number().int().min(0).max(6), text: z.string().trim().min(1).max(30) }))
+        .max(7)
+        .optional(),
       links: z
         .array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().url().max(500) }))
         .max(10)
@@ -126,6 +139,47 @@ export const createCampaign = createServerFn({ method: "POST" })
       );
     }
 
+    // AI labels are kept only when they are the set this server generated and
+    // signed for this creator's preview; anything else is dropped.
+    const { verifyLabels } = await import("@/lib/label-signature.server");
+    const aiLabels =
+      data.donation_labels?.length === 7 &&
+      (await verifyLabels({
+        userId: context.userId,
+        title: data.labels_title ?? data.title,
+        labels: data.donation_labels,
+        signature: data.labels_signature,
+      }))
+        ? data.donation_labels
+        : [];
+
+    // Creator-written labels are checked here, on the server, and stored apart
+    // from the AI labels: approved ones go live, review ones wait for an admin.
+    const { checkCustomLabels } = await import("@/lib/custom-labels.server");
+    const checked = await checkCustomLabels(
+      data.custom_labels ?? [],
+      (text) => moderateText(text, "donation_label"),
+      new Date().toISOString(),
+    );
+    const logRow = (r: (typeof checked.reviews)[number]) => ({
+      content_type: "donation_label",
+      content_text: r.text,
+      ai_decision: r.verdict.decision,
+      ai_confidence: r.verdict.confidence,
+      ai_reason: r.verdict.reason,
+      author_user_id: context.userId,
+    });
+    if (checked.errors.length) {
+      if (checked.rejected.length) {
+        await supabaseAdmin.from("moderation_log").insert(checked.rejected.map(logRow));
+      }
+      return { campaign: null, pending: false, label_errors: checked.errors, label_notices: checked.notices };
+    }
+    // Each label awaiting review gets the id of its review row up front.
+    const pendingLabels: PendingLabel[] = checked.entries.map((e) =>
+      e.status === "pending" ? { ...e, moderation_log_id: crypto.randomUUID() } : e,
+    );
+
     const { data: campaign, error } = await supabaseAdmin
       .from("campaigns")
       .insert({
@@ -139,7 +193,8 @@ export const createCampaign = createServerFn({ method: "POST" })
         photo: data.photo,
         gallery: data.gallery ?? [],
         video_url: data.video_url,
-        donation_labels: data.donation_labels ?? [],
+        donation_labels: aiLabels,
+        pending_labels: pendingLabels.length ? (pendingLabels as unknown as Json) : null,
         is_poc_verified: data.poc_verified === true,
         community_campaign: data.community_campaign === true,
         moderation_status: mod.decision === "approved" ? "approved" : "pending",
@@ -149,6 +204,17 @@ export const createCampaign = createServerFn({ method: "POST" })
       .single();
 
     if (error) throw error;
+
+    const reviewRows = checked.reviews.map((r) => ({
+      ...logRow(r),
+      id: pendingLabels.find((p) => p.position === r.position)!.moderation_log_id!,
+      campaign_id: campaign.id,
+      label_position: r.position,
+    }));
+    if (reviewRows.length) {
+      const { error: reviewError } = await supabaseAdmin.from("moderation_log").insert(reviewRows);
+      if (reviewError) console.error("[labels] review rows not saved:", reviewError.message);
+    }
 
     await supabaseAdmin.from("moderation_log").insert({
       content_type: "campaign",
@@ -160,7 +226,12 @@ export const createCampaign = createServerFn({ method: "POST" })
       author_user_id: context.userId,
     });
 
-    return { campaign, pending: mod.decision !== "approved" };
+    return {
+      campaign,
+      pending: mod.decision !== "approved",
+      label_errors: [] as { position: number; message: string }[],
+      label_notices: checked.notices,
+    };
   });
 
 
@@ -177,7 +248,6 @@ export const updateCampaign = createServerFn({ method: "POST" })
     photo?: string | null;
     gallery?: string[];
     video_url?: string | null;
-    donation_labels?: string[];
     links?: { label: string; url: string }[];
     poc_verified?: boolean;
     community_campaign?: boolean;
@@ -192,7 +262,6 @@ export const updateCampaign = createServerFn({ method: "POST" })
       photo: z.string().nullable().optional(),
       gallery: z.array(z.string().url()).max(10).optional(),
       video_url: z.string().url().nullable().optional(),
-      donation_labels: z.array(z.string().trim().min(1).max(60)).max(7).optional(),
       links: z
         .array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().url().max(500) }))
         .max(10)

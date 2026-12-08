@@ -1,3 +1,4 @@
+import { withPublicLabels } from "@/lib/label-display";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -417,11 +418,12 @@ export const getTeamMemberPage = createServerFn({ method: "POST" })
 
     const { data: campaign } = await supabaseAdmin
       .from("campaigns")
-      .select("id, title, tagline, description, photo, goal_amount, amount_raised, donor_count, is_poc_verified, donation_labels, creator:profiles!creator_id(name, avatar_url, bio, is_poc_verified)")
+      .select("id, title, tagline, description, photo, goal_amount, amount_raised, donor_count, is_poc_verified, donation_labels, pending_labels, creator:profiles!creator_id(name, avatar_url, bio, is_poc_verified)")
       .eq("id", member.campaign_id)
       .maybeSingle();
 
-    return { member, campaign };
+    // Public payload: custom labels that are not approved never leave the server.
+    return { member, campaign: campaign ? withPublicLabels(campaign) : null };
   });
 
 export const updateTeamMemberPage = createServerFn({ method: "POST" })

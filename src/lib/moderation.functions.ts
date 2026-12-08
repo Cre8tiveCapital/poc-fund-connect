@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { Json } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const SAFETY_INBOX = "admin@thecosign.app";
@@ -44,12 +45,14 @@ export const generateDonationLabels = createServerFn({ method: "POST" })
       })
       .parse(data),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { generateLabels, moderateText, FALLBACK_LABELS, PRESET_AMOUNTS } = await import(
       "@/lib/moderation.server"
     );
     const raw = await generateLabels(data);
-    if (raw.length !== 7) return { labels: [] as string[], amounts: [...PRESET_AMOUNTS] };
+    if (raw.length !== 7) {
+      return { labels: [] as string[], amounts: [...PRESET_AMOUNTS], signature: null, signed_title: data.title };
+    }
 
     const checked = await Promise.all(
       raw.map(async (label, i) => {
@@ -57,45 +60,10 @@ export const generateDonationLabels = createServerFn({ method: "POST" })
         return res.decision === "approved" ? label : FALLBACK_LABELS[i];
       }),
     );
-    return { labels: checked, amounts: [...PRESET_AMOUNTS] };
-  });
-
-/**
- * Section 2: validate creator-supplied custom labels before save.
- * Returns a per-index verdict; REJECT blocks the save client-side and server-side.
- */
-export const validateCustomLabels = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: { labels: (string | null)[] }) =>
-    z.object({ labels: z.array(z.string().max(30).nullable()).max(7) }).parse(data),
-  )
-  .handler(async ({ data, context }) => {
-    const { moderateText } = await import("@/lib/moderation.server");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const results = await Promise.all(
-      data.labels.map(async (label, index) => {
-        const text = (label ?? "").trim();
-        if (!text) return { index, decision: "approved" as const, reason: "" };
-        const res = await moderateText(text, "donation_label");
-        if (res.decision !== "approved") {
-          await supabaseAdmin.from("moderation_log").insert({
-            content_type: "donation_label",
-            content_text: text,
-            ai_decision: res.decision,
-            ai_confidence: res.confidence,
-            ai_reason: res.reason,
-            author_user_id: context.userId,
-          });
-        }
-        return { index, decision: res.decision, reason: res.reason };
-      }),
-    );
-
-    return {
-      results,
-      blocked: results.filter((r) => r.decision === "rejected").map((r) => r.index),
-    };
+    // Signed so createCampaign can tell this set really came from here.
+    const { signLabels } = await import("@/lib/label-signature.server");
+    const signature = await signLabels({ userId: context.userId, title: data.title, labels: checked });
+    return { labels: checked, amounts: [...PRESET_AMOUNTS], signature, signed_title: data.title };
   });
 
 /** Moderate arbitrary text and log the result. Returns the decision. */
@@ -413,6 +381,24 @@ export const adminModerationDecision = createServerFn({ method: "POST" })
 
     const approved = data.decision === "approved";
 
+    // A custom donation label: flip the matching entry on its campaign.
+    if (log.content_type === "donation_label" && log.campaign_id && log.label_position !== null) {
+      const { applyLabelDecision } = await import("@/lib/label-display");
+      const { data: target } = await supabaseAdmin
+        .from("campaigns")
+        .select("pending_labels")
+        .eq("id", log.campaign_id)
+        .maybeSingle();
+      const next = applyLabelDecision(target?.pending_labels, log.id, log.label_position, data.decision);
+      if (next.matched) {
+        const { error: labelError } = await supabaseAdmin
+          .from("campaigns")
+          .update({ pending_labels: next.labels as Json })
+          .eq("id", log.campaign_id);
+        if (labelError) throw labelError;
+      }
+    }
+
     if (log.content_id) {
       if (log.content_type === "comment" || log.content_type === "creator_update") {
         await supabaseAdmin
@@ -669,17 +655,28 @@ export const regenerateCampaignLabels = createServerFn({ method: "POST" })
     const { generateLabels, moderateText, logLabelFailure, FALLBACK_LABELS } = await import(
       "@/lib/moderation.server"
     );
-    const { supabase } = context;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // Label columns are writable by the service role only (database trigger),
+    // so ownership is checked here instead of by RLS.
     // Every failure here is logged and returned as "no labels": the creator
     // never sees an error and the campaign keeps the labels it already has.
-    const { data: campaign, error } = await supabase
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    const { data: campaign, error } = await supabaseAdmin
       .from("campaigns")
-      .select("id, title, description, category")
+      .select("id, title, description, category, creator_id")
       .eq("id", data.campaign_id)
-      .single();
+      .maybeSingle();
     if (error || !campaign) {
       logLabelFailure("campaign_lookup_failed", error?.message ?? "campaign not found");
+      return { labels: [] as string[] };
+    }
+    if (!profile || campaign.creator_id !== profile.id) {
+      logLabelFailure("campaign_lookup_failed", "caller does not own this campaign");
       return { labels: [] as string[] };
     }
 
@@ -697,11 +694,11 @@ export const regenerateCampaignLabels = createServerFn({ method: "POST" })
       }),
     );
 
-    // RLS scopes this update to the caller's own campaign.
-    const { error: updateError } = await supabase
+    const { error: updateError } = await supabaseAdmin
       .from("campaigns")
       .update({ donation_labels: checked })
-      .eq("id", data.campaign_id);
+      .eq("id", data.campaign_id)
+      .eq("creator_id", profile.id);
     if (updateError) {
       logLabelFailure("save_failed", updateError.message);
       return { labels: [] as string[] };

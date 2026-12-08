@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Verified, Heart, Users, Calendar, Target, Pencil } from "lucide-react";
 import { useMemo, useState } from "react";
+import { displayLabels, PRESET_AMOUNTS } from "@/lib/label-display";
 import { calculatePaymentAmounts, tipPercentSchema, donationAmountSchema, DONATION_AMOUNT_ERROR, MIN_DONATION_AMOUNT, MAX_DONATION_AMOUNT } from "@/lib/donation-validation";
 
 interface DonationSectionProps {
@@ -19,6 +20,7 @@ interface DonationSectionProps {
     donor_count: number;
     is_poc_verified: boolean;
     donation_labels?: unknown;
+    pending_labels?: unknown;
     creator?: {
       name?: string | null;
       avatar_url?: string | null;
@@ -40,8 +42,6 @@ interface DonationSectionProps {
 
 const DEFAULT_TIP_PERCENT = 5;
 
-/** Seven preset donation amounts, smallest to largest (mirrors moderation.server). */
-const PRESET_AMOUNTS = [10, 25, 50, 100, 250, 500, 1000];
 
 
 export function DonationSection({ campaign, onCheckout }: DonationSectionProps) {
@@ -58,14 +58,12 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   const [tipPercent, setTipPercent] = useState<number>(DEFAULT_TIP_PERCENT);
   const [editingTip, setEditingTip] = useState(false);
 
-  // AI-generated donation button labels, one per preset amount (Section 1).
-  // When absent or malformed we simply show dollar amounts with no labels.
-  const labels = useMemo(() => {
-    const raw = campaign.donation_labels;
-    if (!Array.isArray(raw)) return [] as string[];
-    const clean = raw.filter((l): l is string => typeof l === "string" && l.trim().length > 0);
-    return clean.length === PRESET_AMOUNTS.length ? clean : ([] as string[]);
-  }, [campaign.donation_labels]);
+  // One label per preset amount: approved custom text, else the AI label, else
+  // the neutral label. Pending and rejected custom text is never shown.
+  const labels = useMemo(
+    () => displayLabels(campaign.donation_labels, campaign.pending_labels),
+    [campaign.donation_labels, campaign.pending_labels],
+  );
   const ctaLabel = "Cosign This";
 
 
@@ -102,7 +100,7 @@ export function DonationSection({ campaign, onCheckout }: DonationSectionProps) 
   };
 
   const presetAmounts = PRESET_AMOUNTS;
-  const selectedLabel = labels[presetAmounts.indexOf(donationAmount)] ?? null;
+  const selectedLabel = labels[(presetAmounts as readonly number[]).indexOf(donationAmount)] ?? null;
 
 
   return (
