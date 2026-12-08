@@ -117,6 +117,21 @@ class AdminFieldLockTest(unittest.TestCase):
         row = self.campaign_row()
         self.assertEqual((row['is_poc_verified'], row['community_campaign'], row['moderation_status']), (False, False, 'badge_removed'))
 
+    def test_08_admin_can_suspend_and_creator_cannot_undo_it(self):
+        status = lambda: self.rest('GET', 'campaigns?id=eq.' + self.campaign + '&select=status', self.admin).json()[0]['status']
+        self.assert_refused(self.rest('PATCH', 'campaigns?id=eq.' + self.campaign, self.user, {'status': 'suspended'}), CAMPAIGN_REFUSAL)
+        for value in ('suspended', 'removed'):
+            with self.subTest(value=value):
+                r = self.rest('PATCH', 'campaigns?id=eq.' + self.campaign, self.admin, {'status': value})
+                self.assertEqual(r.status_code, 200, r.text)
+                self.assert_refused(self.rest('PATCH', 'campaigns?id=eq.' + self.campaign, self.user, {'status': 'active'}), CAMPAIGN_REFUSAL)
+                self.assertEqual(status(), value)
+        public = self.rest('GET', 'campaigns?id=eq.' + self.campaign + '&select=id', {'apikey': self.anon})
+        self.assertEqual(public.json(), [])
+        r = self.rest('PATCH', 'campaigns?id=eq.' + self.campaign, self.admin, {'status': 'active'})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(status(), 'active')
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

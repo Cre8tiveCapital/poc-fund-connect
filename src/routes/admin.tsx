@@ -97,6 +97,15 @@ function AdminInner() {
     qc.invalidateQueries({ queryKey: ["admin-mod-analytics"] });
     qc.invalidateQueries({ queryKey: ["admin-flagged"] });
   };
+  const setCampaignStatus = async (campaign_id: string, status: "active" | "suspended", done: string) => {
+    try {
+      await setStatusFn({ data: { campaign_id, status } });
+      toast.success(done);
+      inv();
+    } catch {
+      toast.error("Could not update the campaign. Please try again.");
+    }
+  };
 
 
   const toggle = async (key: "nominations_enabled" | "put_it_on_me_page_enabled", value: boolean) => {
@@ -189,13 +198,9 @@ function AdminInner() {
                       }}>Remove badge</Button>
                     )}
                     {c.status === "active" ? (
-                      <Button size="sm" variant="outline" onClick={async () => {
-                        await setStatusFn({ data: { campaign_id: c.id, status: "suspended" } }); toast.success("Suspended"); inv();
-                      }}>Suspend</Button>
+                      <Button size="sm" variant="outline" onClick={() => setCampaignStatus(c.id, "suspended", "Suspended")}>Suspend</Button>
                     ) : (
-                      <Button size="sm" variant="outline" onClick={async () => {
-                        await setStatusFn({ data: { campaign_id: c.id, status: "active" } }); toast.success("Reactivated"); inv();
-                      }}>Reactivate</Button>
+                      <Button size="sm" variant="outline" onClick={() => setCampaignStatus(c.id, "active", "Reactivated")}>Reactivate</Button>
                     )}
                   </div>
                 ))}
@@ -243,9 +248,7 @@ function AdminInner() {
                           <Button size="sm" variant="ghost" onClick={async () => {
                             await dismissReportsFn({ data: { campaign_id: c.id } }); toast.success("Reports dismissed"); inv();
                           }}>Dismiss reports</Button>
-                          <Button size="sm" variant="outline" onClick={async () => {
-                            await setStatusFn({ data: { campaign_id: c.id, status: "suspended" } }); toast.success("Suspended"); inv();
-                          }}>Suspend</Button>
+                          <Button size="sm" variant="outline" onClick={() => setCampaignStatus(c.id, "suspended", "Suspended")}>Suspend</Button>
                         </div>
                       </div>
                       {c.reports?.length > 0 && (
