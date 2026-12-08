@@ -7,22 +7,28 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
   public: {
     Tables: {
       audit_log: {
         Row: {
           actor_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           event_type: string
           id: string
           subject_id: string | null
           subject_type: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event_type: string
           id?: string
           subject_id?: string | null
@@ -31,7 +37,7 @@ export type Database = {
         Update: {
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event_type?: string
           id?: string
           subject_id?: string | null
@@ -49,6 +55,7 @@ export type Database = {
           reporter_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -96,6 +103,7 @@ export type Database = {
           verified_viral_at: string | null
           viral_review_status: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name: string
@@ -168,6 +176,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_raised?: number
           campaign_id: string
@@ -212,6 +221,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_user_id: string
           body: string
@@ -254,13 +264,13 @@ export type Database = {
           created_at: string
           creator_id: string
           description: string
-          donation_labels: Json
+          donation_labels: NonNullable<Json>
           donor_count: number
-          gallery: Json
+          gallery: NonNullable<Json>
           goal_amount: number
           id: string
           is_poc_verified: boolean
-          links: Json
+          links: NonNullable<Json>
           milestone_reached: number
           moderation_status: string
           pending_labels: Json | null
@@ -272,6 +282,7 @@ export type Database = {
           updated_at: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           allow_team?: boolean
           amount_raised?: number
@@ -281,13 +292,13 @@ export type Database = {
           created_at?: string
           creator_id: string
           description: string
-          donation_labels?: Json
+          donation_labels?: NonNullable<Json>
           donor_count?: number
-          gallery?: Json
+          gallery?: NonNullable<Json>
           goal_amount: number
           id?: string
           is_poc_verified?: boolean
-          links?: Json
+          links?: NonNullable<Json>
           milestone_reached?: number
           moderation_status?: string
           pending_labels?: Json | null
@@ -308,13 +319,13 @@ export type Database = {
           created_at?: string
           creator_id?: string
           description?: string
-          donation_labels?: Json
+          donation_labels?: NonNullable<Json>
           donor_count?: number
-          gallery?: Json
+          gallery?: NonNullable<Json>
           goal_amount?: number
           id?: string
           is_poc_verified?: boolean
-          links?: Json
+          links?: NonNullable<Json>
           milestone_reached?: number
           moderation_status?: string
           pending_labels?: Json | null
@@ -343,6 +354,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -375,6 +387,7 @@ export type Database = {
           reporter_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -415,6 +428,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_decision?: string | null
           admin_user_id?: string | null
@@ -450,6 +464,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           comment_id?: string | null
@@ -506,6 +521,7 @@ export type Database = {
           team_member_id: string | null
           tip_amount: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
           campaign_id: string
@@ -574,6 +590,7 @@ export type Database = {
           id: string
           tip_amount: number
         }
+        ComputedFields: never
         Insert: {
           contribution_amount: number
           created_at?: string
@@ -610,6 +627,7 @@ export type Database = {
           statement: string | null
           stripe_transfer_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           approved_at?: string
@@ -666,6 +684,7 @@ export type Database = {
           id: string
           label_position: number | null
         }
+        ComputedFields: never
         Insert: {
           admin_decision?: string | null
           admin_user_id?: string | null
@@ -718,6 +737,7 @@ export type Database = {
           statement: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -749,7 +769,7 @@ export type Database = {
       payout_errors: {
         Row: {
           amount: number
-          context: Json
+          context: NonNullable<Json>
           created_at: string
           error_message: string
           id: string
@@ -759,9 +779,10 @@ export type Database = {
           stripe_error_code: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           error_message: string
           id?: string
@@ -773,7 +794,7 @@ export type Database = {
         }
         Update: {
           amount?: number
-          context?: Json
+          context?: NonNullable<Json>
           created_at?: string
           error_message?: string
           id?: string
@@ -793,6 +814,7 @@ export type Database = {
           pending_count: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           first_pending_at?: string | null
@@ -832,6 +854,7 @@ export type Database = {
           viral_velocity_likes: number
           viral_velocity_window_minutes: number
         }
+        ComputedFields: never
         Insert: {
           cash_rewards_enabled?: boolean
           fund_balance?: number
@@ -883,6 +906,7 @@ export type Database = {
           user_id: string
           viral_voice_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -932,6 +956,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -963,6 +988,7 @@ export type Database = {
           tier: number
           tip_amount: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           donation_amount?: number
@@ -1030,6 +1056,7 @@ export type Database = {
           stripe_transfer_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           attempt?: number
@@ -1075,6 +1102,7 @@ export type Database = {
           referrer_user_id: string
           tier: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1104,6 +1132,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           comment_id?: string | null
@@ -1151,6 +1180,7 @@ export type Database = {
           source_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -1183,6 +1213,7 @@ export type Database = {
           sponsor_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           budget?: number
           created_at?: string
@@ -1221,6 +1252,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           campaign_id: string
@@ -1264,6 +1296,7 @@ export type Database = {
           update_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1297,6 +1330,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -1325,6 +1359,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1360,7 +1395,10 @@ export type Database = {
         Args: { _batch_id: string; _transfer_id: string }
         Returns: number
       }
-      generate_referral_code: { Args: never; Returns: string }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1554,4 +1592,3 @@ export const Constants = {
     },
   },
 } as const
-
