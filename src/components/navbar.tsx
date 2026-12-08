@@ -9,7 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, X, PlusCircle, LayoutDashboard, LogOut, User } from "lucide-react";
+import { Menu, X, PlusCircle, LayoutDashboard, LogOut, ShieldCheck, User } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { isAdmin } from "@/lib/admin.functions";
 import { useState } from "react";
 import { CrownLogo } from "@/components/crown-logo";
 
@@ -17,6 +20,15 @@ export function Navbar() {
   const { user } = useAuth();
   const { signOut } = useAuthActions();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Only decides whether the link is shown; the admin page checks access itself.
+  const checkAdmin = useServerFn(isAdmin);
+  const { data: adminData } = useQuery({
+    queryKey: ["is-admin", user?.id ?? null],
+    queryFn: () => checkAdmin(),
+    enabled: !!user,
+    staleTime: 5 * 60_000,
+  });
+  const showAdmin = !!user && !!adminData?.isAdmin;
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-md">
@@ -57,6 +69,14 @@ export function Navbar() {
                     Dashboard
                   </Link>
                 </DropdownMenuItem>
+                {showAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin" className="flex cursor-pointer items-center gap-2">
+                      <ShieldCheck className="h-4 w-4" />
+                      Admin Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                   <Link to="/create-campaign" className="flex cursor-pointer items-center gap-2">
                     <PlusCircle className="h-4 w-4" />
@@ -110,6 +130,11 @@ export function Navbar() {
                 <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
                   Dashboard
                 </Link>
+                {showAdmin && (
+                  <Link to="/admin" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
+                    Admin Dashboard
+                  </Link>
+                )}
                 <button onClick={() => { signOut(); setMobileOpen(false); }} className="text-left text-sm font-medium text-destructive">
                   Sign out
                 </button>
