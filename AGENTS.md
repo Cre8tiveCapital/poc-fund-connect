@@ -1,4 +1,5 @@
 # Architecture rules
+- Contact mailto submissions use the browser-safe contactEmailLink helper so subject-based recipients and message encoding are tested together.
 - Confirmed donor receipts use the managed fixed receipt template with payment-derived idempotency keys; legacy donor-list updates are not routed through the app-email service because it forbids list sends.
 - Authentication emails retain the managed six-action webhook handler and share tested sender configuration; signature verification and synchronous delivery remain SDK-owned.
 - Managed app email infrastructure uses the server-only template registry and send helper under src/lib/email-templates; /lovable/* handlers bypass app middleware and authenticate themselves so email previews remain reachable without exposing sending to browsers.

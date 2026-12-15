@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { contactEmailLink } from "@/lib/contact-email";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -33,8 +34,7 @@ function ContactPage() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (hp) return; // honeypot
-    const body = `From: ${name} <${email}>\n\n${message}`;
-    window.location.href = `mailto:hello@thecosign.app?subject=${encodeURIComponent(subject + " — Contact from " + name)}&body=${encodeURIComponent(body)}`;
+    window.location.href = contactEmailLink(subject, name, email, message);
   };
 
   return (
