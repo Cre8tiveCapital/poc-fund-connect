@@ -60,7 +60,12 @@ function ContactPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight text-foreground">Contact</h1>
-      <p className="mt-2 text-muted-foreground">General questions: <a className="text-primary hover:underline" href="mailto:hello@thecosign.app">hello@thecosign.app</a>. Trust & Safety: <a className="text-primary hover:underline" href="mailto:safety@thecosign.app">safety@thecosign.app</a>.</p>
+      <p className="mt-2 text-muted-foreground">
+        General questions: <a className="text-primary hover:underline" href="mailto:hello@thecosign.app">hello@thecosign.app</a>.
+        {" "}Trust &amp; Safety: <a className="text-primary hover:underline" href="mailto:safety@thecosign.app">safety@thecosign.app</a>.
+        {" "}Creator Support: <a className="text-primary hover:underline" href="mailto:creators@thecosign.app">creators@thecosign.app</a>.
+        {" "}Media: <a className="text-primary hover:underline" href="mailto:press@thecosign.app">press@thecosign.app</a>.
+      </p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <input type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true" />
         <div>
@@ -82,6 +87,8 @@ function ContactPage() {
           >
             <option value="General questions">General questions</option>
             <option value="Trust & Safety">Trust &amp; Safety</option>
+            <option value="Creator Support">Creator Support</option>
+            <option value="Media">Media</option>
           </select>
         </div>
         <div>

@@ -7,7 +7,12 @@ import { deliverContactMessage } from "./contact-email.server";
 import { template } from "./email-templates/contact-message";
 
 const entry = { name: "Sam", email: "sam@example.com", subject: "General questions" as const, message: "A question\nWith details", hp: "", submissionId: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa" };
-for (const [subject, recipient] of [["General questions", "hello@thecosign.app"], ["Trust & Safety", "safety@thecosign.app"]] as const) {
+for (const [subject, recipient] of [
+  ["General questions", "hello@thecosign.app"],
+  ["Trust & Safety", "safety@thecosign.app"],
+  ["Creator Support", "creators@thecosign.app"],
+  ["Media", "press@thecosign.app"],
+] as const) {
   test(`${subject} sends the form data to ${recipient}`, async () => {
     const data = { ...entry, subject };
     let sends = 0;
