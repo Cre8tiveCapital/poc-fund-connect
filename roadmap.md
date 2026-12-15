@@ -1,3 +1,4 @@
+- [x] Send contact form entries directly from noreply@thecosign.app using the managed contact-message template. Seven tests pass; browser sends to hello and safety recorded as sent; phone-sized failure check preserves entries and displays an error. Inbox arrival not confirmed.
 - [x] Scaffold managed email infrastructure for notification.thecosign.app with Cosign sender branding; existing Resend notifications are unchanged. Sending awaits domain verification in More → Emails.
 - [x] Correct checkout return addresses in campaign, team and platform payments.
 - [x] Share verified, idempotent confirmation between Stripe callbacks and the receipt page.

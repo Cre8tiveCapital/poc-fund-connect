@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { contactEmailLink } from "@/lib/contact-email";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { submitContactMessage } from "@/lib/contact.functions";
+import { contactSubmissionSchema } from "@/lib/contact-email";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -30,11 +33,28 @@ function ContactPage() {
   const [subject, setSubject] = useState("General questions");
   const [message, setMessage] = useState("");
   const [hp, setHp] = useState("");
+  const [feedback, setFeedback] = useState<{ sent: boolean; text: string } | null>(null);
+  const send = useServerFn(submitContactMessage);
+  const submission = useMutation({
+    mutationFn: send,
+    retry: false,
+    onSuccess: (result) => {
+      setFeedback({ sent: result.sent, text: result.sent ? "Your message has been sent. Thank you for contacting Cosign." : result.error ?? "Could not send your message." });
+      if (result.sent) { setName(""); setEmail(""); setMessage(""); }
+    },
+    onError: () => setFeedback({ sent: false, text: "Could not send your message. Please try again later." }),
+  });
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (hp) return; // honeypot
-    window.location.href = contactEmailLink(subject, name, email, message);
+    if (submission.isPending) return;
+    setFeedback(null);
+    const parsed = contactSubmissionSchema.safeParse({ name, email, subject, message, hp, submissionId: crypto.randomUUID() });
+    if (!parsed.success) {
+      setFeedback({ sent: false, text: "Please enter a valid name, email, subject and message." });
+      return;
+    }
+    submission.mutate({ data: parsed.data });
   };
 
   return (
@@ -45,11 +65,11 @@ function ContactPage() {
         <input type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true" />
         <div>
           <Label htmlFor="name">Name</Label>
-          <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+          <Input id="name" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input id="email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div>
           <Label htmlFor="subject">Subject</Label>
@@ -66,9 +86,10 @@ function ContactPage() {
         </div>
         <div>
           <Label htmlFor="msg">Message</Label>
-          <Textarea id="msg" required rows={6} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <Textarea id="msg" required maxLength={10000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} />
         </div>
-        <Button type="submit" className="w-full">Send message</Button>
+        <Button type="submit" disabled={submission.isPending} className="w-full">{submission.isPending ? "Sending…" : "Send message"}</Button>
+        {feedback && <p role={feedback.sent ? "status" : "alert"} className={feedback.sent ? "text-primary" : "text-destructive"}>{feedback.text}</p>}
       </form>
     </div>
   );

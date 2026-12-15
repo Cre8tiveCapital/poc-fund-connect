@@ -1,5 +1,20 @@
-export function contactEmailLink(subject: string, name: string, email: string, message: string) {
-  const recipient = subject === "Trust & Safety" ? "safety@thecosign.app" : "hello@thecosign.app";
-  const body = `From: ${name} <${email}>\n\n${message}`;
-  return `mailto:${recipient}?subject=${encodeURIComponent(subject + " — Contact from " + name)}&body=${encodeURIComponent(body)}`;
+import { z } from "zod";
+
+export const contactSubmissionSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(254),
+  subject: z.enum(["General questions", "Trust & Safety"]),
+  message: z.string().trim().min(1).max(10000),
+  hp: z.string().max(200).default(""),
+  submissionId: z.string().uuid(),
+});
+
+export type ContactSubmission = z.infer<typeof contactSubmissionSchema>;
+
+export function contactEmailRequest(data: ContactSubmission) {
+  return ["contact-message", data.subject === "Trust & Safety" ? "safety@thecosign.app" : "hello@thecosign.app", {
+    templateData: { name: data.name, email: data.email, subject: data.subject, message: data.message },
+    replyTo: data.email,
+    idempotencyKey: `contact-message-${data.submissionId}`,
+  }] as const;
 }
