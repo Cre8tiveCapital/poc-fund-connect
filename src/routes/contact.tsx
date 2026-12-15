@@ -26,6 +26,7 @@ export const Route = createFileRoute("/contact")({
 function ContactPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("General questions");
   const [message, setMessage] = useState("");
   const [hp, setHp] = useState("");
 
@@ -33,7 +34,7 @@ function ContactPage() {
     e.preventDefault();
     if (hp) return; // honeypot
     const body = `From: ${name} <${email}>\n\n${message}`;
-    window.location.href = `mailto:hello@thecosign.app?subject=${encodeURIComponent("Contact from " + name)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:hello@thecosign.app?subject=${encodeURIComponent(subject + " — Contact from " + name)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
@@ -49,6 +50,19 @@ function ContactPage() {
         <div>
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div>
+          <Label htmlFor="subject">Subject</Label>
+          <select
+            id="subject"
+            name="subject"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="General questions">General questions</option>
+            <option value="Trust & Safety">Trust &amp; Safety</option>
+          </select>
         </div>
         <div>
           <Label htmlFor="msg">Message</Label>
