@@ -120,7 +120,7 @@ export const testFileBadgeReport = createServerFn({ method: "POST" })
     if ((count ?? 0) >= 3) {
       try {
         await sendEmail({
-          to: "admin@thecosign.app",
+          to: "safety@thecosign.app",
           subject: `[Cosign] Campaign flagged: ${data.campaign_id}`,
           html: `<p>Campaign <code>${data.campaign_id}</code> has received ${count} badge reports and is now flagged for review.</p>`,
         });

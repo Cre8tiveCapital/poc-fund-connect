@@ -18,7 +18,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin_/test-suite")({
-  head: () => ({ meta: [{ title: "Admin · Test Suite — Cosign" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [
+    { title: "Admin · Test Suite — Cosign" },
+    { name: "description", content: "Cosign admin tools for checking donations, referral payouts, grants and badge reports." },
+    { property: "og:title", content: "Admin · Test Suite — Cosign" },
+    { property: "og:description", content: "Cosign admin tools for checking donations, referral payouts, grants and badge reports." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: TestSuitePage,
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center"><p className="text-muted-foreground">Not found</p></div>
@@ -146,7 +154,7 @@ function Inner() {
               disabled={!chosenCampaign || busy === "reports"}
               onClick={() => run("reports", () => reportFn({ data: { campaign_id: chosenCampaign, count: 3 } }))}
             >{busy === "reports" ? "…" : "File 3 reports"}</Button>
-            <p className="mt-2 text-xs text-muted-foreground">Fires admin@thecosign.app alert when total ≥ 3.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Fires safety@thecosign.app alert when total ≥ 3.</p>
           </CardContent>
         </Card>
 
