@@ -33,7 +33,10 @@ function TrustPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight text-foreground">Trust & Safety</h1>
-      <div className="mt-6 space-y-4 text-muted-foreground">
+      <p className="mt-3 text-lg text-muted-foreground">
+        This is a community platform. We protect it like one.
+      </p>
+      <div className="mt-8 space-y-4 text-muted-foreground">
         <h2 className="text-2xl font-semibold text-foreground">Payments</h2>
         <p>All donations are processed by Stripe. Cosign never sees or stores your card details.</p>
         <h2 className="text-2xl font-semibold text-foreground">Verification</h2>
