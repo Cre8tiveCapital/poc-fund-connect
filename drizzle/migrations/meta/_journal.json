@@ -134,6 +134,13 @@
       "when": 1796752574119,
       "tag": "0018_allow_admin_campaign_suspension",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797962867940,
+      "tag": "0019_restrict_has_role_and_unpin_function_access",
+      "breakpoints": true
     }
   ]
 }
